@@ -4308,6 +4308,84 @@ RSpec.describe Kettle::Dev::ReleaseCLI do
           expect(File.read(File.join(root, "README.md"))).to eq(orig)
         end
       end
+
+      it "does not overwrite an existing KLOC badge when CHANGELOG coverage denominator is 0" do
+        Dir.mktmpdir do |root|
+          version = "7.1.6"
+          File.write(File.join(root, "CHANGELOG.md"), <<~MD)
+            ## [#{version}] - 2026-08-31
+            - COVERAGE: 0.00% -- 0/0 lines in 0 files
+          MD
+          orig = "[🧮kloc-img]: https://img.shields.io/badge/KLOC-4.550-FFDD67.svg?style=flat\n"
+          File.write(File.join(root, "README.md"), orig)
+
+          allow(ci_helpers).to receive(:project_root).and_return(root)
+          cli = described_class.new
+          allow(cli).to receive(:detect_version).and_return(version)
+          cli.send(:update_readme_kloc_badge!)
+
+          expect(File.read(File.join(root, "README.md"))).to eq(orig)
+        end
+      end
+
+      it "uses member-scoped coverage.json instead of aggregate root CHANGELOG.md in a shared-changelog monorepo" do
+        Dir.mktmpdir do |monorepo|
+          member = File.join(monorepo, "gems", "prism-merge")
+          sibling = File.join(monorepo, "gems", "tree_haver")
+          FileUtils.mkdir_p(File.join(member, "lib"))
+          FileUtils.mkdir_p(File.join(sibling, "lib"))
+          FileUtils.mkdir_p(File.join(monorepo, "coverage"))
+
+          version = "7.1.20"
+          shared_changelog = File.join(monorepo, "CHANGELOG.md")
+          File.write(shared_changelog, <<~MD)
+            ## [#{version}] - 2026-11-26
+            - COVERAGE: 61.78% -- 37082/60021 lines in 565 files
+          MD
+          File.write(File.join(monorepo, "coverage", "coverage.json"), JSON.generate({
+            "coverage" => {
+              File.join(member, "lib", "prism_merge.rb") => {"lines" => Array.new(4550, 1)},
+              File.join(sibling, "lib", "tree_haver.rb") => {"lines" => Array.new(55_471, 1)}
+            }
+          }))
+          File.write(
+            File.join(member, "README.md"),
+            "[🧮kloc-img]: https://img.shields.io/badge/KLOC-0.000-FFDD67.svg?style=for-the-badge\n"
+          )
+
+          stub_env("K_CHANGELOG_PATH" => shared_changelog)
+          allow(ci_helpers).to receive(:project_root).and_return(member)
+          cli = described_class.new
+          allow(cli).to receive(:detect_version).and_return(version)
+          cli.send(:update_readme_kloc_badge!)
+
+          expect(File.read(File.join(member, "README.md"))).to include("KLOC-4.550-FFDD67.svg?style=for-the-badge")
+        end
+      end
+
+      it "leaves member README untouched in a shared-changelog monorepo when no coverage.json is available" do
+        Dir.mktmpdir do |monorepo|
+          member = File.join(monorepo, "gems", "prism-merge")
+          FileUtils.mkdir_p(member)
+
+          version = "7.1.20"
+          shared_changelog = File.join(monorepo, "CHANGELOG.md")
+          File.write(shared_changelog, <<~MD)
+            ## [#{version}] - 2026-11-26
+            - COVERAGE: 61.78% -- 37082/60021 lines in 565 files
+          MD
+          orig = "[🧮kloc-img]: https://img.shields.io/badge/KLOC-4.550-FFDD67.svg?style=flat\n"
+          File.write(File.join(member, "README.md"), orig)
+
+          stub_env("K_CHANGELOG_PATH" => shared_changelog)
+          allow(ci_helpers).to receive(:project_root).and_return(member)
+          cli = described_class.new
+          allow(cli).to receive(:detect_version).and_return(version)
+          cli.send(:update_readme_kloc_badge!)
+
+          expect(File.read(File.join(member, "README.md"))).to eq(orig)
+        end
+      end
     end
 
     describe "copyright helpers edge cases" do

@@ -44,6 +44,7 @@ module Kettle
     autoload :GhaShaPinsCLI, "kettle/dev/gha_sha_pins_cli"
     autoload :InputAdapter, "kettle/dev/input_adapter"
     autoload :InteractiveReleaseCommand, "kettle/dev/interactive_release_command"
+    autoload :KlocBadge, "kettle/dev/kloc_badge"
     autoload :LockfileReset, "kettle/dev/lockfile_reset"
     autoload :MarkdownReferenceValidator, "kettle/dev/markdown_reference_validator"
     autoload :ReadmeBackers, "kettle/dev/readme_backers"
