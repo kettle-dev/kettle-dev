@@ -1367,44 +1367,47 @@ module Kettle
         ENV.fetch("K_CHANGELOG_COVERAGE_HARD", "true").downcase != "false"
       end
 
-      # Update the README KLOC badge number based on the denominator in the current version's COVERAGE line in CHANGELOG.md.
-      # - Parses the current version section of CHANGELOG.md
-      # - Finds a line matching: "- COVERAGE: ... -- <tested>/<total> lines ..."
-      # - Computes KLOC = total / 1000.0
-      # - Formats with three decimals (e.g., 0.076, 2.175, 10.123)
-      # - Rewrites the [🧮kloc-img] badge line in README.md (and README.md.example when present)
-      #   replacing only the numeric portion after "KLOC-" while preserving other URL params.
+      # Update the README KLOC badge number based on the current version's
+      # COVERAGE line in a project-local CHANGELOG.md, or a member-scoped
+      # SimpleCov coverage.json when sharing a monorepo root CHANGELOG.md.
+      # Never overwrites the badge when the line count is 0.
       def update_readme_kloc_badge!
-        version = detect_version
-        # Extract only the current version's section
-        section, _compare_ref, _tag_ref = extract_changelog_for_version(version)
-        return unless section
+        kloc_str = resolved_readme_kloc
+        return unless kloc_str
 
-        # Example match: "- COVERAGE: 97.70% -- 2125/2175 lines in 20 files"
-        m = section.lines.find { |l| /-\s*COVERAGE:\s*.+--\s*\d+\/(\d+)\s+lines/i.match?(l) }
-        return unless m
+        KlocBadge.update_project_readmes(@root, kloc_str)
+      end
 
-        denom = m.match(/-\s*COVERAGE:\s*.+--\s*\d+\/(\d+)\s+lines/i)[1].to_i
-        kloc = denom.to_f / 1000.0
-        kloc_str = format("%.3f", kloc)
+      def resolved_readme_kloc
+        changelog_path = resolved_changelog_path
+        if Paths.within?(changelog_path, @root)
+          version = detect_version
+          section, _compare_ref, _tag_ref = extract_changelog_for_version(version)
+          kloc_str = KlocBadge.kloc_from_changelog_section(section)
+          return kloc_str if kloc_str
+        end
 
-        update_badge_number_in_file(File.join(@root, "README.md"), kloc_str)
-        example_path = File.join(@root, "README.md.example")
-        update_badge_number_in_file(example_path, kloc_str) if File.file?(example_path)
+        coverage_json_kloc_candidates(changelog_path).each do |coverage_path|
+          kloc_str = KlocBadge.kloc_from_coverage_json(coverage_path, scope_root: @root)
+          return kloc_str if kloc_str
+        end
+        nil
+      end
+
+      def coverage_json_kloc_candidates(changelog_path)
+        candidates = [File.join(@root, "coverage", "coverage.json")]
+        coverage_root = ENV["K_CHANGELOG_COVERAGE_ROOT"].to_s.strip
+        candidates << File.join(File.expand_path(coverage_root, @root), "coverage", "coverage.json") unless coverage_root.empty?
+        unless Paths.within?(changelog_path, @root)
+          candidates << File.join(File.dirname(changelog_path), "coverage", "coverage.json")
+        end
+        candidates.uniq
       end
 
       # Helper to update the [🧮kloc-img] badge in the given file path.
       # Replaces only the numeric portion after "KLOC-" keeping other URL parts intact.
       def update_badge_number_in_file(path, kloc_str)
-        return unless File.file?(path)
-
-        content = File.read(path)
-        # Match the specific reference line, capture groups around the number
-        # Example: [🧮kloc-img]: https://img.shields.io/badge/KLOC-2.175-FFDD67.svg?style=...
-        new_content = content.gsub(/(\[🧮kloc-img\]:\s*https?:\/\/img\.shields\.io\/badge\/KLOC-)(\d+(?:\.\d+)?)(-[^\s]*)/, "\\1#{kloc_str}\\3")
-        if new_content != content
-          File.write(path, new_content)
-        end
+        KlocBadge.update_file(path, kloc_str)
       end
 
       # Update Rakefile.example banner to include current gem version and current date.

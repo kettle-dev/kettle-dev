@@ -362,6 +362,22 @@ module Kettle
       def self.block_call_to?: (Prism::Node node, Symbol method_name) -> bool
     end
 
+    module KlocBadge
+      BADGE_PATTERN: Regexp
+      CHANGELOG_COVERAGE_PATTERN: Regexp
+
+      def self.format_kloc: (Integer? line_count) -> String?
+      def self.kloc_from_changelog_section: (String? section) -> String?
+      def self.parse_coverage_json: (String? coverage_path) -> [Hash[String, untyped], String]?
+      def self.lines_from_coverage_data: (Hash[String, untyped] files, ?scope_root: String?, ?coverage_root: String?, **untyped) -> Integer
+      def self.lines_from_coverage_json: (String? coverage_path, ?scope_root: String?, **untyped) -> Integer?
+      def self.kloc_from_coverage_json: (String? coverage_path, ?scope_root: String?, **untyped) -> String?
+      def self.update_file: (String? path, String? kloc_str) -> bool
+      def self.update_project_readmes: (String project_root, String? kloc_str, **untyped) -> Array[String]
+      def self.update_from_coverage_json: (project_root: String, coverage_path: String, ?scope_root: String?, **untyped) -> Array[String]
+      def self.update_members_from_coverage_json: (member_roots: Array[String], coverage_path: String, **untyped) -> Array[String]
+    end
+
     class ReadmeBackers
       def initialize: (
         handle: String?,
@@ -387,7 +403,9 @@ module Kettle
       private
 
       def update_readme_kloc_badge!: () -> void
-      def update_badge_number_in_file: (String path, String kloc_str) -> void
+      def resolved_readme_kloc: () -> String?
+      def coverage_json_kloc_candidates: (String changelog_path) -> Array[String]
+      def update_badge_number_in_file: (String path, String kloc_str) -> bool
       def update_rakefile_example_header!: (String version) -> void
       def validate_copyright_years!: () -> void
       def extract_years_from_file: (String path) -> ::Set[Integer]
