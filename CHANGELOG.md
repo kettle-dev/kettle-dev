@@ -28,6 +28,8 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Fixed
 
+- `CIHelpers#claim_ci_rate_slot`: use `Process.clock_gettime(Process::CLOCK_REALTIME)` instead of `Time.now` so Timecop-warped examples cannot compute multi-minute waits against real-clock timestamps written by background threads or peer workers, and preserve `K_RELEASE_CI_RATE_STATE_FILE` while stubbing `CIHelpers.sleep` in `spec_helper`
+
 ### Security
 
 ## [3.1.35] - 2026-11-28

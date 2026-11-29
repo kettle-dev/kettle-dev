@@ -242,6 +242,14 @@ module Kettle
         sleep(wait) if wait.positive?
       end
 
+      # Un-mocked wall-clock seconds for cross-process rate-limit coordination.
+      # Must not use Time.now: Timecop in test suites shifts Time.now relative
+      # to background threads and other OS processes, turning slot - now into
+      # multi-minute real sleep() calls when CI runs near midnight UTC.
+      def ci_rate_now
+        Process.clock_gettime(Process::CLOCK_REALTIME)
+      end
+
       # Returns how long the caller must wait before its request (0.0 when the
       # budget is unspent). Never sleeps itself. Lock hold time is bounded by
       # the file IO only.
@@ -261,7 +269,7 @@ module Kettle
               f.flock(File::LOCK_EX)
               payload = f.size.zero? ? {} : JSON.parse(f.read)
               last = payload["next_slot"] || payload["last_request"] || 0.0
-              now = Time.now.to_f
+              now = ci_rate_now
               # Absurdly future (clock skew) or ancient entries start fresh.
               last = 0.0 if !last.is_a?(Numeric) || (last - now).abs > 3600
               slot = [last + CI_RATE_MIN_INTERVAL, now].max
@@ -285,7 +293,7 @@ module Kettle
       # rubocop:disable ThreadSafety/ClassInstanceVariable -- callers hold @ci_rate_lock, so this state has no concurrent writers; the degradation path is intentionally module-scoped.
       def ci_rate_claim_in_process
         @ci_rate_inproc_last = 0.0 unless defined?(@ci_rate_inproc_last)
-        now = Time.now.to_f
+        now = ci_rate_now
         slot = [@ci_rate_inproc_last + CI_RATE_MIN_INTERVAL, now].max
         @ci_rate_inproc_last = slot
         wait = slot - now
