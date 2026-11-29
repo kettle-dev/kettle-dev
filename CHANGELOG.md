@@ -22,6 +22,7 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Changed
 
+- `kettle-release` now syncs the checkout to its upstream (`Kettle::Dev::Rebase`) before step 0, so the release-prep commit is built on current upstream instead of conflicting when the trunk is synced at step 8. A conflicting sync aborts before any changes; branch-stack branches, local-CI releases, nested runs, and resumes past step 1 are skipped.
 ### Deprecated
 
 ### Removed
