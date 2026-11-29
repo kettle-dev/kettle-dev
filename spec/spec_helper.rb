@@ -213,29 +213,42 @@ RSpec.configure do |config|
   end
 
   config.before do
+    # Release-orchestrator env vars (e.g. KETTLE_RELEASE_REQUIRE_GITHUB_RELEASE
+    # exported by kettle-family during publish) and ambient GitHub tokens must
+    # never leak into specs when kettle-dev's own test suite runs inside a
+    # release. Examples exercising these vars stub them explicitly.
+    ambient_release_env = ENV.keys.each_with_object({}) do |key, hash|
+      hash[key] = nil if key.start_with?("KETTLE_RELEASE_", "K_RELEASE_")
+    end
     stub_env(
-      "KETTLE_RELEASE_SECRETS_PROVIDER" => nil,
-      "KETTLE_RELEASE_GEM_SIGNING_PASSPHRASE" => nil,
-      "KETTLE_RELEASE_GEM_SIGNING_PASSPHRASE_SOURCE" => nil,
-      "KETTLE_RELEASE_1PASSWORD_ACCOUNT" => nil,
-      "KETTLE_RELEASE_1PASSWORD_CLI" => nil,
-      "KETTLE_RELEASE_1PASSWORD_ITEM" => nil,
-      "KETTLE_RELEASE_1PASSWORD_GEM_SIGNING_PASSPHRASE_FIELD" => nil,
-      "KETTLE_RELEASE_1PASSWORD_RUBYGEMS_OTP_FIELD" => nil,
-      "KETTLE_RELEASE_1PASSWORD_GEM_SIGNING_PASSPHRASE_REFERENCE" => nil,
-      "KETTLE_RELEASE_1PASSWORD_RUBYGEMS_OTP_REFERENCE" => nil,
-      # Local-dev sibling toggles steer release flow behavior (e.g.
-      # KETTLE_DEV_DEV makes run_changelog! inject KETTLE_CHANGELOG_DEV_ROOT),
-      # and the family root mise.toml [env] exports KETTLE_DEV_DEV into every
-      # shell — ambient values must never steer specs. Examples exercising
-      # local-mode behavior stub these explicitly.
-      "KETTLE_DEV_DEV" => nil,
-      "K_JEM_TEMPLATING" => nil,
-      "STRUCTUREDMERGE_DEV" => nil,
-      "TREE_SITTER_LANGUAGE_PACK_DEV" => nil,
-      "RUBOCOP_LTS_LOCAL" => nil,
-      "GALTZO_FLOSS_DEV" => nil,
-      "UR_BRAIN_DEV" => nil
+      ambient_release_env.merge(
+        "GITHUB_TOKEN" => nil,
+        "GH_TOKEN" => nil,
+        "KETTLE_RELEASE_SECRETS_PROVIDER" => nil,
+        "KETTLE_RELEASE_GEM_SIGNING_PASSPHRASE" => nil,
+        "KETTLE_RELEASE_GEM_SIGNING_PASSPHRASE_SOURCE" => nil,
+        "KETTLE_RELEASE_1PASSWORD_ACCOUNT" => nil,
+        "KETTLE_RELEASE_1PASSWORD_CLI" => nil,
+        "KETTLE_RELEASE_1PASSWORD_ITEM" => nil,
+        "KETTLE_RELEASE_1PASSWORD_GEM_SIGNING_PASSPHRASE_FIELD" => nil,
+        "KETTLE_RELEASE_1PASSWORD_RUBYGEMS_OTP_FIELD" => nil,
+        "KETTLE_RELEASE_1PASSWORD_GEM_SIGNING_PASSPHRASE_REFERENCE" => nil,
+        "KETTLE_RELEASE_1PASSWORD_RUBYGEMS_OTP_REFERENCE" => nil,
+        "KETTLE_RELEASE_REQUIRE_GITHUB_RELEASE" => nil,
+        "KETTLE_RELEASE_SKIP_GITHUB_RELEASE" => nil,
+        # Local-dev sibling toggles steer release flow behavior (e.g.
+        # KETTLE_DEV_DEV makes run_changelog! inject KETTLE_CHANGELOG_DEV_ROOT),
+        # and the family root mise.toml [env] exports KETTLE_DEV_DEV into every
+        # shell — ambient values must never steer specs. Examples exercising
+        # local-mode behavior stub these explicitly.
+        "KETTLE_DEV_DEV" => nil,
+        "K_JEM_TEMPLATING" => nil,
+        "STRUCTUREDMERGE_DEV" => nil,
+        "TREE_SITTER_LANGUAGE_PACK_DEV" => nil,
+        "RUBOCOP_LTS_LOCAL" => nil,
+        "GALTZO_FLOSS_DEV" => nil,
+        "UR_BRAIN_DEV" => nil
+      )
     )
 
     # Speed up polling loops
