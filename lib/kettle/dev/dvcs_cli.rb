@@ -1,4 +1,9 @@
 require "optparse"
+require "fileutils"
+require "json"
+require "net/http"
+require "uri"
+require "yaml"
 
 module Kettle
   module Dev
@@ -14,13 +19,17 @@ module Kettle
     #   --protocol [ssh|https]              Use git+ssh or HTTPS URLs (default: ssh)
     #   --gitlab-name NAME                  Remote name for GitLab (default: gl)
     #   --codeberg-name NAME                Remote name for Codeberg (default: cb)
+    #   --create                            Create missing mirrors (GitLab via push-to-create,
+    #                                       Codeberg via API with CB_TOKEN) when fetch fails
     #   --force                             Accept defaults; non-interactive
     #
     # Behavior:
     # - Aligns or creates remotes for github, gitlab, and codeberg with consistent org/repo and protocol
     # - Renames existing remotes to match chosen naming scheme when URLs already match
     # - Creates an "all" remote that fetches from origin only and pushes to all three forges
-    # - Attempts to fetch from each forge to determine availability and updates README federation summary
+    # - Attempts to fetch from each forge to determine availability and writes the
+    #   per-forge state to .kettle/forges.yml, which kettle-jem renders into the
+    #   README forge badges and Federated DVCS table
     #
     # Examples:
     #   Non-interactive run with defaults (origin: github, protocol: ssh)
@@ -36,13 +45,16 @@ module Kettle
         gl_name: "gl",
         cb_name: "cb",
         force: false,
-        status: false
+        status: false,
+        create: false
       }.freeze
       FORGE_MIGRATION_TOOLS = {
         github: "https://github.com/new/import",
         gitlab: "https://gitlab.com/projects/new#import_project",
         codeberg: "https://codeberg.org/repo/migrate"
       }.freeze
+      FORGES = %i[github gitlab codeberg].freeze
+      FORGES_STATE_PATH = ".kettle/forges.yml"
 
       # Create the CLI with argv-like arguments
       # @param argv [Array<String>] the command-line arguments (without program name)
@@ -97,7 +109,9 @@ module Kettle
         say("Remotes normalized. Origin: #{names[:origin]} (#{urls[@opts[:origin].to_sym]})")
         show_remotes!(git)
         fetch_results = attempt_fetches!(git, names)
-        update_readme_federation_status!(org, repo, fetch_results)
+        fetch_results = create_missing_mirrors!(git, names, org, repo, fetch_results) if @opts[:create]
+        write_forge_state!(fetch_results)
+        print_import_links(fetch_results)
         0
       end
 
@@ -182,6 +196,7 @@ module Kettle
           o.on("--gitlab-name NAME", "Remote name for GitLab (default: gl)") { |v| @opts[:gl_name] = v }
           o.on("--codeberg-name NAME", "Remote name for Codeberg (default: cb)") { |v| @opts[:cb_name] = v }
           o.on("--status", "Fetch remotes and show ahead/behind relative to origin/main") { @opts[:status] = true }
+          o.on("--create", "Create missing mirrors (GitLab via push-to-create, Codeberg via API) when fetch fails") { @opts[:create] = true }
           o.on("--force", "Accept defaults; non-interactive") { @opts[:force] = true }
           o.on("-h", "--help", "Show help") {
             puts o
@@ -356,41 +371,177 @@ module Kettle
         results
       end
 
-      # Update README federation disclosure based on fetch results
-      def update_readme_federation_status!(org, repo, results)
-        readme_path = File.join(Dir.pwd, "README.md")
-        return unless File.exist?(readme_path)
+      # Write per-forge availability to .kettle/forges.yml for kettle-jem,
+      # which renders it into the README forge badges and Federated DVCS
+      # table. Manually opted-out ("off") forges survive re-runs.
+      def write_forge_state!(results)
+        states = FORGES.to_h { |forge| [forge.to_s, results[forge] ? "live" : "pending"] }
+        preserve_off_states!(states)
+        FileUtils.mkdir_p(File.dirname(FORGES_STATE_PATH))
+        File.write(FORGES_STATE_PATH, <<~YAML)
+          # Written by kettle-dvcs; consumed by kettle-jem README templating.
+          # states: live (verified reachable), pending (not yet), off (opted out manually).
+          # Values are quoted: bare `off`/`on` parse as booleans in YAML 1.1.
+          origin: #{@opts[:origin]}
+          forges:
+            github: "#{states.fetch("github")}"
+            gitlab: "#{states.fetch("gitlab")}"
+            codeberg: "#{states.fetch("codeberg")}"
+        YAML
+        summary = FORGES.map { |forge| "#{forge}=#{states.fetch(forge.to_s)}" }.join(", ")
+        say("Wrote #{FORGES_STATE_PATH} (#{summary})")
+      end
 
-        content = File.read(readme_path)
-        # Determine if all succeeded
-        forges = [:github, :gitlab, :codeberg]
-        all_ok = forges.all? { |f| results[f] }
-        new_content = content.dup
-        summary_line_with_cs = /<summary>Find this repo on other forges \(Coming soon!\)<\/summary>/
-        summary_line_no_cs = "<summary>Find this repo on other forges</summary>"
-        if all_ok
-          new_content.gsub!(summary_line_with_cs, summary_line_no_cs)
+      def preserve_off_states!(states)
+        return unless File.file?(FORGES_STATE_PATH)
+
+        existing = YAML.safe_load_file(FORGES_STATE_PATH, permitted_classes: [], aliases: false)
+        return unless existing.is_a?(Hash) && existing["forges"].is_a?(Hash)
+
+        existing["forges"].each do |name, value|
+          state = value.is_a?(Hash) ? value["state"] : value
+          state = "off" if state == false # YAML 1.1 parses bare `off` as false
+          states[name.to_s] = "off" if state.to_s == "off" && states.key?(name.to_s)
+        end
+      rescue Psych::Exception
+        nil
+      end
+
+      # Print import links for any forge that is still unavailable.
+      def print_import_links(results)
+        return if FORGES.all? { |forge| results[forge] }
+
+        say("\nSome forges are not yet available. Use these import links to create mirrors:")
+        FORGES.each do |forge|
+          next if results[forge]
+
+          say("  - #{forge.capitalize} import: #{FORGE_MIGRATION_TOOLS[forge]}")
+        end
+      end
+
+      # --create: attempt to create mirrors for forges that failed fetch, then
+      # re-fetch to verify. GitLab supports push-to-create; Codeberg disables
+      # it, so creation goes through the Forgejo API (CB_TOKEN required).
+      def create_missing_mirrors!(git, names, org, repo, results)
+        branch = detect_default_branch!(git)
+        FORGES.each do |forge|
+          next if results[forge]
+
+          remote = names[forge]
+          next unless remote
+
+          created = case forge
+          when :gitlab then create_gitlab_mirror!(git, remote, org, repo, branch)
+          when :codeberg then create_codeberg_mirror!(git, remote, org, repo, branch)
+          else
+            say("  - #{forge}: cannot auto-create; use #{FORGE_MIGRATION_TOOLS[forge]}")
+            false
+          end
+          next unless created
+
+          verified = git.fetch(remote)
+          results[forge] = !!verified
+          say("  - #{forge}: mirror created and verified") if results[forge]
+          say("  - #{forge}: created, but verification fetch still fails") unless results[forge]
+        end
+        results
+      end
+
+      # GitLab creates a project when pushing to a nonexistent path in a
+      # namespace you can create in (push-to-create). New projects are
+      # PRIVATE, so visibility is flipped to public via API when a token is
+      # available; otherwise the settings link is printed. Beware: pushing to
+      # a previously renamed path silently targets the renamed project
+      # instead of creating a new one, so the output is checked for the
+      # "was created" notice.
+      def create_gitlab_mirror!(git, remote, org, repo, branch)
+        say("  - gitlab: attempting push-to-create (git push #{remote} #{branch})...")
+        out, ok = git.capture(["push", remote, branch])
+        unless ok
+          say("  - gitlab: push-to-create failed: #{out}")
+          return false
+        end
+        if out.to_s.match?(/redirect/i)
+          say("  - gitlab: push followed a rename redirect; refusing to treat that as mirror creation")
+          return false
+        end
+        if out.to_s.include?("was created")
+          token = ENV["GL_TOKEN"] || ENV["GITLAB_TOKEN"]
+          if token.to_s.empty?
+            say("  - gitlab: project created as PRIVATE. Make it public: https://gitlab.com/#{org}/#{repo}/-/edit (or set GL_TOKEN)")
+          else
+            make_gitlab_project_public!(org, repo, token)
+          end
         else
-          # Ensure the line contains (Coming soon!) so readers know it's partial
-          unless summary_line_with_cs.match?(content)
-            new_content.gsub!("<summary>Find this repo on other forges</summary>", "<summary>Find this repo on other forges (Coming soon!)</summary>")
-          end
+          say("  - gitlab: pushed to existing project (fetch failure may be auth/visibility related)")
         end
-        if new_content != content
-          File.write(readme_path, new_content)
-          say("Updated README federation summary to reflect current forge status")
-        end
-        # Print import links for any failed forge
-        unless all_ok
-          say("\nSome forges are not yet available. Use these import links to create mirrors:")
-          [:github, :gitlab, :codeberg].each do |forge|
-            next if results[forge]
+        true
+      end
 
-            say("  - #{forge.capitalize} import: #{FORGE_MIGRATION_TOOLS[forge]}")
-          end
+      def make_gitlab_project_public!(org, repo, token)
+        path = URI.encode_www_form_component("#{org}/#{repo}")
+        code, = http_json_request(:put, "https://gitlab.com/api/v4/projects/#{path}", headers: {"PRIVATE-TOKEN" => token}, payload: {visibility: "public"})
+        if (200..299).cover?(code)
+          say("  - gitlab: project visibility set to public")
+        else
+          say("  - gitlab: could not set visibility via API (#{code}); make it public: https://gitlab.com/#{org}/#{repo}/-/edit")
         end
+      end
+
+      # Codeberg (Forgejo) disables push-to-create, so the repository is
+      # created via API (personal namespace vs org chosen from the token's
+      # user), then content is mirrored with a normal push.
+      def create_codeberg_mirror!(git, remote, org, repo, branch)
+        token = ENV["CB_TOKEN"] || ENV["CODEBERG_TOKEN"]
+        if token.to_s.empty?
+          say("  - codeberg: push-to-create is disabled on Codeberg; set CB_TOKEN to create via API, or use #{FORGE_MIGRATION_TOOLS[:codeberg]}")
+          return false
+        end
+        code, user = http_json_request(:get, "https://codeberg.org/api/v1/user", headers: {"Authorization" => "token #{token}"})
+        unless (200..299).cover?(code)
+          say("  - codeberg: API authentication failed (#{code}); check CB_TOKEN")
+          return false
+        end
+        endpoint = if user["login"].to_s.casecmp(org).zero?
+          "https://codeberg.org/api/v1/user/repos"
+        else
+          "https://codeberg.org/api/v1/orgs/#{URI.encode_www_form_component(org)}/repos"
+        end
+        code, body = http_json_request(:post, endpoint, headers: {"Authorization" => "token #{token}"}, payload: {name: repo, private: false})
+        unless [201, 409].include?(code) # 409: repo already exists
+          say("  - codeberg: repo creation failed (#{code}): #{body["message"]}")
+          return false
+        end
+        out, ok = git.capture(["push", remote, branch])
+        say("  - codeberg: push failed: #{out}") unless ok
+        ok
+      end
+
+      def http_json_request(method, url, headers:, payload: nil)
+        uri = URI(url)
+        request = case method
+        when :get then Net::HTTP::Get.new(uri)
+        when :post then Net::HTTP::Post.new(uri)
+        when :put then Net::HTTP::Put.new(uri)
+        else
+          raise ArgumentError, "unsupported HTTP method: #{method}"
+        end
+        headers.each { |key, value| request[key] = value }
+        request["Accept"] = "application/json"
+        if payload
+          request["Content-Type"] = "application/json"
+          request.body = JSON.generate(payload)
+        end
+        response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https") { |http| http.request(request) }
+        body = begin
+          JSON.parse(response.body.to_s)
+        rescue JSON::ParserError
+          {}
+        end
+        [response.code.to_i, body]
       rescue => e
-        warn("Failed to update README federation status: #{e.message}")
+        say("  - HTTP #{method.to_s.upcase} #{url} failed: #{e.class}: #{e.message}")
+        [0, {}]
       end
 
       def say(msg)
