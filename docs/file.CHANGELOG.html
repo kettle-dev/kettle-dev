@@ -90,9 +90,9 @@ Please file a bug if you notice a violation of semantic versioning.</p>
 <ul>
   <li>TAG: <a href="https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.35">v3.1.35</a>
 </li>
-  <li>COVERAGE: 92.04% – 6344/6893 lines in 51 files</li>
-  <li>BRANCH COVERAGE: 75.98% – 2451/3226 branches in 51 files</li>
-  <li>57.32% documented</li>
+  <li>COVERAGE: 91.69% – 6322/6895 lines in 51 files</li>
+  <li>BRANCH COVERAGE: 75.95% – 2450/3226 branches in 51 files</li>
+  <li>57.40% documented</li>
 </ul>
 
 <h3 id="added-1">Added</h3>
@@ -110,6 +110,9 @@ Please file a bug if you notice a violation of semantic versioning.</p>
   </li>
   <li>
     <p><code>kettle-release</code>: guard README KLOC badge updates against <code>0/0</code> coverage denominators (preventing badges from being overwritten with <code>0.000</code>) and resolve member-scoped <code>coverage/coverage.json</code> instead of aggregate root <code>CHANGELOG.md</code> totals in shared-changelog monorepos</p>
+  </li>
+  <li>
+    <p><code>CIHelpers#claim_ci_rate_slot</code>: use <code>Process.clock_gettime(Process::CLOCK_REALTIME)</code> instead of <code>Time.now</code> so Timecop-warped examples cannot compute multi-minute waits against real-clock timestamps written by background threads or peer workers, and preserve <code>K_RELEASE_CI_RATE_STATE_FILE</code> while stubbing <code>CIHelpers.sleep</code> in <code>spec_helper</code></p>
   </li>
 </ul>
 

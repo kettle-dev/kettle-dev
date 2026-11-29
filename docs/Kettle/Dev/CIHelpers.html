@@ -254,6 +254,29 @@ after matrix.os, so filename filtering can’t skip them; filter by job name.</p
         <li class="public ">
   <span class="summary_signature">
     
+      <a href="#ci_rate_now-class_method" title="ci_rate_now (class method)">.<strong>ci_rate_now</strong>  &#x21d2; Object </a>
+    
+
+    
+  </span>
+  
+  
+  
+  
+  
+  
+  
+
+  
+    <span class="summary_desc"><div class='inline'><p>Un-mocked wall-clock seconds for cross-process rate-limit coordination.</p>
+</div></span>
+  
+</li>
+
+      
+        <li class="public ">
+  <span class="summary_signature">
+    
       <a href="#ci_rate_state_path-class_method" title="ci_rate_state_path (class method)">.<strong>ci_rate_state_path</strong>  &#x21d2; Object </a>
     
 
@@ -1313,25 +1336,68 @@ rubocop:disable ThreadSafety/ClassInstanceVariable – callers hold @ci_rate_loc
       <pre class="lines">
 
 
-286
-287
-288
-289
-290
-291
-292
-293</pre>
+294
+295
+296
+297
+298
+299
+300
+301</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 286</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 294</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_ci_rate_claim_in_process'>ci_rate_claim_in_process</span>
   <span class='ivar'>@ci_rate_inproc_last</span> <span class='op'>=</span> <span class='float'>0.0</span> <span class='kw'>unless</span> <span class='kw'>defined?</span><span class='lparen'>(</span><span class='ivar'>@ci_rate_inproc_last</span><span class='rparen'>)</span>
-  <span class='id identifier rubyid_now'>now</span> <span class='op'>=</span> <span class='const'>Time</span><span class='period'>.</span><span class='id identifier rubyid_now'>now</span><span class='period'>.</span><span class='id identifier rubyid_to_f'>to_f</span>
+  <span class='id identifier rubyid_now'>now</span> <span class='op'>=</span> <span class='id identifier rubyid_ci_rate_now'>ci_rate_now</span>
   <span class='id identifier rubyid_slot'>slot</span> <span class='op'>=</span> <span class='lbracket'>[</span><span class='ivar'>@ci_rate_inproc_last</span> <span class='op'>+</span> <span class='const'><span class='object_link'><a href="#CI_RATE_MIN_INTERVAL-constant" title="Kettle::Dev::CIHelpers::CI_RATE_MIN_INTERVAL (constant)">CI_RATE_MIN_INTERVAL</a></span></span><span class='comma'>,</span> <span class='id identifier rubyid_now'>now</span><span class='rbracket'>]</span><span class='period'>.</span><span class='id identifier rubyid_max'>max</span>
   <span class='ivar'>@ci_rate_inproc_last</span> <span class='op'>=</span> <span class='id identifier rubyid_slot'>slot</span>
   <span class='id identifier rubyid_wait'>wait</span> <span class='op'>=</span> <span class='id identifier rubyid_slot'>slot</span> <span class='op'>-</span> <span class='id identifier rubyid_now'>now</span>
   <span class='id identifier rubyid_wait'>wait</span><span class='period'>.</span><span class='id identifier rubyid_positive?'>positive?</span> <span class='op'>?</span> <span class='id identifier rubyid_wait'>wait</span> <span class='op'>:</span> <span class='float'>0.0</span>
+<span class='kw'>end</span></pre>
+    </td>
+  </tr>
+</table>
+</div>
+    
+      <div class="method_details ">
+  <h3 class="signature " id="ci_rate_now-class_method">
+  
+    .<strong>ci_rate_now</strong>  &#x21d2; <tt>Object</tt> 
+  
+
+  
+
+  
+</h3><div class="docstring">
+  <div class="discussion">
+    <p>Un-mocked wall-clock seconds for cross-process rate-limit coordination.<br />
+Must not use Time.now: Timecop in test suites shifts Time.now relative<br />
+to background threads and other OS processes, turning slot - now into<br />
+multi-minute real sleep() calls when CI runs near midnight UTC.</p>
+
+
+  </div>
+</div>
+<div class="tags">
+  
+
+</div><table class="source_code">
+  <tr>
+    <td>
+      <pre class="lines">
+
+
+249
+250
+251</pre>
+    </td>
+    <td>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 249</span>
+
+<span class='kw'>def</span> <span class='id identifier rubyid_ci_rate_now'>ci_rate_now</span>
+  <span class='const'>Process</span><span class='period'>.</span><span class='id identifier rubyid_clock_gettime'>clock_gettime</span><span class='lparen'>(</span><span class='const'>Process</span><span class='op'>::</span><span class='const'>CLOCK_REALTIME</span><span class='rparen'>)</span>
 <span class='kw'>end</span></pre>
     </td>
   </tr>
@@ -1420,14 +1486,6 @@ the file IO only.</p>
       <pre class="lines">
 
 
-248
-249
-250
-251
-252
-253
-254
-255
 256
 257
 258
@@ -1453,10 +1511,18 @@ the file IO only.</p>
 278
 279
 280
-281</pre>
+281
+282
+283
+284
+285
+286
+287
+288
+289</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 248</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 256</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_claim_ci_rate_slot'>claim_ci_rate_slot</span>
   <span class='ivar'>@ci_rate_lock</span><span class='period'>.</span><span class='id identifier rubyid_synchronize'>synchronize</span> <span class='kw'>do</span>
@@ -1474,7 +1540,7 @@ the file IO only.</p>
         <span class='id identifier rubyid_f'>f</span><span class='period'>.</span><span class='id identifier rubyid_flock'>flock</span><span class='lparen'>(</span><span class='const'>File</span><span class='op'>::</span><span class='const'>LOCK_EX</span><span class='rparen'>)</span>
         <span class='id identifier rubyid_payload'>payload</span> <span class='op'>=</span> <span class='id identifier rubyid_f'>f</span><span class='period'>.</span><span class='id identifier rubyid_size'>size</span><span class='period'>.</span><span class='id identifier rubyid_zero?'>zero?</span> <span class='op'>?</span> <span class='lbrace'>{</span><span class='rbrace'>}</span> <span class='op'>:</span> <span class='const'>JSON</span><span class='period'>.</span><span class='id identifier rubyid_parse'>parse</span><span class='lparen'>(</span><span class='id identifier rubyid_f'>f</span><span class='period'>.</span><span class='id identifier rubyid_read'>read</span><span class='rparen'>)</span>
         <span class='id identifier rubyid_last'>last</span> <span class='op'>=</span> <span class='id identifier rubyid_payload'>payload</span><span class='lbracket'>[</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>next_slot</span><span class='tstring_end'>&quot;</span></span><span class='rbracket'>]</span> <span class='op'>||</span> <span class='id identifier rubyid_payload'>payload</span><span class='lbracket'>[</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>last_request</span><span class='tstring_end'>&quot;</span></span><span class='rbracket'>]</span> <span class='op'>||</span> <span class='float'>0.0</span>
-        <span class='id identifier rubyid_now'>now</span> <span class='op'>=</span> <span class='const'>Time</span><span class='period'>.</span><span class='id identifier rubyid_now'>now</span><span class='period'>.</span><span class='id identifier rubyid_to_f'>to_f</span>
+        <span class='id identifier rubyid_now'>now</span> <span class='op'>=</span> <span class='id identifier rubyid_ci_rate_now'>ci_rate_now</span>
         <span class='comment'># Absurdly future (clock skew) or ancient entries start fresh.
 </span>        <span class='id identifier rubyid_last'>last</span> <span class='op'>=</span> <span class='float'>0.0</span> <span class='kw'>if</span> <span class='op'>!</span><span class='id identifier rubyid_last'>last</span><span class='period'>.</span><span class='id identifier rubyid_is_a?'>is_a?</span><span class='lparen'>(</span><span class='const'>Numeric</span><span class='rparen'>)</span> <span class='op'>||</span> <span class='lparen'>(</span><span class='id identifier rubyid_last'>last</span> <span class='op'>-</span> <span class='id identifier rubyid_now'>now</span><span class='rparen'>)</span><span class='period'>.</span><span class='id identifier rubyid_abs'>abs</span> <span class='op'>&gt;</span> <span class='int'>3600</span>
         <span class='id identifier rubyid_slot'>slot</span> <span class='op'>=</span> <span class='lbracket'>[</span><span class='id identifier rubyid_last'>last</span> <span class='op'>+</span> <span class='const'><span class='object_link'><a href="#CI_RATE_MIN_INTERVAL-constant" title="Kettle::Dev::CIHelpers::CI_RATE_MIN_INTERVAL (constant)">CI_RATE_MIN_INTERVAL</a></span></span><span class='comma'>,</span> <span class='id identifier rubyid_now'>now</span><span class='rbracket'>]</span><span class='period'>.</span><span class='id identifier rubyid_max'>max</span>
@@ -1645,12 +1711,12 @@ the file IO only.</p>
       <pre class="lines">
 
 
-826
-827
-828</pre>
+834
+835
+836</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 826</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 834</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_default_gitlab_token'>default_gitlab_token</span>
   <span class='const'>ENV</span><span class='lbracket'>[</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>GITLAB_TOKEN</span><span class='tstring_end'>&quot;</span></span><span class='rbracket'>]</span> <span class='op'>||</span> <span class='const'>ENV</span><span class='lbracket'>[</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>GL_TOKEN</span><span class='tstring_end'>&quot;</span></span><span class='rbracket'>]</span>
@@ -1698,12 +1764,12 @@ the file IO only.</p>
       <pre class="lines">
 
 
-802
-803
-804</pre>
+810
+811
+812</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 802</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 810</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_default_token'>default_token</span>
   <span class='const'>ENV</span><span class='lbracket'>[</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>GITHUB_TOKEN</span><span class='tstring_end'>&quot;</span></span><span class='rbracket'>]</span> <span class='op'>||</span> <span class='const'>ENV</span><span class='lbracket'>[</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>GH_TOKEN</span><span class='tstring_end'>&quot;</span></span><span class='rbracket'>]</span>
@@ -1766,14 +1832,6 @@ the file IO only.</p>
       <pre class="lines">
 
 
-697
-698
-699
-700
-701
-702
-703
-704
 705
 706
 707
@@ -1788,10 +1846,18 @@ the file IO only.</p>
 716
 717
 718
-719</pre>
+719
+720
+721
+722
+723
+724
+725
+726
+727</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 697</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 705</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_describe_workflow_triggers'>describe_workflow_triggers</span><span class='lparen'>(</span><span class='id identifier rubyid_triggers'>triggers</span><span class='rparen'>)</span>
   <span class='kw'>case</span> <span class='id identifier rubyid_triggers'>triggers</span>
@@ -1943,12 +2009,12 @@ the file IO only.</p>
       <pre class="lines">
 
 
-731
-732
-733</pre>
+739
+740
+741</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 731</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 739</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_failed?'>failed?</span><span class='lparen'>(</span><span class='id identifier rubyid_run'>run</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_run'>run</span> <span class='op'>&amp;&amp;</span> <span class='id identifier rubyid_run'>run</span><span class='lbracket'>[</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>status</span><span class='tstring_end'>&quot;</span></span><span class='rbracket'>]</span> <span class='op'>==</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>completed</span><span class='tstring_end'>&quot;</span></span> <span class='op'>&amp;&amp;</span> <span class='id identifier rubyid_run'>run</span><span class='lbracket'>[</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>conclusion</span><span class='tstring_end'>&quot;</span></span><span class='rbracket'>]</span> <span class='op'>&amp;&amp;</span> <span class='id identifier rubyid_run'>run</span><span class='lbracket'>[</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>conclusion</span><span class='tstring_end'>&quot;</span></span><span class='rbracket'>]</span> <span class='op'>!=</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>success</span><span class='tstring_end'>&quot;</span></span>
@@ -2036,22 +2102,22 @@ Returns nil when unavailable (e.g., 403/404 or network error).</p>
       <pre class="lines">
 
 
-472
-473
-474
-475
-476
-477
-478
-479
 480
 481
 482
 483
-484</pre>
+484
+485
+486
+487
+488
+489
+490
+491
+492</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 472</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 480</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_github_actions_permissions'>github_actions_permissions</span><span class='lparen'>(</span><span class='label'>owner:</span><span class='comma'>,</span> <span class='label'>repo:</span><span class='comma'>,</span> <span class='label'>token:</span> <span class='id identifier rubyid_default_token'>default_token</span><span class='comma'>,</span> <span class='op'>**</span><span class='id identifier rubyid_options'>options</span><span class='rparen'>)</span>
   <span class='kw'>return</span> <span class='kw'>nil</span> <span class='kw'>unless</span> <span class='id identifier rubyid_owner'>owner</span> <span class='op'>&amp;&amp;</span> <span class='id identifier rubyid_repo'>repo</span>
@@ -2149,14 +2215,6 @@ Returns nil when unavailable.</p>
       <pre class="lines">
 
 
-492
-493
-494
-495
-496
-497
-498
-499
 500
 501
 502
@@ -2164,10 +2222,18 @@ Returns nil when unavailable.</p>
 504
 505
 506
-507</pre>
+507
+508
+509
+510
+511
+512
+513
+514
+515</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 492</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 500</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_github_actions_workflows'>github_actions_workflows</span><span class='lparen'>(</span><span class='label'>owner:</span><span class='comma'>,</span> <span class='label'>repo:</span><span class='comma'>,</span> <span class='label'>token:</span> <span class='id identifier rubyid_default_token'>default_token</span><span class='comma'>,</span> <span class='op'>**</span><span class='id identifier rubyid_options'>options</span><span class='rparen'>)</span>
   <span class='kw'>return</span> <span class='kw'>nil</span> <span class='kw'>unless</span> <span class='id identifier rubyid_owner'>owner</span> <span class='op'>&amp;&amp;</span> <span class='id identifier rubyid_repo'>repo</span>
@@ -2254,22 +2320,22 @@ Returns nil when unavailable.</p>
       <pre class="lines">
 
 
-665
-666
-667
-668
-669
-670
-671
-672
 673
 674
 675
 676
-677</pre>
+677
+678
+679
+680
+681
+682
+683
+684
+685</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 665</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 673</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_github_branch_patterns_match?'>github_branch_patterns_match?</span><span class='lparen'>(</span><span class='id identifier rubyid_branch'>branch</span><span class='comma'>,</span> <span class='id identifier rubyid_patterns'>patterns</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_matched'>matched</span> <span class='op'>=</span> <span class='kw'>false</span>
@@ -2378,14 +2444,6 @@ Returns true when present, false on 404/422 (missing commit), or nil on unknown/
       <pre class="lines">
 
 
-437
-438
-439
-440
-441
-442
-443
-444
 445
 446
 447
@@ -2405,10 +2463,18 @@ Returns true when present, false on 404/422 (missing commit), or nil on unknown/
 461
 462
 463
-464</pre>
+464
+465
+466
+467
+468
+469
+470
+471
+472</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 437</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 445</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_github_commit_exists?'>github_commit_exists?</span><span class='lparen'>(</span><span class='label'>owner:</span><span class='comma'>,</span> <span class='label'>repo:</span><span class='comma'>,</span> <span class='label'>head_sha:</span><span class='comma'>,</span> <span class='label'>token:</span> <span class='id identifier rubyid_default_token'>default_token</span><span class='comma'>,</span> <span class='op'>**</span><span class='id identifier rubyid_options'>options</span><span class='rparen'>)</span>
   <span class='kw'>return</span> <span class='kw'>nil</span> <span class='kw'>unless</span> <span class='id identifier rubyid_owner'>owner</span> <span class='op'>&amp;&amp;</span> <span class='id identifier rubyid_repo'>repo</span> <span class='op'>&amp;&amp;</span> <span class='id identifier rubyid_head_sha'>head_sha</span> <span class='op'>&amp;&amp;</span> <span class='op'>!</span><span class='id identifier rubyid_head_sha'>head_sha</span><span class='period'>.</span><span class='id identifier rubyid_empty?'>empty?</span>
@@ -2458,14 +2524,6 @@ Returns true when present, false on 404/422 (missing commit), or nil on unknown/
       <pre class="lines">
 
 
-341
-342
-343
-344
-345
-346
-347
-348
 349
 350
 351
@@ -2498,10 +2556,18 @@ Returns true when present, false on 404/422 (missing commit), or nil on unknown/
 378
 379
 380
-381</pre>
+381
+382
+383
+384
+385
+386
+387
+388
+389</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 341</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 349</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_github_get_json'>github_get_json</span><span class='lparen'>(</span><span class='id identifier rubyid_url'>url</span><span class='comma'>,</span> <span class='label'>token:</span><span class='comma'>,</span> <span class='label'>on_redirect:</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='op'>**</span><span class='id identifier rubyid_options'>options</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_res'>res</span><span class='comma'>,</span> <span class='id identifier rubyid_redirects'>redirects</span> <span class='op'>=</span> <span class='id identifier rubyid_github_request'>github_request</span><span class='lparen'>(</span><span class='id identifier rubyid_url'>url</span><span class='comma'>,</span> <span class='label'>token:</span> <span class='id identifier rubyid_token'>token</span><span class='comma'>,</span> <span class='label'>on_redirect:</span> <span class='id identifier rubyid_on_redirect'>on_redirect</span><span class='rparen'>)</span>
@@ -2602,20 +2668,20 @@ Returns true when present, false on 404/422 (missing commit), or nil on unknown/
       <pre class="lines">
 
 
-682
-683
-684
-685
-686
-687
-688
-689
 690
 691
-692</pre>
+692
+693
+694
+695
+696
+697
+698
+699
+700</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 682</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 690</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_github_glob_to_regexp'>github_glob_to_regexp</span><span class='lparen'>(</span><span class='id identifier rubyid_pattern'>pattern</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_escaped'>escaped</span> <span class='op'>=</span> <span class='id identifier rubyid_pattern'>pattern</span><span class='period'>.</span><span class='id identifier rubyid_to_s'>to_s</span><span class='period'>.</span><span class='id identifier rubyid_gsub'>gsub</span><span class='lparen'>(</span><span class='tstring'><span class='regexp_beg'>/</span><span class='tstring_content'>(\*\*|\*|\?|[^*?]+)</span><span class='regexp_end'>/</span></span><span class='rparen'>)</span> <span class='kw'>do</span> <span class='op'>|</span><span class='id identifier rubyid_token'>token</span><span class='op'>|</span>
@@ -2767,14 +2833,6 @@ Returns nil on transient/network errors so callers can fail open when offline.</
       <pre class="lines">
 
 
-389
-390
-391
-392
-393
-394
-395
-396
 397
 398
 399
@@ -2806,10 +2864,18 @@ Returns nil on transient/network errors so callers can fail open when offline.</
 425
 426
 427
-428</pre>
+428
+429
+430
+431
+432
+433
+434
+435
+436</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 389</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 397</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_github_repo_info'>github_repo_info</span><span class='lparen'>(</span><span class='label'>owner:</span><span class='comma'>,</span> <span class='label'>repo:</span><span class='comma'>,</span> <span class='label'>token:</span> <span class='id identifier rubyid_default_token'>default_token</span><span class='comma'>,</span> <span class='op'>**</span><span class='id identifier rubyid_options'>options</span><span class='rparen'>)</span>
   <span class='kw'>return</span> <span class='kw'>unless</span> <span class='id identifier rubyid_owner'>owner</span> <span class='op'>&amp;&amp;</span> <span class='id identifier rubyid_repo'>repo</span>
@@ -2894,14 +2960,6 @@ Returns nil on transient/network errors so callers can fail open when offline.</
       <pre class="lines">
 
 
-299
-300
-301
-302
-303
-304
-305
-306
 307
 308
 309
@@ -2934,10 +2992,18 @@ Returns nil on transient/network errors so callers can fail open when offline.</
 336
 337
 338
-339</pre>
+339
+340
+341
+342
+343
+344
+345
+346
+347</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 299</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 307</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_github_request'>github_request</span><span class='lparen'>(</span><span class='id identifier rubyid_url'>url</span><span class='comma'>,</span> <span class='label'>token:</span><span class='comma'>,</span> <span class='label'>on_redirect:</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='label'>max_redirects:</span> <span class='const'><span class='object_link'><a href="#MAX_GITHUB_REDIRECTS-constant" title="Kettle::Dev::CIHelpers::MAX_GITHUB_REDIRECTS (constant)">MAX_GITHUB_REDIRECTS</a></span></span><span class='rparen'>)</span>
   <span class='id identifier rubyid_current_url'>current_url</span> <span class='op'>=</span> <span class='id identifier rubyid_url'>url</span><span class='period'>.</span><span class='id identifier rubyid_to_s'>to_s</span>
@@ -3038,12 +3104,12 @@ Returns nil on transient/network errors so callers can fail open when offline.</
       <pre class="lines">
 
 
-897
-898
-899</pre>
+905
+906
+907</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 897</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 905</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_gitlab_failed?'>gitlab_failed?</span><span class='lparen'>(</span><span class='id identifier rubyid_pipeline'>pipeline</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_pipeline'>pipeline</span> <span class='op'>&amp;&amp;</span> <span class='id identifier rubyid_pipeline'>pipeline</span><span class='lbracket'>[</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>status</span><span class='tstring_end'>&quot;</span></span><span class='rbracket'>]</span> <span class='op'>==</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>failed</span><span class='tstring_end'>&quot;</span></span>
@@ -3156,14 +3222,6 @@ Returns nil on transient/network errors so callers can fail open when offline.</
       <pre class="lines">
 
 
-837
-838
-839
-840
-841
-842
-843
-844
 845
 846
 847
@@ -3204,10 +3262,18 @@ Returns nil on transient/network errors so callers can fail open when offline.</
 882
 883
 884
-885</pre>
+885
+886
+887
+888
+889
+890
+891
+892
+893</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 837</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 845</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_gitlab_latest_pipeline'>gitlab_latest_pipeline</span><span class='lparen'>(</span><span class='label'>owner:</span><span class='comma'>,</span> <span class='label'>repo:</span><span class='comma'>,</span> <span class='label'>branch:</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='label'>host:</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>gitlab.com</span><span class='tstring_end'>&quot;</span></span><span class='comma'>,</span> <span class='label'>token:</span> <span class='id identifier rubyid_default_gitlab_token'>default_gitlab_token</span><span class='rparen'>)</span>
   <span class='kw'>return</span> <span class='kw'>unless</span> <span class='id identifier rubyid_owner'>owner</span> <span class='op'>&amp;&amp;</span> <span class='id identifier rubyid_repo'>repo</span>
@@ -3316,12 +3382,12 @@ Returns nil on transient/network errors so callers can fail open when offline.</
       <pre class="lines">
 
 
-890
-891
-892</pre>
+898
+899
+900</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 890</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 898</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_gitlab_success?'>gitlab_success?</span><span class='lparen'>(</span><span class='id identifier rubyid_pipeline'>pipeline</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_pipeline'>pipeline</span> <span class='op'>&amp;&amp;</span> <span class='id identifier rubyid_pipeline'>pipeline</span><span class='lbracket'>[</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>status</span><span class='tstring_end'>&quot;</span></span><span class='rbracket'>]</span> <span class='op'>==</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>success</span><span class='tstring_end'>&quot;</span></span>
@@ -3631,13 +3697,13 @@ Returns nil on transient/network errors so callers can fail open when offline.</
       <pre class="lines">
 
 
-810
-811
-812
-813</pre>
+818
+819
+820
+821</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 810</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 818</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_origin_url'>origin_url</span>
   <span class='id identifier rubyid_out'>out</span><span class='comma'>,</span> <span class='id identifier rubyid_status'>status</span> <span class='op'>=</span> <span class='const'>Open3</span><span class='period'>.</span><span class='id identifier rubyid_capture2'>capture2</span><span class='lparen'>(</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>git</span><span class='tstring_end'>&quot;</span></span><span class='comma'>,</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>config</span><span class='tstring_end'>&quot;</span></span><span class='comma'>,</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>--get</span><span class='tstring_end'>&quot;</span></span><span class='comma'>,</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>remote.origin.url</span><span class='tstring_end'>&quot;</span></span><span class='rparen'>)</span>
@@ -3712,14 +3778,6 @@ Returns nil on transient/network errors so callers can fail open when offline.</
       <pre class="lines">
 
 
-905
-906
-907
-908
-909
-910
-911
-912
 913
 914
 915
@@ -3729,10 +3787,18 @@ Returns nil on transient/network errors so callers can fail open when offline.</
 919
 920
 921
-922</pre>
+922
+923
+924
+925
+926
+927
+928
+929
+930</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 905</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 913</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_parse_hosted_repo'>parse_hosted_repo</span><span class='lparen'>(</span><span class='id identifier rubyid_url'>url</span><span class='comma'>,</span> <span class='id identifier rubyid_host'>host</span><span class='rparen'>)</span>
   <span class='kw'>return</span> <span class='kw'>unless</span> <span class='id identifier rubyid_url'>url</span>
@@ -3943,14 +4009,6 @@ reruns, which retain the original run’s creation timestamp.</p>
       <pre class="lines">
 
 
-617
-618
-619
-620
-621
-622
-623
-624
 625
 626
 627
@@ -3969,10 +4027,18 @@ reruns, which retain the original run’s creation timestamp.</p>
 640
 641
 642
-643</pre>
+643
+644
+645
+646
+647
+648
+649
+650
+651</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 617</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 625</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_push_trigger_matches_branch?'>push_trigger_matches_branch?</span><span class='lparen'>(</span><span class='id identifier rubyid_triggers'>triggers</span><span class='comma'>,</span> <span class='id identifier rubyid_branch'>branch</span><span class='rparen'>)</span>
   <span class='kw'>case</span> <span class='id identifier rubyid_triggers'>triggers</span>
@@ -4092,23 +4158,23 @@ reruns, which retain the original run’s creation timestamp.</p>
       <pre class="lines">
 
 
-785
-786
-787
-788
-789
-790
-791
-792
 793
 794
 795
 796
 797
-798</pre>
+798
+799
+800
+801
+802
+803
+804
+805
+806</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 785</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 793</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_release_jobs_verdict'>release_jobs_verdict</span><span class='lparen'>(</span><span class='id identifier rubyid_jobs'>jobs</span><span class='comma'>,</span> <span class='label'>run_completed:</span> <span class='kw'>false</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_relevant'>relevant</span> <span class='op'>=</span> <span class='const'>Array</span><span class='lparen'>(</span><span class='id identifier rubyid_jobs'>jobs</span><span class='rparen'>)</span><span class='period'>.</span><span class='id identifier rubyid_reject'>reject</span> <span class='lbrace'>{</span> <span class='op'>|</span><span class='id identifier rubyid_job'>job</span><span class='op'>|</span> <span class='id identifier rubyid_slow_job?'>slow_job?</span><span class='lparen'>(</span><span class='id identifier rubyid_job'>job</span><span class='lbracket'>[</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>name</span><span class='tstring_end'>&quot;</span></span><span class='rbracket'>]</span><span class='rparen'>)</span> <span class='rbrace'>}</span>
@@ -4231,15 +4297,15 @@ Supports SSH and HTTPS remote URL forms.</p>
       <pre class="lines">
 
 
-817
-818
-819
-820
-821
-822</pre>
+825
+826
+827
+828
+829
+830</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 817</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 825</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_repo_info_gitlab'>repo_info_gitlab</span>
   <span class='id identifier rubyid_url'>url</span> <span class='op'>=</span> <span class='id identifier rubyid_origin_url'>origin_url</span>
@@ -4328,20 +4394,20 @@ SSH vs HTTPS scheme and optional .git suffix.</p>
       <pre class="lines">
 
 
-515
-516
-517
-518
-519
-520
-521
-522
 523
 524
-525</pre>
+525
+526
+527
+528
+529
+530
+531
+532
+533</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 515</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 523</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_rewrite_github_remote_url'>rewrite_github_remote_url</span><span class='lparen'>(</span><span class='id identifier rubyid_url'>url</span><span class='comma'>,</span> <span class='id identifier rubyid_new_owner'>new_owner</span><span class='comma'>,</span> <span class='id identifier rubyid_new_repo'>new_repo</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_raw'>raw</span> <span class='op'>=</span> <span class='id identifier rubyid_url'>url</span><span class='period'>.</span><span class='id identifier rubyid_to_s'>to_s</span><span class='period'>.</span><span class='id identifier rubyid_strip'>strip</span>
@@ -4455,14 +4521,6 @@ the red job immediately.</p>
       <pre class="lines">
 
 
-745
-746
-747
-748
-749
-750
-751
-752
 753
 754
 755
@@ -4479,10 +4537,18 @@ the red job immediately.</p>
 766
 767
 768
-769</pre>
+769
+770
+771
+772
+773
+774
+775
+776
+777</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 745</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 753</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_run_jobs'>run_jobs</span><span class='lparen'>(</span><span class='label'>owner:</span><span class='comma'>,</span> <span class='label'>repo:</span><span class='comma'>,</span> <span class='label'>run_id:</span><span class='comma'>,</span> <span class='label'>token:</span> <span class='id identifier rubyid_default_token'>default_token</span><span class='rparen'>)</span>
   <span class='kw'>return</span> <span class='lbracket'>[</span><span class='rbracket'>]</span> <span class='kw'>unless</span> <span class='id identifier rubyid_owner'>owner</span> <span class='op'>&amp;&amp;</span> <span class='id identifier rubyid_repo'>repo</span> <span class='op'>&amp;&amp;</span> <span class='id identifier rubyid_run_id'>run_id</span>
@@ -4567,12 +4633,12 @@ the red job immediately.</p>
       <pre class="lines">
 
 
-777
-778
-779</pre>
+785
+786
+787</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 777</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 785</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_slow_job?'>slow_job?</span><span class='lparen'>(</span><span class='id identifier rubyid_name'>name</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_name'>name</span><span class='period'>.</span><span class='id identifier rubyid_to_s'>to_s</span><span class='period'>.</span><span class='id identifier rubyid_match?'>match?</span><span class='lparen'>(</span><span class='const'><span class='object_link'><a href="#SLOW_JOB_PATTERN-constant" title="Kettle::Dev::CIHelpers::SLOW_JOB_PATTERN (constant)">SLOW_JOB_PATTERN</a></span></span><span class='rparen'>)</span> <span class='op'>||</span> <span class='id identifier rubyid_slow_workflow?'>slow_workflow?</span><span class='lparen'>(</span><span class='id identifier rubyid_name'>name</span><span class='rparen'>)</span>
@@ -4707,12 +4773,12 @@ the red job immediately.</p>
       <pre class="lines">
 
 
-724
-725
-726</pre>
+732
+733
+734</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 724</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 732</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_success?'>success?</span><span class='lparen'>(</span><span class='id identifier rubyid_run'>run</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_run'>run</span> <span class='op'>&amp;&amp;</span> <span class='id identifier rubyid_run'>run</span><span class='lbracket'>[</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>status</span><span class='tstring_end'>&quot;</span></span><span class='rbracket'>]</span> <span class='op'>==</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>completed</span><span class='tstring_end'>&quot;</span></span> <span class='op'>&amp;&amp;</span> <span class='id identifier rubyid_run'>run</span><span class='lbracket'>[</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>conclusion</span><span class='tstring_end'>&quot;</span></span><span class='rbracket'>]</span> <span class='op'>==</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>success</span><span class='tstring_end'>&quot;</span></span>
@@ -4786,21 +4852,21 @@ the red job immediately.</p>
       <pre class="lines">
 
 
-648
-649
-650
-651
-652
-653
-654
-655
 656
 657
 658
-659</pre>
+659
+660
+661
+662
+663
+664
+665
+666
+667</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 648</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 656</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_trigger_present?'>trigger_present?</span><span class='lparen'>(</span><span class='id identifier rubyid_triggers'>triggers</span><span class='comma'>,</span> <span class='id identifier rubyid_name'>name</span><span class='rparen'>)</span>
   <span class='kw'>case</span> <span class='id identifier rubyid_triggers'>triggers</span>
@@ -4898,14 +4964,6 @@ have incompatible triggers.</p>
       <pre class="lines">
 
 
-567
-568
-569
-570
-571
-572
-573
-574
 575
 576
 577
@@ -4913,10 +4971,18 @@ have incompatible triggers.</p>
 579
 580
 581
-582</pre>
+582
+583
+584
+585
+586
+587
+588
+589
+590</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 567</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 575</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_validate_workflow_triggers!'>validate_workflow_triggers!</span><span class='lparen'>(</span><span class='label'>documents:</span><span class='comma'>,</span> <span class='label'>branch:</span><span class='comma'>,</span> <span class='label'>default_branch:</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='op'>**</span><span class='id identifier rubyid_options'>options</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_mismatched'>mismatched</span> <span class='op'>=</span> <span class='lbracket'>[</span><span class='rbracket'>]</span>
@@ -5007,14 +5073,6 @@ have incompatible triggers.</p>
       <pre class="lines">
 
 
-531
-532
-533
-534
-535
-536
-537
-538
 539
 540
 541
@@ -5034,10 +5092,18 @@ have incompatible triggers.</p>
 555
 556
 557
-558</pre>
+558
+559
+560
+561
+562
+563
+564
+565
+566</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 531</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 539</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_validate_workflow_yaml!'>validate_workflow_yaml!</span><span class='lparen'>(</span><span class='label'>root:</span><span class='comma'>,</span> <span class='label'>workflows:</span><span class='comma'>,</span> <span class='op'>**</span><span class='id identifier rubyid_options'>options</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_documents'>documents</span> <span class='op'>=</span> <span class='lbrace'>{</span><span class='rbrace'>}</span>
@@ -5153,19 +5219,19 @@ or <code>workflow_dispatch</code> may trigger CI as well.</p>
       <pre class="lines">
 
 
-603
-604
-605
-606
-607
-608
-609
-610
 611
-612</pre>
+612
+613
+614
+615
+616
+617
+618
+619
+620</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 603</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 611</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_workflow_can_trigger_for_branch?'>workflow_can_trigger_for_branch?</span><span class='lparen'>(</span><span class='id identifier rubyid_document'>document</span><span class='comma'>,</span> <span class='label'>branch:</span><span class='comma'>,</span> <span class='label'>default_branch:</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='op'>**</span><span class='id identifier rubyid_options'>options</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_triggers'>triggers</span> <span class='op'>=</span> <span class='id identifier rubyid_workflow_triggers'>workflow_triggers</span><span class='lparen'>(</span><span class='id identifier rubyid_document'>document</span><span class='rparen'>)</span>
@@ -5236,14 +5302,14 @@ Psych (YAML 1.1) parses an unquoted <code>on:</code> key as boolean <code>true</
       <pre class="lines">
 
 
-588
-589
-590
-591
-592</pre>
+596
+597
+598
+599
+600</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 588</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/ci_helpers.rb', line 596</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_workflow_triggers'>workflow_triggers</span><span class='lparen'>(</span><span class='id identifier rubyid_document'>document</span><span class='rparen'>)</span>
   <span class='kw'>return</span> <span class='kw'>nil</span> <span class='kw'>unless</span> <span class='id identifier rubyid_document'>document</span><span class='period'>.</span><span class='id identifier rubyid_is_a?'>is_a?</span><span class='lparen'>(</span><span class='const'>Hash</span><span class='rparen'>)</span>

@@ -28,16 +28,14 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Fixed
 
-- `CIHelpers#claim_ci_rate_slot`: use `Process.clock_gettime(Process::CLOCK_REALTIME)` instead of `Time.now` so Timecop-warped examples cannot compute multi-minute waits against real-clock timestamps written by background threads or peer workers, and preserve `K_RELEASE_CI_RATE_STATE_FILE` while stubbing `CIHelpers.sleep` in `spec_helper`
-
 ### Security
 
 ## [3.1.35] - 2026-11-28
 
 - TAG: [v3.1.35][3.1.35t]
-- COVERAGE: 92.04% -- 6344/6893 lines in 51 files
-- BRANCH COVERAGE: 75.98% -- 2451/3226 branches in 51 files
-- 57.32% documented
+- COVERAGE: 91.69% -- 6322/6895 lines in 51 files
+- BRANCH COVERAGE: 75.95% -- 2450/3226 branches in 51 files
+- 57.40% documented
 
 ### Added
 
@@ -48,6 +46,8 @@ Please file a bug if you notice a violation of semantic versioning.
 - `spec_helper`: clear all ambient `KETTLE_RELEASE_*`, `K_RELEASE_*`, `GITHUB_TOKEN`, and `GH_TOKEN` env vars before each example so running `kettle-dev`'s test suite inside a `kettle-family` publish (which exports `KETTLE_RELEASE_REQUIRE_GITHUB_RELEASE=true`) cannot trigger real GitHub release checks in `ReleaseCLI#run` specs
 
 - `kettle-release`: guard README KLOC badge updates against `0/0` coverage denominators (preventing badges from being overwritten with `0.000`) and resolve member-scoped `coverage/coverage.json` instead of aggregate root `CHANGELOG.md` totals in shared-changelog monorepos
+
+- `CIHelpers#claim_ci_rate_slot`: use `Process.clock_gettime(Process::CLOCK_REALTIME)` instead of `Time.now` so Timecop-warped examples cannot compute multi-minute waits against real-clock timestamps written by background threads or peer workers, and preserve `K_RELEASE_CI_RATE_STATE_FILE` while stubbing `CIHelpers.sleep` in `spec_helper`
 
 ## [3.1.34] - 2026-11-27
 
