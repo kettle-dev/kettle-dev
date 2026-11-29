@@ -325,7 +325,7 @@ GEM
       tree_haver (= 7.1.20)
       version_gem (~> 1.1, >= 1.1.17)
       yaml-merge (= 7.1.20)
-    public_suffix (7.0.5)
+    public_suffix (7.1.0)
     racc (1.8.1)
     rainbow (3.1.1)
     rake (13.4.2)
@@ -773,7 +773,7 @@ CHECKSUMS
   prism-merge (7.1.20) sha256=a7ab555cd4c920404e9d9cda18e80b70ce027ad9ff0d23e6c11c093ee20fa6fc
   psych (5.5.0) sha256=4b245bbbd0f3238df8ccee766ebc1a6b062b10e4ee1d3284eb588739ba156a0a
   psych-merge (7.1.20) sha256=4903ca1a70aab8bcdd7d223d0c61f953c4b70afa8fc5f04010139c3cab0cd6b3
-  public_suffix (7.0.5) sha256=1a8bb08f1bbea19228d3bed6e5ed908d1cb4f7c2726d18bd9cadf60bc676f623
+  public_suffix (7.1.0) sha256=065ce917c650e71ed3b79f29f950cc64bcec8bf360baf664e0d850a8f3d79db9
   racc (1.8.1) sha256=4a7f6929691dbec8b5209a0b373bc2614882b55fc5d2e447a21aaa691303d62f
   rainbow (3.1.1) sha256=039491aa3a89f42efa1d6dec2fc4e62ede96eb6acd95e52f1ad581182b79bc6a
   rake (13.4.2) sha256=cb825b2bd5f1f8e91ca37bddb4b9aaf345551b4731da62949be002fa89283701
