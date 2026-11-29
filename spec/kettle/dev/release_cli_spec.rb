@@ -47,6 +47,51 @@ RSpec.describe Kettle::Dev::ReleaseCLI do
   # re-stub per example where currency behavior is tested.
   before do
     allow(Kettle::Dev::RubyGemsVersions).to receive(:fetch).with("kettle-dev", any_args).and_return(nil)
+    allow(Kettle::Dev::Rebase).to receive(:call).and_return(Kettle::Dev::Rebase::Result.new(status: :skipped_nested, message: "nested"))
+  end
+
+  describe "upstream sync before release prep" do
+    let(:cli) { described_class.new(start_step: 0) }
+    let(:result_class) { Kettle::Dev::Rebase::Result }
+
+    before { allow(cli).to receive_messages(local_kettle_family_release_target_branches: [], current_branch: "main") }
+
+    it "syncs the checkout to its upstream before release prep" do
+      allow(Kettle::Dev::Rebase).to receive(:call).and_return(result_class.new(status: :updated, message: "rebased main"))
+
+      expect { cli.send(:sync_upstream_before_release_prep!) }.to output(/Upstream sync: rebased main/).to_stdout
+      expect(Kettle::Dev::Rebase).to have_received(:call)
+    end
+
+    it "aborts before any prep commit when the rebase conflicts" do
+      allow(Kettle::Dev::Rebase).to receive(:call).and_return(result_class.new(status: :conflict, message: "rebase failed (conflicts: CHANGELOG.md)", conflicts: ["CHANGELOG.md"]))
+      allow(Kettle::Dev::ExitAdapter).to receive(:abort).and_raise(SystemExit)
+
+      expect { cli.send(:sync_upstream_before_release_prep!) }.to output(/Upstream sync/).to_stdout.and raise_error(SystemExit)
+      expect(Kettle::Dev::ExitAdapter).to have_received(:abort).with(/CHANGELOG\.md/)
+    end
+
+    it "warns and continues when the sync errors" do
+      allow(Kettle::Dev::Rebase).to receive(:call).and_return(result_class.new(status: :error, message: "not a git repository"))
+
+      expect { cli.send(:sync_upstream_before_release_prep!) }.to output(/continuing with local state/).to_stderr.and output(/Upstream sync/).to_stdout
+    end
+
+    it "skips branch-stack release branches" do
+      allow(cli).to receive(:local_kettle_family_release_target_branches).and_return(["main"])
+
+      cli.send(:sync_upstream_before_release_prep!)
+
+      expect(Kettle::Dev::Rebase).not_to have_received(:call)
+    end
+
+    it "skips when resuming past the first steps" do
+      resumed = described_class.new(start_step: 6)
+
+      resumed.send(:sync_upstream_before_release_prep!)
+
+      expect(Kettle::Dev::Rebase).not_to have_received(:call)
+    end
   end
 
   describe "core behaviors" do
