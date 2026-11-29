@@ -34,6 +34,8 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Fixed
 
+- `appraisal_rake_spec` failure-mode mocks now match fallback targets on the command only, not the env hash; the rake derives its env partly from ambient `*_DEV` / `*_LOCAL` selectors (e.g. `STRUCTUREDMERGE_DEV`), so exact hash equality broke the fallback specs whenever those were set.
+
 ### Security
 
 ## [3.1.35] - 2026-11-28
