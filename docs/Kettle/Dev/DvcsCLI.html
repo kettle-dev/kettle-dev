@@ -118,6 +118,8 @@
   –protocol [ssh|https]              Use git+ssh or HTTPS URLs (default: ssh)<br />
   –gitlab-name NAME                  Remote name for GitLab (default: gl)<br />
   –codeberg-name NAME                Remote name for Codeberg (default: cb)<br />
+  –create                            Create missing mirrors (GitLab via push-to-create,<br />
+                                      Codeberg via API with CB_TOKEN) when fetch fails<br />
   –force                             Accept defaults; non-interactive</p>
 
 <p>Behavior:</p>
@@ -125,7 +127,9 @@
   <li>Aligns or creates remotes for github, gitlab, and codeberg with consistent org/repo and protocol</li>
   <li>Renames existing remotes to match chosen naming scheme when URLs already match</li>
   <li>Creates an “all” remote that fetches from origin only and pushes to all three forges</li>
-  <li>Attempts to fetch from each forge to determine availability and updates README federation summary</li>
+  <li>Attempts to fetch from each forge to determine availability and writes the<br />
+per-forge state to .kettle/forges.yml, which kettle-jem renders into the<br />
+README forge badges and Federated DVCS table</li>
 </ul>
 
 <p>Examples:<br />
@@ -160,7 +164,8 @@
   <span class='label'>gl_name:</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>gl</span><span class='tstring_end'>&quot;</span></span><span class='comma'>,</span>
   <span class='label'>cb_name:</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>cb</span><span class='tstring_end'>&quot;</span></span><span class='comma'>,</span>
   <span class='label'>force:</span> <span class='kw'>false</span><span class='comma'>,</span>
-  <span class='label'>status:</span> <span class='kw'>false</span>
+  <span class='label'>status:</span> <span class='kw'>false</span><span class='comma'>,</span>
+  <span class='label'>create:</span> <span class='kw'>false</span>
 <span class='rbrace'>}</span><span class='period'>.</span><span class='id identifier rubyid_freeze'>freeze</span></pre></dd>
       
         <dt id="FORGE_MIGRATION_TOOLS-constant" class="">FORGE_MIGRATION_TOOLS =
@@ -171,6 +176,16 @@
   <span class='label'>gitlab:</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>https://gitlab.com/projects/new#import_project</span><span class='tstring_end'>&quot;</span></span><span class='comma'>,</span>
   <span class='label'>codeberg:</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>https://codeberg.org/repo/migrate</span><span class='tstring_end'>&quot;</span></span>
 <span class='rbrace'>}</span><span class='period'>.</span><span class='id identifier rubyid_freeze'>freeze</span></pre></dd>
+      
+        <dt id="FORGES-constant" class="">FORGES =
+          
+        </dt>
+        <dd><pre class="code"><span class='qsymbols_beg'>%i[</span><span class='tstring_content'>github</span><span class='words_sep'> </span><span class='tstring_content'>gitlab</span><span class='words_sep'> </span><span class='tstring_content'>codeberg</span><span class='tstring_end'>]</span></span><span class='period'>.</span><span class='id identifier rubyid_freeze'>freeze</span></pre></dd>
+      
+        <dt id="FORGES_STATE_PATH-constant" class="">FORGES_STATE_PATH =
+          
+        </dt>
+        <dd><pre class="code"><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>.kettle/forges.yml</span><span class='tstring_end'>&quot;</span></span></pre></dd>
       
     </dl>
   
@@ -288,13 +303,13 @@
       <pre class="lines">
 
 
-49
-50
-51
-52</pre>
+61
+62
+63
+64</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/dvcs_cli.rb', line 49</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/dvcs_cli.rb', line 61</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_initialize'>initialize</span><span class='lparen'>(</span><span class='id identifier rubyid_argv'>argv</span><span class='rparen'>)</span>
   <span class='ivar'>@argv</span> <span class='op'>=</span> <span class='id identifier rubyid_argv'>argv</span>
@@ -356,18 +371,6 @@ and updates README federation status accordingly.</p>
       <pre class="lines">
 
 
-58
-59
-60
-61
-62
-63
-64
-65
-66
-67
-68
-69
 70
 71
 72
@@ -400,10 +403,24 @@ and updates README federation status accordingly.</p>
 99
 100
 101
-102</pre>
+102
+103
+104
+105
+106
+107
+108
+109
+110
+111
+112
+113
+114
+115
+116</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev/dvcs_cli.rb', line 58</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev/dvcs_cli.rb', line 70</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_run!'>run!</span>
   <span class='id identifier rubyid_parse!'>parse!</span>
@@ -447,7 +464,9 @@ and updates README federation status accordingly.</p>
   <span class='id identifier rubyid_say'>say</span><span class='lparen'>(</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>Remotes normalized. Origin: </span><span class='embexpr_beg'>#{</span><span class='id identifier rubyid_names'>names</span><span class='lbracket'>[</span><span class='symbol'>:origin</span><span class='rbracket'>]</span><span class='embexpr_end'>}</span><span class='tstring_content'> (</span><span class='embexpr_beg'>#{</span><span class='id identifier rubyid_urls'>urls</span><span class='lbracket'>[</span><span class='ivar'>@opts</span><span class='lbracket'>[</span><span class='symbol'>:origin</span><span class='rbracket'>]</span><span class='period'>.</span><span class='id identifier rubyid_to_sym'>to_sym</span><span class='rbracket'>]</span><span class='embexpr_end'>}</span><span class='tstring_content'>)</span><span class='tstring_end'>&quot;</span></span><span class='rparen'>)</span>
   <span class='id identifier rubyid_show_remotes!'>show_remotes!</span><span class='lparen'>(</span><span class='id identifier rubyid_git'>git</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_fetch_results'>fetch_results</span> <span class='op'>=</span> <span class='id identifier rubyid_attempt_fetches!'>attempt_fetches!</span><span class='lparen'>(</span><span class='id identifier rubyid_git'>git</span><span class='comma'>,</span> <span class='id identifier rubyid_names'>names</span><span class='rparen'>)</span>
-  <span class='id identifier rubyid_update_readme_federation_status!'>update_readme_federation_status!</span><span class='lparen'>(</span><span class='id identifier rubyid_org'>org</span><span class='comma'>,</span> <span class='id identifier rubyid_repo'>repo</span><span class='comma'>,</span> <span class='id identifier rubyid_fetch_results'>fetch_results</span><span class='rparen'>)</span>
+  <span class='id identifier rubyid_fetch_results'>fetch_results</span> <span class='op'>=</span> <span class='id identifier rubyid_create_missing_mirrors!'>create_missing_mirrors!</span><span class='lparen'>(</span><span class='id identifier rubyid_git'>git</span><span class='comma'>,</span> <span class='id identifier rubyid_names'>names</span><span class='comma'>,</span> <span class='id identifier rubyid_org'>org</span><span class='comma'>,</span> <span class='id identifier rubyid_repo'>repo</span><span class='comma'>,</span> <span class='id identifier rubyid_fetch_results'>fetch_results</span><span class='rparen'>)</span> <span class='kw'>if</span> <span class='ivar'>@opts</span><span class='lbracket'>[</span><span class='symbol'>:create</span><span class='rbracket'>]</span>
+  <span class='id identifier rubyid_write_forge_state!'>write_forge_state!</span><span class='lparen'>(</span><span class='id identifier rubyid_fetch_results'>fetch_results</span><span class='rparen'>)</span>
+  <span class='id identifier rubyid_print_import_links'>print_import_links</span><span class='lparen'>(</span><span class='id identifier rubyid_fetch_results'>fetch_results</span><span class='rparen'>)</span>
   <span class='int'>0</span>
 <span class='kw'>end</span></pre>
     </td>
