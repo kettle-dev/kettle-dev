@@ -306,6 +306,8 @@ module Kettle
         return run_family_member_publish if family_member_publish?
         return run_family_member_finalize if family_member_finalize?
 
+        sync_upstream_before_release_prep!
+
         # Changelog generation at step 0 runs the target project's test bundle
         # to collect coverage. Normalize its canonical release lockfile before
         # that subprocess starts; otherwise a local development PATH lock can
@@ -3274,6 +3276,30 @@ module Kettle
         run_cmd!("git merge #{Shellwords.escape(feature)}")
         run_cmd!("git push origin #{Shellwords.escape(trunk)}")
         puts "Merged #{feature} into #{trunk} and pushed. The PR (if any) should auto-close."
+      end
+
+      # Release prep (changelog, README, docs, lockfiles) is committed at step 6,
+      # but the trunk is only synced at step 8. Upstream changes to those files
+      # then conflict with the prep commit mid-rebase. Sync the checkout to its
+      # upstream up front, while it is still clean, so step 8 has nothing to do.
+      #
+      # Skipped when resuming past the first steps (the prep commit may already
+      # exist), for local CI releases, for branch-stack release branches (they
+      # sync their own lanes), and when nested inside an outer command that
+      # already synced (Kettle::Dev::Rebase honors KETTLE_REBASE_NESTED).
+      def sync_upstream_before_release_prep!
+        return if @start_step > 1 || local_ci?
+        return if local_kettle_family_release_target_branches.include?(current_branch)
+
+        result = Kettle::Dev::Rebase.call(root: @root)
+        return if result.status == :skipped_nested
+
+        puts "Upstream sync: #{result.message}"
+        return if result.ok?
+
+        abort("Aborting before release prep: #{result.message}") if result.status == :conflict
+
+        warn("Upstream sync failed (#{result.message}); continuing with local state.")
       end
 
       def branch_stack_release_branch?(branch, trunk = nil)
