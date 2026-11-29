@@ -18,7 +18,7 @@ git_source(:gitlab) { |repo_name| "https://gitlab.com/#{repo_name}" }
 # Include dependencies from kettle-dev.gemspec
 gemspec
 
-gem "kettle-family", "~> 1.3", ">= 1.3.52"
+gem "kettle-family", "~> 1.3", ">= 1.3.57"
 
 # Local workspace dependency wiring for *_local.gemfile overrides
 gem "nomono", "~> 1.1", ">= 1.1.19", require: false # ruby >= 3.2.0
@@ -46,7 +46,12 @@ if direct_sibling_gems.any? &&
   nomono_activation_requirements = ["~> 1.1", ">= 1.1.19"]
   nomono_requirement = Gem::Requirement.new(nomono_activation_requirements)
   nomono_already_activated = Gem.loaded_specs["nomono"]
-  nomono_lockfile = File.expand_path("Gemfile.lock", __dir__)
+  nomono_eval_gemfile = Array(instance_variable_get(:@gemfiles)).first
+  nomono_lockfile = if nomono_eval_gemfile
+    "#{File.expand_path(nomono_eval_gemfile.to_s)}.lock"
+  else
+    File.expand_path("Gemfile.lock", __dir__)
+  end
   nomono_locked_spec = nil
   if File.file?(nomono_lockfile)
     require "bundler"
@@ -64,6 +69,11 @@ if direct_sibling_gems.any? &&
   if nomono_local_loader && File.file?("#{nomono_local_loader}.rb")
     require nomono_local_loader
   else
+    nomono_specs = Gem::Specification.find_all_by_name("nomono")
+    if nomono_specs.none? { |spec| nomono_requirement.satisfied_by?(spec.version) }
+      nomono_fallback_paths = [ENV.fetch("GEM_HOME", nil), Gem.default_dir].compact.reject(&:empty?) - Gem.path
+      Gem.use_paths(Gem.dir, Gem.path + nomono_fallback_paths) unless nomono_fallback_paths.empty?
+    end
     if !nomono_already_activated || !nomono_requirement.satisfied_by?(nomono_already_activated.version)
       nomono_locked_installed = nomono_locked_spec &&
         Gem::Specification.find_all_by_name("nomono").any? { |spec| spec.version == nomono_locked_spec.version }
@@ -80,7 +90,7 @@ if direct_sibling_gems.any? &&
 
     eval_nomono_gems(
       gems: direct_sibling_gems,
-      requirements: {"kettle-gha-pins" => ["~> 0.3", ">= 0.3.21"], "kettle-ndjson" => ["~> 0.1", ">= 0.1.24"], "kettle-rb" => ["~> 0.1", ">= 0.1.21"], "kettle-test" => ["~> 2.0", ">= 2.0.30"]},
+      requirements: {"kettle-gha-pins" => ["~> 0.3", ">= 0.3.22"], "kettle-ndjson" => ["~> 0.1", ">= 0.1.25"], "kettle-rb" => ["~> 0.1", ">= 0.1.22"], "kettle-test" => ["~> 2.0", ">= 2.0.31"]},
       prefix: "KETTLE_DEV",
       path_env: "KETTLE_DEV_DEV",
       root: ["src", "my", "kettle-dev"]
