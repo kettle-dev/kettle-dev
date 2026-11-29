@@ -31,7 +31,7 @@ RSpec.describe Kettle::Dev::DvcsCLI do
         status = described_class.new(argv).run!
         expect(status).to eq(0)
 
-        state = YAML.safe_load_file(".kettle/forges.yml")
+        state = Kettle::Dev.safe_load_yaml_file(".kettle/forges.yml")
         expect(state).to eq(
           "origin" => "github",
           "forges" => {"github" => "live", "gitlab" => "live", "codeberg" => "live"}
@@ -73,7 +73,7 @@ RSpec.describe Kettle::Dev::DvcsCLI do
         status = described_class.new(argv).run!
         expect(status).to eq(0)
 
-        state = YAML.safe_load_file(".kettle/forges.yml")
+        state = Kettle::Dev.safe_load_yaml_file(".kettle/forges.yml")
         expect(state.fetch("forges")).to eq("github" => "live", "gitlab" => "pending", "codeberg" => "off")
       end
     end
@@ -104,7 +104,7 @@ RSpec.describe Kettle::Dev::DvcsCLI do
           status = described_class.new(["--force", "--create", "my-org", "my-repo"]).run!
           expect(status).to eq(0)
 
-          state = YAML.safe_load_file(".kettle/forges.yml")
+          state = Kettle::Dev.safe_load_yaml_file(".kettle/forges.yml")
           expect(state.fetch("forges").fetch("gitlab")).to eq("live")
           expect(adapter).to have_received(:capture).with(["push", "gl", "main"])
         end
@@ -148,7 +148,7 @@ RSpec.describe Kettle::Dev::DvcsCLI do
 
           expect(described_class.new(["--force", "--create", "my-org", "my-repo"]).run!).to eq(0)
 
-          state = YAML.safe_load_file(".kettle/forges.yml")
+          state = Kettle::Dev.safe_load_yaml_file(".kettle/forges.yml")
           expect(state.fetch("forges").fetch("gitlab")).to eq("pending")
         end
       end
@@ -182,7 +182,7 @@ RSpec.describe Kettle::Dev::DvcsCLI do
             [:post, "https://codeberg.org/api/v1/user/repos", {name: "my-repo", private: false}]
           ])
           expect(adapter).to have_received(:capture).with(["push", "cb", "main"])
-          state = YAML.safe_load_file(".kettle/forges.yml")
+          state = Kettle::Dev.safe_load_yaml_file(".kettle/forges.yml")
           expect(state.fetch("forges").fetch("codeberg")).to eq("live")
         end
       end
@@ -201,7 +201,7 @@ RSpec.describe Kettle::Dev::DvcsCLI do
             expect(described_class.new(["--force", "--create", "my-org", "my-repo"]).run!).to eq(0)
           }.to output(/codeberg: push-to-create is disabled on Codeberg/).to_stdout_from_any_process
 
-          state = YAML.safe_load_file(".kettle/forges.yml")
+          state = Kettle::Dev.safe_load_yaml_file(".kettle/forges.yml")
           expect(state.fetch("forges").fetch("codeberg")).to eq("pending")
         end
       end

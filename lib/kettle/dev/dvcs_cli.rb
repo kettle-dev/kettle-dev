@@ -375,7 +375,7 @@ module Kettle
       # which renders it into the README forge badges and Federated DVCS
       # table. Manually opted-out ("off") forges survive re-runs.
       def write_forge_state!(results)
-        states = FORGES.to_h { |forge| [forge.to_s, results[forge] ? "live" : "pending"] }
+        states = FORGES.each_with_object({}) { |forge, acc| acc[forge.to_s] = results[forge] ? "live" : "pending" }
         preserve_off_states!(states)
         FileUtils.mkdir_p(File.dirname(FORGES_STATE_PATH))
         File.write(FORGES_STATE_PATH, <<~YAML)
@@ -395,7 +395,7 @@ module Kettle
       def preserve_off_states!(states)
         return unless File.file?(FORGES_STATE_PATH)
 
-        existing = YAML.safe_load_file(FORGES_STATE_PATH, permitted_classes: [], aliases: false)
+        existing = Kettle::Dev.safe_load_yaml_file(FORGES_STATE_PATH)
         return unless existing.is_a?(Hash) && existing["forges"].is_a?(Hash)
 
         existing["forges"].each do |name, value|
