@@ -132,9 +132,13 @@ RSpec.describe "appraisal rake tasks" do # rubocop:disable RSpec/DescribeClass
 
     before do
       allow(Bundler).to receive(:with_unbundled_env).and_yield
+      # Match failure targets on the command only, not the env hash: the rake
+      # derives its env partly from ambient *_DEV / *_LOCAL variables, so exact
+      # equality breaks whenever a developer runs the suite with local path
+      # selectors set (e.g. STRUCTUREDMERGE_DEV).
       allow_any_instance_of(Object).to receive(:system) do |_receiver, *args| # rubocop:disable RSpec/AnyInstance
         system_calls << args
-        !failed_calls.include?(args)
+        !failed_calls.any? { |failed| args.length == failed.length && args.drop(1) == failed.drop(1) }
       end
     end
 
@@ -171,9 +175,13 @@ RSpec.describe "appraisal rake tasks" do # rubocop:disable RSpec/DescribeClass
 
     before do
       allow(Bundler).to receive(:with_unbundled_env).and_yield
+      # Match failure targets on the command only, not the env hash: the rake
+      # derives its env partly from ambient *_DEV / *_LOCAL variables, so exact
+      # equality breaks whenever a developer runs the suite with local path
+      # selectors set (e.g. STRUCTUREDMERGE_DEV).
       allow_any_instance_of(Object).to receive(:system) do |_receiver, *args| # rubocop:disable RSpec/AnyInstance
         system_calls << args
-        !failed_calls.include?(args)
+        !failed_calls.any? { |failed| args.length == failed.length && args.drop(1) == failed.drop(1) }
       end
     end
 

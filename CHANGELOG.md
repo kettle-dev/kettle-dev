@@ -20,14 +20,21 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Added
 
+- `kettle-dvcs` now writes per-forge availability to `.kettle/forges.yml` (`live` / `pending` / `off`, with `off` preserved across runs), which kettle-jem renders into README forge badges and the Federated DVCS table.
+- `kettle-dvcs --create` creates missing mirrors when fetch fails: GitLab via push-to-create (flipping the default-private visibility to public via API when `GL_TOKEN`/`GITLAB_TOKEN` is set, and refusing to treat rename redirects as creation), Codeberg via the Forgejo API (`CB_TOKEN`/`CODEBERG_TOKEN`, since Codeberg disables push-to-create), each verified with a follow-up fetch.
+
 ### Changed
 
 - `kettle-release` now syncs the checkout to its upstream (`Kettle::Dev::Rebase`) before step 0, so the release-prep commit is built on current upstream instead of conflicting when the trunk is synced at step 8. A conflicting sync aborts before any changes; branch-stack branches, local-CI releases, nested runs, and resumes past step 1 are skipped.
+- `kettle-dvcs` no longer edits `README.md` (the summary-toggle regex had drifted from the kettle-jem template and was a no-op); kettle-jem owns README rendering from the state file instead.
+
 ### Deprecated
 
 ### Removed
 
 ### Fixed
+
+- `appraisal_rake_spec` failure-mode mocks now match fallback targets on the command only, not the env hash; the rake derives its env partly from ambient `*_DEV` / `*_LOCAL` selectors (e.g. `STRUCTUREDMERGE_DEV`), so exact hash equality broke the fallback specs whenever those were set.
 
 ### Security
 

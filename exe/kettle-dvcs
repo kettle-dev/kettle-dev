@@ -5,7 +5,7 @@
 
 # kettle-dvcs: Normalize git remotes across GitHub, GitLab, and Codeberg
 # - Aligns/creates remotes for the three forges and an 'all' remote
-# - Attempts fetch from each forge and updates README federation summary
+# - Attempts fetch from each forge and records per-forge state in .kettle/forges.yml
 
 # Immediate, unbuffered output
 $stdout.sync = true
@@ -49,13 +49,16 @@ if ARGV.include?("-h") || ARGV.include?("--help")
       --gitlab-name NAME                  Remote name for GitLab (default: gl)
       --codeberg-name NAME                Remote name for Codeberg (default: cb)
       --status                            Fetch remotes; show ahead/behind vs origin/main
+      --create                            Create missing mirrors when fetch fails
+                                          (GitLab via push-to-create; Codeberg via API, CB_TOKEN required)
       --force                             Non-interactive; accept defaults
 
     Behavior:
       - Ensures remotes exist and have consistent URLs
       - Creates an 'all' remote that fetches from origin only and pushes to all three
       - Prints `git remote -v`
-      - Fetches each forge to detect availability and updates README accordingly
+      - Fetches each forge to detect availability and writes .kettle/forges.yml,
+        which kettle-jem renders into README forge badges and the Federated DVCS table
 
     Environment:
       KETTLE_DEV_DISABLE_GIT_GEM=true     # force CLI git backend even if 'git' gem present

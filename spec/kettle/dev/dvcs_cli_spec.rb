@@ -7,17 +7,9 @@ RSpec.describe Kettle::Dev::DvcsCLI do
 
   let(:argv) { ["--force", "my-org", "my-repo"] }
 
-  it "normalizes remotes and updates README when all fetches succeed" do
+  it "normalizes remotes and writes .kettle/forges.yml when all fetches succeed" do
     Dir.mktmpdir do |dir|
       Dir.chdir(dir) do # rubocop:disable ThreadSafety/DirChdir
-        # Minimal README with the Federated DVCS summary line (with Coming soon!)
-        File.write("README.md", <<~MD)
-          ### Federated DVCS
-          <details>
-            <summary>Find this repo on other forges (Coming soon!)</summary>
-          </details>
-        MD
-
         # Also create a .git directory marker so some tools treat it as a repo-like folder
         Dir.mkdir(".git")
 
@@ -39,9 +31,11 @@ RSpec.describe Kettle::Dev::DvcsCLI do
         status = described_class.new(argv).run!
         expect(status).to eq(0)
 
-        content = File.read("README.md")
-        expect(content).to include("<summary>Find this repo on other forges</summary>")
-        expect(content).not_to include("(Coming soon!)")
+        state = Kettle::Dev.safe_load_yaml_file(".kettle/forges.yml")
+        expect(state).to eq(
+          "origin" => "github",
+          "forges" => {"github" => "live", "gitlab" => "live", "codeberg" => "live"}
+        )
 
         # verify some essential git remote operations were attempted
         # e.g., adding origin, gl, cb, and all remotes in some order
@@ -53,16 +47,18 @@ RSpec.describe Kettle::Dev::DvcsCLI do
     end
   end
 
-  it "prints import links and preserves Coming soon! when some fetches fail", :check_output do
+  it "marks failed forges pending and preserves manually opted-out forges", :check_output do
     Dir.mktmpdir do |dir|
       Dir.chdir(dir) do # rubocop:disable ThreadSafety/DirChdir
-        File.write("README.md", <<~MD)
-          ### Federated DVCS
-          <details>
-            <summary>Find this repo on other forges</summary>
-          </details>
-        MD
         Dir.mkdir(".git")
+        Dir.mkdir(".kettle")
+        File.write(".kettle/forges.yml", <<~YAML)
+          origin: github
+          forges:
+            github: live
+            gitlab: live
+            codeberg: off
+        YAML
 
         adapter = instance_double(Kettle::Dev::GitAdapter)
         allow(Kettle::Dev::GitAdapter).to receive(:new).and_return(adapter)
@@ -77,9 +73,137 @@ RSpec.describe Kettle::Dev::DvcsCLI do
         status = described_class.new(argv).run!
         expect(status).to eq(0)
 
-        content = File.read("README.md")
-        expect(content).to include("(Coming soon!)")
-        expect(content).to include("<summary>Find this repo on other forges (Coming soon!)</summary>")
+        state = Kettle::Dev.safe_load_yaml_file(".kettle/forges.yml")
+        expect(state.fetch("forges")).to eq("github" => "live", "gitlab" => "pending", "codeberg" => "off")
+      end
+    end
+  end
+
+  describe "--create" do
+    def mock_create_adapter
+      adapter = instance_double(Kettle::Dev::GitAdapter)
+      allow(Kettle::Dev::GitAdapter).to receive(:new).and_return(adapter)
+      allow(adapter).to receive_messages(clean?: true, remotes: [], remotes_with_urls: {}, remote_url: nil)
+      allow(adapter).to receive(:capture).and_return(["", true])
+      allow(adapter).to receive(:capture).with(["rev-parse", "--verify", "origin/main"]).and_return(["", true])
+      allow(adapter).to receive(:fetch).with("origin").and_return(true)
+      adapter
+    end
+
+    it "creates a GitLab mirror via push-to-create and verifies it" do
+      Dir.mktmpdir do |dir|
+        Dir.chdir(dir) do # rubocop:disable ThreadSafety/DirChdir
+          Dir.mkdir(".git")
+          adapter = mock_create_adapter
+          allow(adapter).to receive(:fetch).with("gl").and_return(false, true)
+          allow(adapter).to receive(:fetch).with("cb").and_return(true)
+          allow(adapter).to receive(:capture).with(["push", "gl", "main"])
+            .and_return(["remote: The private project my-org/my-repo was created.", true])
+
+          stub_env("GL_TOKEN" => nil, "GITLAB_TOKEN" => nil)
+          status = described_class.new(["--force", "--create", "my-org", "my-repo"]).run!
+          expect(status).to eq(0)
+
+          state = Kettle::Dev.safe_load_yaml_file(".kettle/forges.yml")
+          expect(state.fetch("forges").fetch("gitlab")).to eq("live")
+          expect(adapter).to have_received(:capture).with(["push", "gl", "main"])
+        end
+      end
+    end
+
+    it "flips GitLab visibility via API when GL_TOKEN is set" do
+      Dir.mktmpdir do |dir|
+        Dir.chdir(dir) do # rubocop:disable ThreadSafety/DirChdir
+          Dir.mkdir(".git")
+          adapter = mock_create_adapter
+          allow(adapter).to receive(:fetch).with("gl").and_return(false, true)
+          allow(adapter).to receive(:fetch).with("cb").and_return(true)
+          allow(adapter).to receive(:capture).with(["push", "gl", "main"])
+            .and_return(["remote: The private project my-org/my-repo was created.", true])
+
+          token_calls = []
+          cli = described_class.new(["--force", "--create", "my-org", "my-repo"])
+          allow(cli).to receive(:http_json_request) do |method, url, headers:, payload: nil|
+            token_calls << [method, url, headers, payload]
+            [200, {}]
+          end
+
+          stub_env("GL_TOKEN" => "secret", "GITLAB_TOKEN" => nil)
+          expect(cli.run!).to eq(0)
+
+          expect(token_calls).to eq([[:put, "https://gitlab.com/api/v4/projects/my-org%2Fmy-repo", {"PRIVATE-TOKEN" => "secret"}, {visibility: "public"}]])
+        end
+      end
+    end
+
+    it "refuses to treat a rename redirect as mirror creation" do
+      Dir.mktmpdir do |dir|
+        Dir.chdir(dir) do # rubocop:disable ThreadSafety/DirChdir
+          Dir.mkdir(".git")
+          adapter = mock_create_adapter
+          allow(adapter).to receive(:fetch).with("gl").and_return(false)
+          allow(adapter).to receive(:fetch).with("cb").and_return(true)
+          allow(adapter).to receive(:capture).with(["push", "gl", "main"])
+            .and_return(["remote: This push was redirected to the renamed project location", true])
+
+          expect(described_class.new(["--force", "--create", "my-org", "my-repo"]).run!).to eq(0)
+
+          state = Kettle::Dev.safe_load_yaml_file(".kettle/forges.yml")
+          expect(state.fetch("forges").fetch("gitlab")).to eq("pending")
+        end
+      end
+    end
+
+    it "creates a Codeberg repo via the Forgejo API and pushes" do
+      Dir.mktmpdir do |dir|
+        Dir.chdir(dir) do # rubocop:disable ThreadSafety/DirChdir
+          Dir.mkdir(".git")
+          adapter = mock_create_adapter
+          allow(adapter).to receive(:fetch).with("gl").and_return(true)
+          allow(adapter).to receive(:fetch).with("cb").and_return(false, true)
+          allow(adapter).to receive(:capture).with(["push", "cb", "main"]).and_return(["", true])
+
+          api_calls = []
+          cli = described_class.new(["--force", "--create", "my-org", "my-repo"])
+          allow(cli).to receive(:http_json_request) do |method, url, headers:, payload: nil|
+            api_calls << [method, url, payload]
+            if method == :get
+              [200, {"login" => "my-org"}]
+            else
+              [201, {}]
+            end
+          end
+
+          stub_env("CB_TOKEN" => "secret", "CODEBERG_TOKEN" => nil)
+          expect(cli.run!).to eq(0)
+
+          expect(api_calls).to eq([
+            [:get, "https://codeberg.org/api/v1/user", nil],
+            [:post, "https://codeberg.org/api/v1/user/repos", {name: "my-repo", private: false}]
+          ])
+          expect(adapter).to have_received(:capture).with(["push", "cb", "main"])
+          state = Kettle::Dev.safe_load_yaml_file(".kettle/forges.yml")
+          expect(state.fetch("forges").fetch("codeberg")).to eq("live")
+        end
+      end
+    end
+
+    it "keeps Codeberg pending and prints guidance without a token", :check_output do
+      Dir.mktmpdir do |dir|
+        Dir.chdir(dir) do # rubocop:disable ThreadSafety/DirChdir
+          Dir.mkdir(".git")
+          adapter = mock_create_adapter
+          allow(adapter).to receive(:fetch).with("gl").and_return(true)
+          allow(adapter).to receive(:fetch).with("cb").and_return(false)
+
+          stub_env("CB_TOKEN" => nil, "CODEBERG_TOKEN" => nil)
+          expect {
+            expect(described_class.new(["--force", "--create", "my-org", "my-repo"]).run!).to eq(0)
+          }.to output(/codeberg: push-to-create is disabled on Codeberg/).to_stdout_from_any_process
+
+          state = Kettle::Dev.safe_load_yaml_file(".kettle/forges.yml")
+          expect(state.fetch("forges").fetch("codeberg")).to eq("pending")
+        end
       end
     end
   end
@@ -373,15 +497,12 @@ RSpec.describe Kettle::Dev::DvcsCLI do
     end
   end
 
-  it "rescues errors while updating README federation status and warns", :check_output do
-    Dir.mktmpdir do |dir|
-      Dir.chdir(dir) do # rubocop:disable ThreadSafety/DirChdir
-        File.write("README.md", "# hi\n")
-        cli = described_class.new([])
-        allow(File).to receive(:read).and_raise(StandardError.new("boom"))
-        expect { cli.send(:update_readme_federation_status!, "o", "r", {github: true, gitlab: true, codeberg: true}) }.to output(/Failed to update README federation status: boom/).to_stderr_from_any_process
-      end
-    end
+  it "returns [0, {}] and warns when HTTP requests fail", :check_output do
+    cli = described_class.new([])
+    allow(Net::HTTP).to receive(:start).and_raise(StandardError.new("boom"))
+    expect {
+      expect(cli.send(:http_json_request, :get, "https://example.test/x", headers: {})).to eq([0, {}])
+    }.to output(%r{HTTP GET https://example\.test/x failed}).to_stdout_from_any_process
   end
 
   it "abort! warns and exits 1", :check_output, :real_exit_adapter do
