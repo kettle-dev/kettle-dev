@@ -771,14 +771,14 @@ RSpec.describe Kettle::Dev::CIHelpers do
       expect(first).to eq(0.0)
       expect(second).to be_within(0.05).of(interval)
       slots = read_ledger["next_slot"]
-      expect(slots).to be > Time.now.to_f # second claim reserved a future slot
+      expect(slots).to be > described_class.ci_rate_now # second claim reserved a future slot
     end
 
     it "does not hold the flock while the claimed wait is outstanding" do
       # Regression for the in-lock sleep: seed a future slot, claim (which
       # reserves an even later slot), and prove another process can take the
       # exclusive flock immediately — i.e. the waiter sleeps OUTSIDE the lock.
-      future = Time.now.to_f + 30
+      future = described_class.ci_rate_now + 30
       File.write(@ledger, JSON.generate({"next_slot" => future}))
 
       wait = described_class.claim_ci_rate_slot
@@ -790,18 +790,28 @@ RSpec.describe Kettle::Dev::CIHelpers do
     end
 
     it "resets absurdly future ledger entries (clock skew)" do
-      File.write(@ledger, JSON.generate({"next_slot" => Time.now.to_f + 7200}))
+      File.write(@ledger, JSON.generate({"next_slot" => described_class.ci_rate_now + 7200}))
 
       expect(described_class.claim_ci_rate_slot).to eq(0.0)
     end
 
     it "keeps legitimately queued future slots (the ticket queue)" do
-      soon = Time.now.to_f + 0.2
+      soon = described_class.ci_rate_now + 0.2
       File.write(@ledger, JSON.generate({"next_slot" => soon}))
 
       wait = described_class.claim_ci_rate_slot
 
       expect(wait).to be_within(0.15).of(0.2 + interval)
+    end
+
+    it "ignores Timecop-warped Time.now when claiming slots against a real-clock ledger" do
+      real_now = described_class.ci_rate_now
+      File.write(@ledger, JSON.generate({"next_slot" => real_now}))
+
+      Timecop.travel(Time.at(real_now - 1800)) do
+        wait = described_class.claim_ci_rate_slot
+        expect(wait).to be <= (interval + 1.0)
+      end
     end
 
     it "spaces every slot at least one interval apart under thread hammering" do
@@ -813,7 +823,7 @@ RSpec.describe Kettle::Dev::CIHelpers do
             # Waits shrink as wall time passes, so compare absolute slots. Read
             # the clock after the claim returns: contention for the lock must
             # not skew the slot estimate on slow runtimes (TruffleRuby).
-            slots << (Time.now.to_f + wait)
+            slots << (described_class.ci_rate_now + wait)
           end
         end
       end
@@ -836,7 +846,7 @@ RSpec.describe Kettle::Dev::CIHelpers do
       RUBY
       # Seed a far-future slot so the queue stays chained no matter how slowly
       # each child boots (JVM startup on TruffleRuby exceeds the 20-claim window).
-      seed = Time.now.to_f + 600
+      seed = described_class.ci_rate_now + 600
       File.write(@ledger, JSON.generate({"next_slot" => seed}))
       3.times do
         # stub_env is in-process only; the child needs the real env var.

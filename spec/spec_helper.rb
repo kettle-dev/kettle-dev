@@ -218,6 +218,9 @@ RSpec.configure do |config|
     # never leak into specs when kettle-dev's own test suite runs inside a
     # release. Examples exercising these vars stub them explicitly.
     ambient_release_env = ENV.keys.each_with_object({}) do |key, hash|
+      # Keep the per-suite isolated CI rate-limit ledger configured at top of file.
+      next if key == "K_RELEASE_CI_RATE_STATE_FILE"
+
       hash[key] = nil if key.start_with?("KETTLE_RELEASE_", "K_RELEASE_")
     end
     stub_env(
@@ -251,8 +254,9 @@ RSpec.configure do |config|
       )
     )
 
-    # Speed up polling loops
+    # Speed up polling loops and cross-process CI rate-limit waits
     allow(described_class).to receive(:sleep) unless described_class.nil?
+    allow(Kettle::Dev::CIHelpers).to receive(:sleep)
   end
 end
 
