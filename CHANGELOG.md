@@ -20,8 +20,6 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Added
 
-- `Kettle::Dev::KlocBadge` helper for computing and updating README KLOC badges from CHANGELOG coverage sections or member-scoped SimpleCov `coverage/coverage.json` files
-
 ### Changed
 
 ### Deprecated
@@ -30,11 +28,24 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Fixed
 
+### Security
+
+## [3.1.35] - 2026-11-28
+
+- TAG: [v3.1.35][3.1.35t]
+- COVERAGE: 92.04% -- 6344/6893 lines in 51 files
+- BRANCH COVERAGE: 75.98% -- 2451/3226 branches in 51 files
+- 57.32% documented
+
+### Added
+
+- `Kettle::Dev::KlocBadge` helper for computing and updating README KLOC badges from CHANGELOG coverage sections or member-scoped SimpleCov `coverage/coverage.json` files
+
+### Fixed
+
 - `spec_helper`: clear all ambient `KETTLE_RELEASE_*`, `K_RELEASE_*`, `GITHUB_TOKEN`, and `GH_TOKEN` env vars before each example so running `kettle-dev`'s test suite inside a `kettle-family` publish (which exports `KETTLE_RELEASE_REQUIRE_GITHUB_RELEASE=true`) cannot trigger real GitHub release checks in `ReleaseCLI#run` specs
 
 - `kettle-release`: guard README KLOC badge updates against `0/0` coverage denominators (preventing badges from being overwritten with `0.000`) and resolve member-scoped `coverage/coverage.json` instead of aggregate root `CHANGELOG.md` totals in shared-changelog monorepos
-
-### Security
 
 ## [3.1.34] - 2026-11-27
 
@@ -4435,7 +4446,9 @@ Please file a bug if you notice a violation of semantic versioning.
   - Selecting will run the selected workflow via `act`
   - This may move to its own gem in the future.
 
-[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.34...HEAD
+[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.35...HEAD
+[3.1.35]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.34...v3.1.35
+[3.1.35t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.35
 [3.1.34]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.33...v3.1.34
 [3.1.34t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.34
 [3.1.33]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.32...v3.1.33
