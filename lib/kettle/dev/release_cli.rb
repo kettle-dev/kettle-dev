@@ -2341,7 +2341,89 @@ module Kettle
         MSG
       end
 
+      # Default "index" mode asks the registry whether the version is
+      # published (compact index + artifact reachability: two small HTTP
+      # requests), via the family's central dispatcher when one is serving and
+      # a local poller otherwise. "install" mode is the legacy probe that
+      # resolves and installs the gem plus its dependency tree into a throwaway
+      # GEM_HOME on every attempt; it is far heavier and kept only as an
+      # explicit fallback (KETTLE_DEV_RELEASE_PROBE_MODE=install).
       def run_release_availability_probe(candidate)
+        return run_install_availability_probe(candidate) if release_probe_mode == "install"
+
+        run_index_availability_probe(candidate)
+      end
+
+      def release_probe_mode
+        ENV.fetch("KETTLE_DEV_RELEASE_PROBE_MODE", "index").to_s.strip.downcase
+      end
+
+      def release_probe_timeout_seconds
+        env_positive_integer("KETTLE_DEV_RELEASE_PROBE_TIMEOUT") || Kettle::Dev::RegistryAvailability::Poller::DEFAULT_TIMEOUT_SECONDS
+      end
+
+      def run_index_availability_probe(candidate)
+        timeout = release_probe_timeout_seconds
+        emit_release_probe_event(action: "availability", status: "started", candidate: candidate, attempt: 1, attempts: nil)
+        puts("Validating #{candidate.gem_name} #{candidate.version} from #{RELEASE_VALIDATION_SOURCE} (registry index)")
+        dispatch_dir = Kettle::Dev::ProbeDispatch.dir_from_env
+        outcome = if dispatch_dir
+          answer = Kettle::Dev::ProbeDispatch::Client.await(
+            dir: dispatch_dir, gem_name: candidate.gem_name, version: candidate.version, result_timeout: timeout
+          )
+          answer && {outcome: answer.fetch("outcome").to_sym, attempts: answer["attempts"].to_i, upstream: answer["upstream_confirmed"]}
+        end
+        outcome ||= poll_registry_locally(candidate, timeout)
+        finish_index_availability_probe(candidate, outcome)
+      end
+
+      def poll_registry_locally(candidate, timeout)
+        poller = Kettle::Dev::RegistryAvailability::Poller.new(
+          source: RELEASE_VALIDATION_SOURCE, upstream: RELEASE_UPSTREAM_SOURCE, timeout: timeout
+        )
+        watch = poller.add(candidate.gem_name, candidate.version)
+        loop do
+          poller.poll_once
+          break if watch.resolved?
+
+          if watch.attempts == 1 || (watch.attempts % 5).zero?
+            emit_release_probe_event(
+              action: "availability", status: "retrying", candidate: candidate, attempt: watch.attempts, attempts: nil,
+              reason: "not yet on #{RELEASE_VALIDATION_SOURCE}", upstream: watch.upstream_confirmed ? "confirmed" : "unconfirmed"
+            )
+          end
+          sleep(poller.seconds_until_due.to_f)
+        end
+        {outcome: watch.outcome, attempts: watch.attempts, upstream: watch.upstream_confirmed}
+      end
+
+      def finish_index_availability_probe(candidate, outcome)
+        attempts = outcome.fetch(:attempts)
+        upstream = outcome[:upstream] ? "confirmed" : "unconfirmed"
+        case outcome.fetch(:outcome)
+        when :ok
+          emit_release_probe_event(action: "availability", status: "ok", candidate: candidate, attempt: attempts, attempts: nil, upstream: upstream)
+          puts("Validated #{candidate.gem_name} #{candidate.version} from #{RELEASE_VALIDATION_SOURCE}")
+          true
+        when :upstream_only
+          warn(<<~MSG)
+            WARNING: #{candidate.gem_name} #{candidate.version} is published on #{RELEASE_UPSTREAM_SOURCE}, but #{RELEASE_VALIDATION_SOURCE} has not synced it after #{attempts} check(s).
+            Proceeding because the push target is authoritative for the publish; downstream release steps resolve from #{RELEASE_VALIDATION_SOURCE} and retry on their own.
+            If a later step fails to resolve this gem, wait for #{RELEASE_VALIDATION_SOURCE} to sync and resume that member.
+          MSG
+          emit_release_probe_event(
+            action: "availability", status: "ok", candidate: candidate, attempt: attempts, attempts: nil,
+            reason: "confirmed on #{RELEASE_UPSTREAM_SOURCE}; #{RELEASE_VALIDATION_SOURCE} sync pending", upstream: "confirmed"
+          )
+          true
+        else
+          emit_release_probe_event(action: "availability", status: "failed", candidate: candidate, attempt: attempts, attempts: nil, upstream: upstream)
+          abort("Published gem availability probe failed for #{candidate.gem_name} #{candidate.version} after #{attempts} check(s); " \
+                "the version is not visible on #{RELEASE_UPSTREAM_SOURCE} either, so the push itself may have failed")
+        end
+      end
+
+      def run_install_availability_probe(candidate)
         script_path = write_release_availability_probe(candidate)
         attempts = release_availability_probe_attempts
         last_stderr = nil

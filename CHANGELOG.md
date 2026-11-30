@@ -20,6 +20,8 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Added
 
+- Kettle::Dev::RegistryAvailability (shared poller) and Kettle::Dev::ProbeDispatch (file-based channel) so a family can run one central poll dispatcher for all members (KETTLE_RELEASE_PROBE_DISPATCH_DIR); children fall back to local polling
+
 ### Changed
 
 - [kc] kettle-jem/prepare: updated 11 project files since the last release:
@@ -31,6 +33,8 @@ Please file a bug if you notice a violation of semantic versioning.
   - documentation (1)
   - other (1)
   - workflows (4)
+
+- kettle-release availability probe now asks the registry index (compact index plus artifact reachability) instead of resolving and installing the gem and its dependency tree into a throwaway GEM_HOME on every attempt; set KETTLE_DEV_RELEASE_PROBE_MODE=install for the legacy probe, KETTLE_DEV_RELEASE_PROBE_TIMEOUT to bound the wait
 
 ### Deprecated
 

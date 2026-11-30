@@ -37,6 +37,8 @@ module Kettle
     autoload :DvcsCLI, "kettle/dev/dvcs_cli"
     autoload :ExitAdapter, "kettle/dev/exit_adapter"
     autoload :RubyGemsVersions, "kettle/dev/ruby_gems_versions"
+    autoload :RegistryAvailability, "kettle/dev/registry_availability"
+    autoload :ProbeDispatch, "kettle/dev/probe_dispatch"
     autoload :GemSpecReader, "kettle/dev/gem_spec_reader"
     autoload :GemSourceProbe, "kettle/dev/gem_source_probe"
     autoload :GitAdapter, "kettle/dev/git_adapter"

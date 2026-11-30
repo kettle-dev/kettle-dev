@@ -3507,6 +3507,10 @@ RSpec.describe Kettle::Dev::ReleaseCLI do
     end
 
     describe "#release_gem_and_tag_locally!" do
+      # The probe examples below cover the legacy "install" mode; index mode
+      # (the default) is covered in "release availability index probe".
+      before { stub_env("KETTLE_DEV_RELEASE_PROBE_MODE" => "install") }
+
       it "creates a local tag and pushes the built gem without pushing git refs" do
         Dir.mktmpdir do |root|
           allow(ci_helpers).to receive(:project_root).and_return(root)
@@ -3864,6 +3868,90 @@ RSpec.describe Kettle::Dev::ReleaseCLI do
         expect do
           local_cli.send(:with_unpublished_candidate_cleanup) { raise(MockSystemExit, "publish failed") }
         end.to raise_error(MockSystemExit, /publish failed/)
+      end
+    end
+
+    describe "release availability index probe" do
+      let(:candidate) do
+        Kettle::Dev::ReleaseCLI::ReleaseCandidate.new(gem_name: "mygem", version: "1.2.3", installed_before: false, published: false)
+      end
+
+      before do
+        stub_env("KETTLE_DEV_RELEASE_PROBE_MODE" => nil, "KETTLE_RELEASE_PROBE_DISPATCH_DIR" => nil)
+      end
+
+      it "defaults to index mode and never spawns a Bundler install" do
+        local_cli = described_class.new
+        expect(Open3).not_to receive(:capture3)
+        allow(Kettle::Dev::RegistryAvailability::Checker).to receive(:visible?).and_return(true)
+
+        expect { expect(local_cli.send(:run_release_availability_probe, candidate)).to be(true) }
+          .to output(/Validated mygem 1.2.3 from https:\/\/gem\.coop/).to_stdout
+      end
+
+      it "polls locally until the mirror serves the version" do
+        local_cli = described_class.new
+        answers = [false, false, true]
+        allow(Kettle::Dev::RegistryAvailability::Checker).to receive(:visible?) { answers.shift }
+        allow(Kettle::Dev::RegistryAvailability::Checker).to receive(:published?).and_return(false)
+        allow(local_cli).to receive(:sleep)
+
+        expect { expect(local_cli.send(:run_release_availability_probe, candidate)).to be(true) }
+          .to output(/Validated mygem 1.2.3/).to_stdout
+        expect(answers).to be_empty
+      end
+
+      it "proceeds with a warning when only the push target serves the version at the deadline" do
+        stub_env("KETTLE_DEV_RELEASE_PROBE_TIMEOUT" => "1")
+        local_cli = described_class.new
+        allow(Kettle::Dev::RegistryAvailability::Checker).to receive_messages(visible?: false, published?: true)
+        allow(local_cli).to receive(:sleep) { sleep(1.1) }
+
+        expect do
+          expect { expect(local_cli.send(:run_release_availability_probe, candidate)).to be(true) }.to output(/Validating/).to_stdout
+        end.to output(/published on https:\/\/rubygems\.org, but https:\/\/gem\.coop has not synced/).to_stderr
+      end
+
+      it "aborts when neither registry serves the version by the deadline" do
+        stub_env("KETTLE_DEV_RELEASE_PROBE_TIMEOUT" => "1")
+        local_cli = described_class.new
+        allow(Kettle::Dev::RegistryAvailability::Checker).to receive_messages(visible?: false, published?: false)
+        allow(local_cli).to receive(:sleep) { sleep(1.1) }
+
+        expect { local_cli.send(:run_release_availability_probe, candidate) }
+          .to raise_error(MockSystemExit, /not visible on https:\/\/rubygems\.org either/)
+      end
+
+      it "uses the central dispatcher answer instead of polling when one is serving" do
+        Dir.mktmpdir do |dir|
+          stub_env("KETTLE_RELEASE_PROBE_DISPATCH_DIR" => dir)
+          local_cli = described_class.new
+          expect(Kettle::Dev::ProbeDispatch::Client).to receive(:await)
+            .with(hash_including(dir: dir, gem_name: "mygem", version: "1.2.3"))
+            .and_return({"outcome" => "ok", "attempts" => 3, "upstream_confirmed" => false})
+          expect(Kettle::Dev::RegistryAvailability::Checker).not_to receive(:visible?)
+
+          expect { expect(local_cli.send(:run_release_availability_probe, candidate)).to be(true) }.to output(/Validated/).to_stdout
+        end
+      end
+
+      it "falls back to local polling when no dispatcher answers" do
+        Dir.mktmpdir do |dir|
+          stub_env("KETTLE_RELEASE_PROBE_DISPATCH_DIR" => dir)
+          local_cli = described_class.new
+          allow(Kettle::Dev::ProbeDispatch::Client).to receive(:await).and_return(nil)
+          allow(Kettle::Dev::RegistryAvailability::Checker).to receive(:visible?).and_return(true)
+
+          expect { expect(local_cli.send(:run_release_availability_probe, candidate)).to be(true) }.to output(/Validated/).to_stdout
+        end
+      end
+
+      it "still honors legacy install mode" do
+        stub_env("KETTLE_DEV_RELEASE_PROBE_MODE" => "install")
+        local_cli = described_class.new
+        expect(local_cli).to receive(:run_install_availability_probe).with(candidate).and_return(true)
+
+        expect(local_cli.send(:run_release_availability_probe, candidate)).to be(true)
       end
     end
 
