@@ -10,7 +10,7 @@ GIT
 PATH
   remote: .
   specs:
-    kettle-dev (3.1.36)
+    kettle-dev (3.1.37)
       emoji_regex (>= 15.0)
       kettle-gha-pins (~> 0.3, >= 0.3.22)
       kettle-ndjson (~> 0.1, >= 0.1.25)
@@ -207,9 +207,9 @@ GEM
       citrus-toml-merge (~> 7.1, >= 7.1.8)
       dotenv-merge (~> 7.1, >= 7.1.8)
       json-merge (~> 7.1, >= 7.1.8)
-      kettle-changelog (~> 1.0, >= 1.0.21)
+      kettle-changelog (~> 1.0, >= 1.0.23)
       kettle-deps-floor (~> 0.1, >= 0.1.0)
-      kettle-dev (~> 3.1, >= 3.1.33)
+      kettle-dev (~> 3.1, >= 3.1.36)
       kettle-gha-pins (~> 0.3, >= 0.3.14)
       kettle-ndjson (~> 0.1, >= 0.1.13)
       kettle-rb (~> 0.1, >= 0.1.19)
@@ -731,7 +731,7 @@ CHECKSUMS
   json-merge (7.1.21) sha256=09c8e3364b0b0dabae32e338e5ca21a0d6ffd1bd3bc97159d9b869747bb22e2f
   kettle-changelog (1.0.23) sha256=174ae6739a47f709387534eda3d6a8b9a538fb2ec116dda20a4e06fcceba76ff
   kettle-deps-floor (0.1.4) sha256=8ff539b448c41141ee7003c55fbb5bacdc166644adf3d96b663e6ec6ea7690cf
-  kettle-dev (3.1.36)
+  kettle-dev (3.1.37)
   kettle-family (1.3.57) sha256=5620caad662d734e9fb7a7a131d16d64ab121c0eab4a006d494138c26f75d0ac
   kettle-gha-pins (0.3.22) sha256=5ea0e34419c6da8b277ee44acc19afbe06ea64a56cfec8945fc7346f57bc7cf2
   kettle-jem (7.1.45) sha256=6c16b8c0364b77deec69db89df5cfbca90a16b161a97f2a1c5d5ef0edfcdece4
