@@ -3,8 +3,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        167,
-        186
+        168,
+        187
       ]
     }
   ],
@@ -12,8 +12,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        391,
-        500
+        392,
+        501
       ]
     }
   ],
@@ -21,8 +21,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        394,
-        503
+        395,
+        504
       ]
     }
   ],
@@ -30,8 +30,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        170,
-        243
+        171,
+        244
       ]
     }
   ],
@@ -39,8 +39,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        171,
-        190
+        172,
+        191
       ]
     }
   ],
@@ -48,9 +48,18 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        100,
-        395,
-        504
+        101,
+        396,
+        505
+      ]
+    }
+  ],
+  "- configuration (1)\n- dependencies (9)": [
+    {
+      "file": "CHANGELOG.md",
+      "lines": [
+        28,
+        241
       ]
     }
   ],
@@ -58,8 +67,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        554,
-        931
+        555,
+        932
       ]
     }
   ],
@@ -67,8 +76,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        245,
-        263
+        246,
+        264
       ]
     }
   ],
@@ -76,9 +85,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        33,
-        173,
-        932
+        174,
+        933
       ]
     }
   ],
@@ -86,8 +94,9 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        246,
-        555
+        34,
+        247,
+        556
       ]
     }
   ],
@@ -95,8 +104,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        264,
-        433
+        265,
+        434
       ]
     }
   ],

@@ -24,14 +24,15 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Changed
 
-- [kc] kettle-jem/prepare: updated 11 project files since the last release:
+- [kc] kettle-jem/prepare: updated 12 project files since the last release:
+  - configuration (1)
   - dependencies (9)
   - other (2)
 
-- [kc] kettle-jem/template: updated 8 project files since the last release:
+- [kc] kettle-jem/template: updated 9 project files since the last release:
   - code and tests (2)
   - documentation (1)
-  - other (1)
+  - other (2)
   - workflows (4)
 
 - kettle-release availability probe now asks the registry index (compact index plus artifact reachability) instead of resolving and installing the gem and its dependency tree into a throwaway GEM_HOME on every attempt; set KETTLE_DEV_RELEASE_PROBE_MODE=install for the legacy probe, KETTLE_DEV_RELEASE_PROBE_TIMEOUT to bound the wait
