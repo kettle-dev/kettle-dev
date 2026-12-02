@@ -20,6 +20,110 @@ PATH
       tty-progressbar (~> 0.18)
       version_gem (~> 1.1, >= 1.1.17)
 
+PATH
+  remote: /var/home/pboling/src/my/kettle-dev/kettle-changelog
+  specs:
+    kettle-changelog (1.0.24)
+      ast-crispr-markdown-markly (~> 7.1, >= 7.1.1)
+      kettle-dev (~> 3.1, >= 3.1.36)
+      version_gem (~> 1.1, >= 1.1.17)
+
+PATH
+  remote: /var/home/pboling/src/my/kettle-dev/kettle-deps-floor
+  specs:
+    kettle-deps-floor (0.1.5)
+      kettle-changelog (~> 1.0, >= 1.0.23)
+      kettle-dev (~> 3.1, >= 3.1.36)
+      kettle-ndjson (~> 0.1, >= 0.1.24)
+      prism (>= 1.3)
+      version_gem (~> 1.1, >= 1.1.17)
+
+PATH
+  remote: /var/home/pboling/src/my/kettle-dev/kettle-drift
+  specs:
+    kettle-drift (1.0.22)
+      version_gem (~> 1.1, >= 1.1.17)
+
+PATH
+  remote: /var/home/pboling/src/my/kettle-dev/kettle-family
+  specs:
+    kettle-family (1.3.58)
+      ast-crispr (~> 7.1, >= 7.1.11)
+      ast-crispr-ruby-prism (~> 7.1, >= 7.1.10)
+      ast-crispr-toml (~> 7.1, >= 7.1.11)
+      command_kit (~> 0.6)
+      command_kit-completion (~> 0.1)
+      kettle-changelog (~> 1.0, >= 1.0.23)
+      kettle-deps-floor (~> 0.1, >= 0.1.4)
+      kettle-dev (~> 3.1, >= 3.1.36)
+      kettle-gha-pins (~> 0.3, >= 0.3.22)
+      kettle-jem (~> 7.1, >= 7.1.28)
+      kettle-ndjson (~> 0.1, >= 0.1.25)
+      kettle-test (~> 2.0, >= 2.0.31)
+      psych-merge (~> 7.1, >= 7.1.4)
+      toml-merge (~> 7.1, >= 7.1.11)
+      tsort (~> 0.2)
+      tty-screen (~> 0.8)
+      unicode-display_width (~> 2.6)
+      version_gem (~> 1.1, >= 1.1.17)
+
+PATH
+  remote: /var/home/pboling/src/my/kettle-dev/kettle-gha-pins
+  specs:
+    kettle-gha-pins (0.3.23)
+      kettle-ndjson (~> 0.1, >= 0.1.23)
+      ruby-progressbar (~> 1.13)
+      tty-progressbar (~> 0.18)
+      version_gem (~> 1.1, >= 1.1.17)
+
+PATH
+  remote: /var/home/pboling/src/my/kettle-dev/kettle-ndjson
+  specs:
+    kettle-ndjson (0.1.26)
+      version_gem (~> 1.1, >= 1.1.17)
+
+PATH
+  remote: /var/home/pboling/src/my/kettle-dev/kettle-rb
+  specs:
+    kettle-rb (0.1.23)
+
+PATH
+  remote: /var/home/pboling/src/my/kettle-dev/kettle-soup-cover
+  specs:
+    kettle-soup-cover (3.0.19)
+      kettle-wash (~> 0.1, >= 0.1.14)
+      simplecov (>= 1.0)
+      simplecov-cobertura (>= 4.0)
+      simplecov-console (~> 0.9, >= 0.9.5)
+      simplecov-rcov (~> 0.3, >= 0.3.7)
+      simplecov_lcov_formatter (~> 0.9, >= 0.9.0)
+      version_gem (~> 1.1, >= 1.1.17)
+
+PATH
+  remote: /var/home/pboling/src/my/kettle-dev/kettle-sponsors
+  specs:
+    kettle-sponsors (2.0.0)
+      ast-crispr (~> 7.1, >= 7.1.22)
+      ast-crispr-markdown-markly (~> 7.1, >= 7.1.22)
+      version_gem (~> 1.1, >= 1.1.17)
+
+PATH
+  remote: /var/home/pboling/src/my/kettle-dev/kettle-test
+  specs:
+    kettle-test (2.0.32)
+      appraisal2 (~> 3.0, >= 3.0.6)
+      backports (~> 3.0)
+      kettle-ndjson (~> 0.1, >= 0.1.24)
+      rspec (~> 3.0)
+      rspec-block_is_expected (~> 1.0, >= 1.0.6)
+      rspec-pending_for (~> 0.1, >= 0.1.20)
+      rspec-stubbed_env (~> 1.0, >= 1.0.19)
+      rspec_junit_formatter (~> 0.6)
+      silent_stream (~> 1.0, >= 1.0.12)
+      timecop-rspec (~> 1.0, >= 1.0.3)
+      turbo_tests2 (>= 4.0.2)
+      version_gem (~> 1.1, >= 1.1.17)
+
 GEM
   remote: https://gem.coop/
   specs:
@@ -163,40 +267,6 @@ GEM
       ast-merge (= 7.1.22)
       tree_haver (= 7.1.22)
       version_gem (~> 1.1, >= 1.1.17)
-    kettle-changelog (1.0.23)
-      ast-crispr-markdown-markly (~> 7.1, >= 7.1.1)
-      kettle-dev (~> 3.1, >= 3.1.35)
-      version_gem (~> 1.1, >= 1.1.17)
-    kettle-deps-floor (0.1.4)
-      kettle-changelog (~> 1.0, >= 1.0.22)
-      kettle-dev (~> 3.1, >= 3.1.34)
-      kettle-ndjson (~> 0.1, >= 0.1.24)
-      prism (>= 1.3)
-      version_gem (~> 1.1, >= 1.1.17)
-    kettle-family (1.3.57)
-      ast-crispr (~> 7.1, >= 7.1.11)
-      ast-crispr-ruby-prism (~> 7.1, >= 7.1.10)
-      ast-crispr-toml (~> 7.1, >= 7.1.11)
-      command_kit (~> 0.6)
-      command_kit-completion (~> 0.1)
-      kettle-changelog (~> 1.0, >= 1.0.23)
-      kettle-deps-floor (~> 0.1, >= 0.1.4)
-      kettle-dev (~> 3.1, >= 3.1.36)
-      kettle-gha-pins (~> 0.3, >= 0.3.22)
-      kettle-jem (~> 7.1, >= 7.1.28)
-      kettle-ndjson (~> 0.1, >= 0.1.25)
-      kettle-test (~> 2.0, >= 2.0.31)
-      psych-merge (~> 7.1, >= 7.1.4)
-      toml-merge (~> 7.1, >= 7.1.11)
-      tsort (~> 0.2)
-      tty-screen (~> 0.8)
-      unicode-display_width (~> 2.6)
-      version_gem (~> 1.1, >= 1.1.17)
-    kettle-gha-pins (0.3.22)
-      kettle-ndjson (~> 0.1, >= 0.1.23)
-      ruby-progressbar (~> 1.13)
-      tty-progressbar (~> 0.18)
-      version_gem (~> 1.1, >= 1.1.17)
     kettle-jem (7.1.45)
       addressable (>= 2.8, < 3)
       ast-crispr-markdown-markly (~> 7.1, >= 7.1.8)
@@ -227,30 +297,6 @@ GEM
       tree_haver (~> 7.1, >= 7.1.8)
       version_gem (~> 1.1, >= 1.1.17)
       yaml-merge (~> 7.1, >= 7.1.8)
-    kettle-ndjson (0.1.25)
-      version_gem (~> 1.1, >= 1.1.17)
-    kettle-rb (0.1.22)
-    kettle-soup-cover (3.0.18)
-      kettle-wash (~> 0.1, >= 0.1.14)
-      simplecov (>= 1.0)
-      simplecov-cobertura (>= 4.0)
-      simplecov-console (~> 0.9, >= 0.9.5)
-      simplecov-rcov (~> 0.3, >= 0.3.7)
-      simplecov_lcov_formatter (~> 0.9, >= 0.9.0)
-      version_gem (~> 1.1, >= 1.1.17)
-    kettle-test (2.0.31)
-      appraisal2 (~> 3.0, >= 3.0.6)
-      backports (~> 3.0)
-      kettle-ndjson (~> 0.1, >= 0.1.24)
-      rspec (~> 3.0)
-      rspec-block_is_expected (~> 1.0, >= 1.0.6)
-      rspec-pending_for (~> 0.1, >= 0.1.20)
-      rspec-stubbed_env (~> 1.0, >= 1.0.19)
-      rspec_junit_formatter (~> 0.6)
-      silent_stream (~> 1.0, >= 1.0.12)
-      timecop-rspec (~> 1.0, >= 1.0.3)
-      turbo_tests2 (>= 4.0.2)
-      version_gem (~> 1.1, >= 1.1.17)
     kettle-wash (0.1.15)
       version_gem (~> 1.1, >= 1.1.17)
     kramdown (2.6.1)
@@ -620,8 +666,8 @@ PLATFORMS
   arm-linux-gnu
   arm-linux-musl
   arm64-darwin
-  ruby
   x86_64-darwin
+  x86_64-linux
   x86_64-linux-gnu
   x86_64-linux-musl
 
@@ -638,10 +684,17 @@ DEPENDENCIES
   gem_bench (~> 2.0, >= 2.0.6)
   gitmoji-regex (~> 2.0, >= 2.0.17)
   irb (~> 1.17)
-  kettle-changelog (~> 1.0, >= 1.0.23)
+  kettle-changelog!
+  kettle-deps-floor!
   kettle-dev!
-  kettle-family (~> 1.3, >= 1.3.57)
-  kettle-soup-cover (~> 3.0, >= 3.0.18)
+  kettle-drift!
+  kettle-family (~> 1.3, >= 1.3.57)!
+  kettle-gha-pins (~> 0.3, >= 0.3.22)!
+  kettle-ndjson (~> 0.1, >= 0.1.25)!
+  kettle-rb (~> 0.1, >= 0.1.22)!
+  kettle-soup-cover!
+  kettle-sponsors!
+  kettle-test (~> 2.0, >= 2.0.31)!
   kramdown (~> 2.6, >= 2.6.1)
   kramdown-parser-gfm (~> 1.1)
   mutex_m (~> 0.2)
@@ -728,16 +781,18 @@ CHECKSUMS
   irb (1.19.0) sha256=55ee56acbdd6c9fe06a2e6909f46a24e5c41f45f16906bab04e8049cf46f1d27
   json (3.2.0) sha256=4a4e222a9ee6ffb296ab3171b6b39d85fec83afc4e7b57eee17edf68c74aec87
   json-merge (7.1.22) sha256=4960c013aa9612f05624456580502e596a6e5ed6c613a1edd79c16d383c1b7fe
-  kettle-changelog (1.0.23) sha256=174ae6739a47f709387534eda3d6a8b9a538fb2ec116dda20a4e06fcceba76ff
-  kettle-deps-floor (0.1.4) sha256=8ff539b448c41141ee7003c55fbb5bacdc166644adf3d96b663e6ec6ea7690cf
+  kettle-changelog (1.0.24)
+  kettle-deps-floor (0.1.5)
   kettle-dev (3.1.37)
-  kettle-family (1.3.57) sha256=5620caad662d734e9fb7a7a131d16d64ab121c0eab4a006d494138c26f75d0ac
-  kettle-gha-pins (0.3.22) sha256=5ea0e34419c6da8b277ee44acc19afbe06ea64a56cfec8945fc7346f57bc7cf2
+  kettle-drift (1.0.22)
+  kettle-family (1.3.58)
+  kettle-gha-pins (0.3.23)
   kettle-jem (7.1.45) sha256=3a2cb248e30eca696912115ec7bb9f91a8ad6438219056c058042c652172ddae
-  kettle-ndjson (0.1.25) sha256=a5dd239c1f4e1a5ddcf80ff9b09d6b6dd24d3df51461cfb0bca0b28080dbdff4
-  kettle-rb (0.1.22) sha256=ee456dfbddae0b32b0afc738d0634d4095119933f58aa017195f6c68c2b62bb9
-  kettle-soup-cover (3.0.18) sha256=583eef5c0f69f533467ff45cadb4b078909d2de078b58ca80efe6bf44e35e6a2
-  kettle-test (2.0.31) sha256=e7d54080253f245db24104b41ccc7784888aacd89619809656992dfee5300c75
+  kettle-ndjson (0.1.26)
+  kettle-rb (0.1.23)
+  kettle-soup-cover (3.0.19)
+  kettle-sponsors (2.0.0)
+  kettle-test (2.0.32)
   kettle-wash (0.1.15) sha256=01d4fec9403b80cdab6f9018ec1b0e4839768561276e5f8e0535371f75c4e13f
   kramdown (2.6.1) sha256=fbef3479b69c875aacb118dde77a40d6cc3a91e2c1d505a4c3f3f9e92d142641
   kramdown-parser-gfm (1.1.0) sha256=fb39745516427d2988543bf01fc4cf0ab1149476382393e0e9c48592f6581729
