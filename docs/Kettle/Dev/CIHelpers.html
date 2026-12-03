@@ -113,7 +113,7 @@ kettle-release executable.</p>
           <div class="docstring">
   <div class="discussion">
     <p>Workflows that are slow or resource constrained (macOS runner pool, Windows,<br />
-dependency/engine “heads”) and must never gate or delay a release.<br />
+non-Linux platform matrices, dependency/engine “heads”) and must never gate or delay a release.<br />
 Matched on basename rather than a fixed list because templates vary the exact names.</p>
 
 
@@ -124,7 +124,7 @@ Matched on basename rather than a fixed list because templates vary the exact na
 
 </div>
         </dt>
-        <dd><pre class="code"><span class='tstring'><span class='regexp_beg'>/</span><span class='tstring_content'>mac|windows|heads</span><span class='regexp_end'>/i</span></span></pre></dd>
+        <dd><pre class="code"><span class='tstring'><span class='regexp_beg'>/</span><span class='tstring_content'>mac|windows|heads|platforms</span><span class='regexp_end'>/i</span></span></pre></dd>
       
         <dt id="CI_RATE_BUDGET_PER_MINUTE-constant" class="">CI_RATE_BUDGET_PER_MINUTE =
           <div class="docstring">

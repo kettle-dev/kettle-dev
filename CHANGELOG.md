@@ -22,6 +22,23 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Changed
 
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [3.1.39] - 2026-12-03
+
+- TAG: [v3.1.39][3.1.39t]
+- COVERAGE: 91.55% -- 6586/7194 lines in 53 files
+- BRANCH COVERAGE: 75.88% -- 2523/3325 branches in 53 files
+- 57.28% documented
+
+### Changed
+
 - [kc] kettle-jem/template: updated 8 project files since the last release:
   - dependencies (5)
   - other (1)
@@ -31,15 +48,9 @@ Please file a bug if you notice a violation of semantic versioning.
   Windows) out of `.github/workflows/current.yml` into `.github/workflows/platforms.yml`
   (with `fail-fast: false`) so macOS runner starvation does not turn the Current MRI badge red.
 
-### Deprecated
-
-### Removed
-
 ### Fixed
 
 - Exclude `platforms.yml` (via `SLOW_WORKFLOW_PATTERN`) from release-gating workflows in `Kettle::Dev::CIHelpers.workflows_list` so non-Linux macOS/Windows runner lanes never block or delay releases.
-
-### Security
 
 ## [3.1.38] - 2026-12-03
 
@@ -4538,7 +4549,9 @@ Please file a bug if you notice a violation of semantic versioning.
   - Selecting will run the selected workflow via `act`
   - This may move to its own gem in the future.
 
-[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.38...HEAD
+[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.39...HEAD
+[3.1.39]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.38...v3.1.39
+[3.1.39t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.39
 [3.1.38]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.37...v3.1.38
 [3.1.38t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.38
 [3.1.37]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.36...v3.1.37
