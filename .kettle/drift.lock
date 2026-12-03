@@ -3,8 +3,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        215,
-        234
+        220,
+        239
       ]
     }
   ],
@@ -12,8 +12,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        439,
-        548
+        444,
+        553
       ]
     }
   ],
@@ -21,8 +21,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        442,
-        551
+        447,
+        556
       ]
     }
   ],
@@ -30,8 +30,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        218,
-        291
+        223,
+        296
       ]
     }
   ],
@@ -39,8 +39,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        219,
-        238
+        224,
+        243
       ]
     }
   ],
@@ -48,9 +48,9 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        148,
-        443,
-        552
+        153,
+        448,
+        557
       ]
     }
   ],
@@ -58,8 +58,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        83,
-        288
+        88,
+        293
       ]
     }
   ],
@@ -67,8 +67,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        602,
-        979
+        607,
+        984
       ]
     }
   ],
@@ -76,8 +76,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        293,
-        311
+        298,
+        316
       ]
     }
   ],
@@ -85,8 +85,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        221,
-        980
+        226,
+        985
       ]
     }
   ],
@@ -94,9 +94,9 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        89,
-        294,
-        603
+        94,
+        299,
+        608
       ]
     }
   ],
@@ -104,44 +104,35 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        312,
-        481
+        317,
+        486
       ]
     }
   ],
-  "- ruby: \"ruby\"\nappraisal: \"current\"": [
+  "- other (1)\n- workflows (2)": [
     {
-      "file": ".github/workflows/current.yml",
+      "file": "CHANGELOG.md",
       "lines": [
-        41,
-        47
-      ]
-    }
-  ],
-  "exec_cmd: \"kettle-test\"\nrubygems: latest": [
-    {
-      "file": ".github/workflows/current.yml",
-      "lines": [
-        44,
-        50
+        27,
+        227
       ]
     }
   ],
   "out != \"\" { print > out }\n' \"$bundle\"": [
     {
-      "file": ".github/workflows/current.yml",
+      "file": ".github/workflows/platforms.yml",
       "lines": [
-        95,
-        124
+        90,
+        119
       ]
     }
   ],
   "subject=\"$(openssl x509 -in \"$file\" -noout -subject 2>/dev/null || true)\"\nif [ -n \"$subject\" ] && matches \"$subject\"; then": [
     {
-      "file": ".github/workflows/current.yml",
+      "file": ".github/workflows/platforms.yml",
       "lines": [
-        103,
-        127
+        98,
+        122
       ]
     }
   ]
