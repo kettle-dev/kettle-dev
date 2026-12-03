@@ -37,6 +37,8 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Fixed
 
+- Exclude `platforms.yml` (via `SLOW_WORKFLOW_PATTERN`) from release-gating workflows in `Kettle::Dev::CIHelpers.workflows_list` so non-Linux macOS/Windows runner lanes never block or delay releases.
+
 ### Security
 
 ## [3.1.38] - 2026-12-03

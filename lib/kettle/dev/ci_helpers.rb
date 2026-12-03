@@ -96,9 +96,9 @@ module Kettle
       end
 
       # Workflows that are slow or resource constrained (macOS runner pool, Windows,
-      # dependency/engine "heads") and must never gate or delay a release.
+      # non-Linux platform matrices, dependency/engine "heads") and must never gate or delay a release.
       # Matched on basename rather than a fixed list because templates vary the exact names.
-      SLOW_WORKFLOW_PATTERN = /mac|windows|heads/i
+      SLOW_WORKFLOW_PATTERN = /mac|windows|heads|platforms/i
 
       # @param name [String] workflow basename
       # @return [Boolean]
