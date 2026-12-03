@@ -64,6 +64,6 @@ unless kettle_changelog_skip
       relative_paths: true
     )
   elsif Gem::Version.new(RUBY_VERSION) >= Gem::Version.new("4.0.0")
-    gem "kettle-changelog", "~> 1.0", ">= 1.0.23"
+    gem "kettle-changelog", "~> 1.0", ">= 1.0.24"
   end
 end
