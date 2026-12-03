@@ -3,8 +3,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        220,
-        239
+        238,
+        257
       ]
     }
   ],
@@ -12,8 +12,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        444,
-        553
+        462,
+        571
       ]
     }
   ],
@@ -21,8 +21,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        447,
-        556
+        465,
+        574
       ]
     }
   ],
@@ -30,8 +30,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        223,
-        296
+        241,
+        314
       ]
     }
   ],
@@ -39,8 +39,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        224,
-        243
+        242,
+        261
       ]
     }
   ],
@@ -48,9 +48,9 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        153,
-        448,
-        557
+        171,
+        466,
+        575
       ]
     }
   ],
@@ -58,8 +58,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        88,
-        293
+        106,
+        311
       ]
     }
   ],
@@ -67,8 +67,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        607,
-        984
+        625,
+        1002
       ]
     }
   ],
@@ -76,8 +76,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        298,
-        316
+        316,
+        334
       ]
     }
   ],
@@ -85,8 +85,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        226,
-        985
+        244,
+        1003
       ]
     }
   ],
@@ -94,9 +94,9 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        94,
-        299,
-        608
+        112,
+        317,
+        626
       ]
     }
   ],
@@ -104,8 +104,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        317,
-        486
+        335,
+        504
       ]
     }
   ],
@@ -113,8 +113,8 @@
     {
       "file": "CHANGELOG.md",
       "lines": [
-        27,
-        227
+        49,
+        245
       ]
     }
   ],
@@ -122,8 +122,8 @@
     {
       "file": ".github/workflows/platforms.yml",
       "lines": [
-        90,
-        119
+        91,
+        120
       ]
     }
   ],
@@ -131,8 +131,8 @@
     {
       "file": ".github/workflows/platforms.yml",
       "lines": [
-        98,
-        122
+        99,
+        123
       ]
     }
   ]
