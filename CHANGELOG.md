@@ -22,6 +22,23 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Changed
 
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [3.1.38] - 2026-12-03
+
+- TAG: [v3.1.38][3.1.38t]
+- COVERAGE: 91.67% -- 6595/7194 lines in 53 files
+- BRANCH COVERAGE: 75.94% -- 2525/3325 branches in 53 files
+- 57.28% documented
+
+### Changed
+
 - [kc] kettle-jem/prepare: updated 4 project files since the last release:
   - dependencies (4)
 
@@ -39,17 +56,11 @@ Please file a bug if you notice a violation of semantic versioning.
   - documentation (3)
   - other (4)
 
-### Deprecated
-
 ### Removed
 
 - kettle-jem-template-20261203-005 - Removed retired Tidelift funding links
   and badges; `SECURITY.md` now directs vulnerability reports to GitHub Private
   Vulnerability Reporting.
-
-### Fixed
-
-### Security
 
 ## [3.1.37] - 2026-12-02
 
@@ -4516,7 +4527,9 @@ Please file a bug if you notice a violation of semantic versioning.
   - Selecting will run the selected workflow via `act`
   - This may move to its own gem in the future.
 
-[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.37...HEAD
+[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.38...HEAD
+[3.1.38]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.37...v3.1.38
+[3.1.38t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.38
 [3.1.37]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.36...v3.1.37
 [3.1.37t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.37
 [3.1.36]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.35...v3.1.36
