@@ -20,6 +20,25 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [3.1.37] - 2026-12-02
+
+- TAG: [v3.1.37][3.1.37t]
+- COVERAGE: 91.73% -- 6599/7194 lines in 53 files
+- BRANCH COVERAGE: 76.09% -- 2530/3325 branches in 53 files
+- 57.28% documented
+
+### Added
+
 - Kettle::Dev::RegistryAvailability (shared poller) and Kettle::Dev::ProbeDispatch (file-based channel) so a family can run one central poll dispatcher for all members (KETTLE_RELEASE_PROBE_DISPATCH_DIR); children fall back to local polling
 
 ### Changed
@@ -36,14 +55,6 @@ Please file a bug if you notice a violation of semantic versioning.
   - workflows (4)
 
 - kettle-release availability probe now asks the registry index (compact index plus artifact reachability) instead of resolving and installing the gem and its dependency tree into a throwaway GEM_HOME on every attempt; set KETTLE_DEV_RELEASE_PROBE_MODE=install for the legacy probe, KETTLE_DEV_RELEASE_PROBE_TIMEOUT to bound the wait
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security
 
 ## [3.1.36] - 2026-11-29
 
@@ -4484,7 +4495,9 @@ Please file a bug if you notice a violation of semantic versioning.
   - Selecting will run the selected workflow via `act`
   - This may move to its own gem in the future.
 
-[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.36...HEAD
+[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.37...HEAD
+[3.1.37]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.36...v3.1.37
+[3.1.37t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.37
 [3.1.36]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.35...v3.1.36
 [3.1.36t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.36
 [3.1.35]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.34...v3.1.35
