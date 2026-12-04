@@ -27,6 +27,7 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Changed
 
+- Exclude `perf-comment.yml` (PR-only `workflow_run`/`pull_request_target` workflow) from `CIHelpers.exclusions` so `kettle-release` does not fail with a branch trigger mismatch on `main`
 - [kc] kettle-jem/template: updated 15 project files since the last release:
   - code and tests (1)
   - dependencies (7)

@@ -116,6 +116,7 @@ module Kettle
           dependency-review.yml
           discord-notifier.yml
           opencollective.yml
+          perf-comment.yml
           scorecard-analysis.yml
         ]
       end
