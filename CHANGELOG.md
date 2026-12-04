@@ -47,6 +47,7 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Changed
 
+- Poll GitHub Actions in `Kettle::Dev::CIMonitor` with a single `GET /repos/{owner}/{repo}/actions/runs?head_sha={sha}&per_page=100` request per repo per cycle (`CIHelpers.latest_runs_for_head`, falling back to per-workflow `latest_run` if `total_count > 100`), cutting wave API volume by ~15x, and raise default `K_RELEASE_CI_POLL_INTERVAL` from 1s to 5s
 - Exclude `perf-comment.yml` (PR-only `workflow_run`/`pull_request_target` workflow) from `CIHelpers.exclusions` so `kettle-release` does not fail with a branch trigger mismatch on `main`
 - [kc] kettle-jem/template: updated 15 project files since the last release:
   - code and tests (1)

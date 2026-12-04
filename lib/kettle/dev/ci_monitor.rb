@@ -434,9 +434,14 @@ module Kettle
           break if pending_workflows.empty?
 
           completed = passed.size + failed.size
+          batch_runs = Kettle::Dev::CIHelpers.latest_runs_for_head(owner: owner, repo: repo, head_sha: head_sha)
           pending_workflows.each do |wf|
             keepalive_timer.call
-            run = Kettle::Dev::CIHelpers.latest_run(owner: owner, repo: repo, workflow_file: wf, branch: branch, require_head: true, head_sha: head_sha)
+            run = if batch_runs
+              batch_runs[wf]
+            else
+              Kettle::Dev::CIHelpers.latest_run(owner: owner, repo: repo, workflow_file: wf, branch: branch, require_head: true, head_sha: head_sha)
+            end
             completed_workflow = nil
             if run
               last_status[wf] = run["status"].to_s unless run["status"].to_s.empty?
@@ -781,7 +786,7 @@ module Kettle
         rescue
           nil
         end
-        (seconds && seconds >= 0) ? seconds : 1
+        (seconds && seconds >= 0) ? seconds : 5
       end
       module_function :github_poll_interval
 

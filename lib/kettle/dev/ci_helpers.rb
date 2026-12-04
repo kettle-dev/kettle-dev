@@ -182,6 +182,50 @@ module Kettle
         nil
       end
 
+      # Fetch all workflow runs for +head_sha+ in a single API request and return
+      # a Hash of workflow basename => latest normalized run hash. Returns nil on
+      # transient failure or when total_count exceeds 100 so callers can fall back
+      # to per-workflow {#latest_run} queries.
+      # @param owner [String]
+      # @param repo [String]
+      # @param head_sha [String]
+      # @param token [String, nil]
+      # @return [Hash{String => Hash}, nil]
+      def latest_runs_for_head(owner:, repo:, head_sha:, token: default_token)
+        return nil if owner.to_s.empty? || repo.to_s.empty? || head_sha.to_s.empty?
+
+        url = "https://api.github.com/repos/#{owner}/#{repo}/actions/runs?head_sha=#{URI.encode_www_form_component(head_sha)}&per_page=100"
+        data = github_get_json(url, token: token)
+        return nil unless data.is_a?(Hash)
+        return nil if data["total_count"].to_i > 100
+
+        grouped = Hash.new { |h, k| h[k] = [] }
+        Array(data["workflow_runs"]).each do |run|
+          wf = File.basename(run["path"].to_s)
+          next if wf.empty?
+
+          grouped[wf] << run
+        end
+
+        grouped.each_with_object({}) do |(wf, runs), memo|
+          run = preferred_head_run(runs)
+          next unless run
+
+          memo[wf] = {
+            "status" => run["status"],
+            "conclusion" => run["conclusion"],
+            "html_url" => run["html_url"],
+            "id" => run["id"],
+            "head_sha" => run["head_sha"]
+          }
+        end
+      rescue Kettle::Dev::CIAuthError, Kettle::Dev::CIRateLimitError, Kettle::Dev::CIConfigurationError
+        raise
+      rescue => e
+        Kettle::Dev.debug_error(e, __method__)
+        nil
+      end
+
       def latest_repository_workflow_run(owner:, repo:, workflow_file:, branch:, head_sha:, token:)
         data = github_get_json(
           "https://api.github.com/repos/#{owner}/#{repo}/actions/runs?branch=#{URI.encode_www_form_component(branch)}&per_page=100",

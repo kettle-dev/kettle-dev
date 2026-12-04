@@ -876,4 +876,51 @@ RSpec.describe Kettle::Dev::CIMonitor do
       end
     end
   end
+
+  describe "single-request head_sha batch polling" do
+    it "polls all workflows in one github_get_json call per cycle without calling latest_run", :check_output do
+      allow(helpers).to receive_messages(
+        ci_project_root: "/tmp/proj",
+        current_branch: "main",
+        current_head_sha: "b" * 40,
+        run_jobs: []
+      )
+      allow(described_class).to receive_messages(
+        preferred_github_remote: "origin",
+        remote_url: "https://github.com/kettle-dev/demo.git",
+        parse_github_owner_repo: %w[kettle-dev demo],
+        preflight_github_ci!: %w[kettle-dev demo]
+      )
+      allow(described_class).to receive(:sleep)
+      stub_env("K_RELEASE_CI_INITIAL_SLEEP" => "0", "K_RELEASE_CI_POLL_INTERVAL" => "0")
+
+      allow(helpers).to receive(:github_get_json).and_return(
+        {
+          "total_count" => 3,
+          "workflow_runs" => [
+            {"id" => 1, "path" => ".github/workflows/current.yml", "status" => "completed", "conclusion" => "failure", "run_attempt" => 1, "updated_at" => "2026-01-01T00:01:00Z", "html_url" => "https://github.com/kettle-dev/demo/actions/runs/1", "head_sha" => "b" * 40},
+            {"id" => 1, "path" => ".github/workflows/current.yml", "status" => "completed", "conclusion" => "success", "run_attempt" => 2, "updated_at" => "2026-01-01T00:05:00Z", "html_url" => "https://github.com/kettle-dev/demo/actions/runs/1", "head_sha" => "b" * 40},
+            {"id" => 2, "path" => ".github/workflows/style.yml", "status" => "completed", "conclusion" => "success", "html_url" => "https://github.com/kettle-dev/demo/actions/runs/2", "head_sha" => "b" * 40},
+            {"id" => 3, "path" => ".github/workflows/docs.yml", "status" => "completed", "conclusion" => "success", "html_url" => "https://github.com/kettle-dev/demo/actions/runs/3", "head_sha" => "b" * 40}
+          ]
+        }
+      )
+      allow(helpers).to receive(:latest_run)
+
+      result = described_class.monitor_github_internal!(
+        restart_hint: "bundle exec kettle-release --start-step 10",
+        workflows: %w[current.yml style.yml docs.yml]
+      )
+
+      expect(result).to be(true)
+      expect(helpers).to have_received(:github_get_json).once
+      expect(helpers).not_to have_received(:latest_run)
+    end
+
+    it "returns nil from latest_runs_for_head when total_count exceeds 100 so monitor falls back to latest_run" do
+      allow(helpers).to receive(:github_get_json).and_return({"total_count" => 101, "workflow_runs" => []})
+
+      expect(helpers.latest_runs_for_head(owner: "kettle-dev", repo: "demo", head_sha: "c" * 40)).to be_nil
+    end
+  end
 end
