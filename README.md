@@ -202,7 +202,12 @@ GitHub API and CI helpers
 - `GITHUB_TOKEN` or `GH_TOKEN`: Token used by `ci:act` and release workflow checks to query GitHub Actions status at higher rate limits
 - `GITLAB_TOKEN` or `GL_TOKEN`: Token used by `ci:act` and CI monitor to query GitLab pipeline status
 - `K_RELEASE_CI_REQUESTS_PER_MINUTE`: GitHub API request budget for the release CI monitor (default 90/min). Requests above the budget are spaced out; an exhausted quota parks the monitor until the reset instead of failing
+- `K_RELEASE_CI_POLL_INTERVAL`: Seconds between GitHub Actions poll cycles (default 5; polls all workflows for `HEAD` in 1 `/actions/runs?head_sha=...` request per cycle)
 - `K_RELEASE_CI_JOBS_POLL_INTERVAL`: Minimum seconds between job-level polls of an in-flight workflow run during release CI monitoring (default 60). Job-level detection catches a failed job in a large matrix before the run concludes, without multiplying API request volume
+- `K_RELEASE_CI_TIME_LIMIT`: Optional soft CI wait limit in seconds (also `--ci-time-limit SECONDS`, default unlimited). When reached with no failures, proceeds with a warning if `current.yml` (when present) or an allow-listed test workflow has passed; fails closed otherwise
+- `K_RELEASE_CI_REQUIRED_WORKFLOWS`: Comma-separated test workflow files/stems required to pass before `--ci-time-limit` can bypass unfinished secondary workflows (also `--ci-required-workflows`)
+- `KETTLE_DEV_RESET_BOOTSTRAP_CACHE`: Override the XDG cache directory (`~/.cache/kettle-dev/reset-bootstrap`) used to cache isolated `LockfileReset` bootstrap gems across parallel releases
+- `KETTLE_DEV_BUNDLE_INSTALL_LOCK`: Override the XDG state `flock` path (`~/.local/state/kettle-dev/bundle-install-<ruby-abi>.lock`) used to serialize `bundle install` runs across parallel releases (redundant installs are skipped via `bundle check`)
 
 Releasing and signing
 
@@ -365,6 +370,7 @@ What it does:
     - After a transient CI or provider failure with no code, version, changelog, or lockfile changes, restart at the failed step: for example, `bundle exec kettle-release --start-step 10` for CI monitoring or `bundle exec kettle-release --start-step 15` for RubyGems publication. The legacy `start_step=10` spelling remains supported.
     - If the failure required a code or release-metadata change, rerun `bundle exec kettle-release` from step 0 so the release checks, prep metadata, commit, and CI all describe the new release commit.
     - For an intentional same-commit CI bypass, use `bundle exec kettle-release --skip-ci` (or `--skip-steps 10`); this skips remote CI monitoring only and does not claim that CI passed.
+    - To cap remote CI wait time while still requiring tests to pass: `bundle exec kettle-release --ci-time-limit 600` (optionally add `--ci-required-workflows current,locked_deps`).
     - To retain release documentation generation while bypassing a known Appraisal-only issue, use `bundle exec kettle-release --skip-appraisals`.
     - After fixing a failed pre-release gate, rerun from step 0: `bundle exec kettle-release`
     - After intentionally handling a failed pre-release gate, skip it and start numbered release steps: `bundle exec kettle-release --start-step 1`

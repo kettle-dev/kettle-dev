@@ -22,11 +22,15 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Changed
 
+- Poll GitHub Actions in `Kettle::Dev::CIMonitor` with a single `GET /repos/{owner}/{repo}/actions/runs?head_sha={sha}&per_page=100` request per repo per cycle (`CIHelpers.latest_runs_for_head`, falling back to per-workflow `latest_run` if `total_count > 100`), cutting wave API volume by ~15x, and raise default `K_RELEASE_CI_POLL_INTERVAL` from 1s to 5s
+
 ### Deprecated
 
 ### Removed
 
 ### Fixed
+
+- Gate `kettle-release` `bundle install` phases (pre-step-0 lockfile materialization, borrowed changelog bundles, and standard `bin/setup`) on read-only `bundle check` with the identical release ENV, and serialize actual `bundle install` runs with a cross-process `flock` under XDG state so parallel family releases do not race on Bundler's shared `bundler/gems/` git checkouts
 
 ### Security
 
@@ -47,7 +51,6 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Changed
 
-- Poll GitHub Actions in `Kettle::Dev::CIMonitor` with a single `GET /repos/{owner}/{repo}/actions/runs?head_sha={sha}&per_page=100` request per repo per cycle (`CIHelpers.latest_runs_for_head`, falling back to per-workflow `latest_run` if `total_count > 100`), cutting wave API volume by ~15x, and raise default `K_RELEASE_CI_POLL_INTERVAL` from 1s to 5s
 - Exclude `perf-comment.yml` (PR-only `workflow_run`/`pull_request_target` workflow) from `CIHelpers.exclusions` so `kettle-release` does not fail with a branch trigger mismatch on `main`
 - [kc] kettle-jem/template: updated 15 project files since the last release:
   - code and tests (1)
@@ -58,7 +61,6 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Fixed
 
-- Gate `kettle-release` `bundle install` phases (pre-step-0 lockfile materialization, borrowed changelog bundles, and standard `bin/setup`) on read-only `bundle check` with the identical release ENV, and serialize actual `bundle install` runs with a cross-process `flock` under XDG state so parallel family releases do not race on Bundler's shared `bundler/gems/` git checkouts
 - Replace `bundle update --bundler=VERSION` with `bundle lock --bundler=VERSION --add-checksums` in `LockfileReset#reset_command` so lockfile resets no longer install the entire bundle (including native/Rust gems like `structuredmerge-core`) into disposable `tmp/kettle-reset/gem-home-*` directories across parallel release waves
 - Cache isolated `LockfileReset` Gemfile bootstrap gems (such as `nomono`) in a `flock`-guarded XDG cache keyed by Ruby ABI, gem name, version, and source, and cap `CARGO_BUILD_JOBS` during bootstrap installation
 
