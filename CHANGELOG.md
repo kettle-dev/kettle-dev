@@ -20,6 +20,7 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Added
 
+- Add optional soft CI time limit (`--ci-time-limit SECONDS` / `K_RELEASE_CI_TIME_LIMIT`) and required test-suite workflow override (`--ci-required-workflows` / `K_RELEASE_CI_REQUIRED_WORKFLOWS`) to `kettle-release` and `Kettle::Dev::CIMonitor`, allowing releases to proceed with a warning when required tests (`current.yml` if present, otherwise an allow-listed test workflow) have passed and no workflows have failed, while failing closed if tests have not passed
 - kettle-jem-template-20261025-001 - Duel performance regression guards: the
   Perf workflow compares each pull request, each push to main, and, on a
   schedule, the last release, and `rake duel` compares local changes, with

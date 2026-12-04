@@ -238,7 +238,7 @@ module Kettle
 
       public
 
-      def initialize(start_step: 0, local_ci: false, version: nil, appraisal_task: nil, skip_steps: nil, skip_changelog: nil, skip_appraisals: nil, skip_bundle_audit: nil, ci_workflows: nil, skip_remotes: nil, required_remotes: nil, secrets_provider_name: nil, yes: false, **options)
+      def initialize(start_step: 0, local_ci: false, version: nil, appraisal_task: nil, skip_steps: nil, skip_changelog: nil, skip_appraisals: nil, skip_bundle_audit: nil, ci_workflows: nil, ci_time_limit: nil, ci_required_workflows: nil, skip_remotes: nil, required_remotes: nil, secrets_provider_name: nil, yes: false, **options)
         @root = Kettle::Dev::CIHelpers.project_root
         @git = Kettle::Dev::GitAdapter.new(@root)
         @start_step = (start_step || 0).to_i
@@ -247,6 +247,8 @@ module Kettle
         @skip_changelog = truthy_value?(skip_changelog) || truthy_value?(ENV["KETTLE_DEV_SKIP_CHANGELOG"])
         @skip_appraisals = truthy_value?(skip_appraisals) || truthy_value?(ENV["KETTLE_DEV_SKIP_APPRAISALS"])
         @ci_workflows = normalize_ci_workflows(ci_workflows || ENV["K_RELEASE_CI_WORKFLOWS"])
+        @ci_time_limit = Kettle::Dev::CIMonitor.resolve_time_limit(ci_time_limit)
+        @ci_required_workflows = normalize_ci_workflows(ci_required_workflows || ENV["K_RELEASE_CI_REQUIRED_WORKFLOWS"])
         @skip_remotes = normalize_remote_names(skip_remotes || ENV["K_RELEASE_SKIP_REMOTES"], "skip remotes")
         @required_remotes = normalize_required_remotes(required_remotes)
         @local_ci = !!local_ci
@@ -1593,7 +1595,9 @@ module Kettle
             restart_hint: restart_hint,
             workflows: @ci_workflows,
             keepalive: release_secrets_keepalive_required? ? -> { keep_release_secrets_alive!("CI monitoring") } : nil,
-            event_recorder: @event_recorder
+            event_recorder: @event_recorder,
+            time_limit: @ci_time_limit,
+            required_workflows: @ci_required_workflows.empty? ? nil : @ci_required_workflows
           )
           if ci_ok
             emit_ci_monitor_event(action: "finish", status: "ok", workflows: @ci_workflows, restart_hint: restart_hint)

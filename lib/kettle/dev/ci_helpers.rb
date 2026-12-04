@@ -100,10 +100,21 @@ module Kettle
       # Matched on basename rather than a fixed list because templates vary the exact names.
       SLOW_WORKFLOW_PATTERN = /mac|windows|heads|platforms/i
 
+      # Strict allow-list of workflow basenames that execute the project's test suite.
+      # Used by CIMonitor's optional CI time limit to verify tests passed before allowing
+      # still-running or queued secondary workflows to be bypassed.
+      TEST_WORKFLOW_PATTERN = /\A(current|locked_deps|unlocked_deps|supported|unsupported|rspec|spec|test|tests|ci)\.ya?ml\z/i
+
       # @param name [String] workflow basename
       # @return [Boolean]
       def slow_workflow?(name)
         name.to_s.match?(SLOW_WORKFLOW_PATTERN)
+      end
+
+      # @param name [String] workflow basename
+      # @return [Boolean]
+      def test_workflow?(name)
+        name.to_s.match?(TEST_WORKFLOW_PATTERN)
       end
 
       # List of workflow files to exclude from interactive menus and checks.

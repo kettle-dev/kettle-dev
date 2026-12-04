@@ -49,7 +49,7 @@ end
 # Do not guard with __FILE__ == $PROGRAM_NAME because binstubs use Kernel.load.
 if ARGV.include?("-h") || ARGV.include?("--help")
   puts <<~USAGE
-    Usage: kettle-release [--version VERSION] [--local-ci] [--yes] [--appraisal-update] [--skip-changelog] [--skip-appraisals] [--skip-bundle-audit] [--start-step STEP] [--skip-ci] [--skip-steps STEPS] [--ci-workflows WORKFLOWS] [--skip-remotes REMOTES] [--required-remotes REMOTES] [--secrets-provider NAME] [--json|--events[=TYPES]] [--report PATH] [start_step=<0-19>]
+    Usage: kettle-release [--version VERSION] [--local-ci] [--yes] [--appraisal-update] [--skip-changelog] [--skip-appraisals] [--skip-bundle-audit] [--start-step STEP] [--skip-ci] [--skip-steps STEPS] [--ci-workflows WORKFLOWS] [--ci-time-limit SECONDS] [--ci-required-workflows WORKFLOWS] [--skip-remotes REMOTES] [--required-remotes REMOTES] [--secrets-provider NAME] [--json|--events[=TYPES]] [--report PATH] [start_step=<0-19>]
 
     Automates the release flow for a Ruby gem in the host project.
 
@@ -94,6 +94,8 @@ if ARGV.include?("-h") || ARGV.include?("--help")
       --skip-appraisals           # Skip appraisal generation at step 5 but still generate documentation
       --skip-bundle-audit         # Skip bundle:audit/update during release rake checks
       --ci-workflows WORKFLOWS    # Comma-separated workflow files or stems to monitor at CI step 10
+      --ci-time-limit SECONDS     # Soft CI wait limit (e.g., 600); proceeds if required tests passed and nothing failed
+      --ci-required-workflows WFS # Comma-separated test workflows required to pass before --ci-time-limit can bypass others
       --skip-remotes REMOTES      # Comma-separated git remote names to exclude from release fetch/push parity
       --required-remotes REMOTES  # Comma-separated remote names that must fetch for release parity; defaults to origin
       --secrets-provider NAME     # Release secrets provider: interactive, 1password
@@ -264,6 +266,56 @@ def extract_ci_workflows_arg!(argv)
   workflows
 end
 
+def extract_ci_time_limit_arg!(argv)
+  limit = nil
+  if (idx = argv.index("--ci-time-limit"))
+    limit = argv[idx + 1]
+    if limit.to_s.empty? || limit.to_s.start_with?("-")
+      Kettle::Dev::ExitAdapter.abort("--ci-time-limit requires a positive number of seconds")
+    end
+    argv.slice!(idx, 2)
+  end
+  argv.delete_if do |arg|
+    if arg.start_with?("--ci-time-limit=", "ci_time_limit=")
+      limit = arg.split("=", 2)[1]
+      Kettle::Dev::ExitAdapter.abort("--ci-time-limit requires a positive number of seconds") if limit.to_s.empty?
+      true
+    else
+      false
+    end
+  end
+  if limit
+    valid = begin
+      Float(limit).positive?
+    rescue ArgumentError, TypeError
+      false
+    end
+    Kettle::Dev::ExitAdapter.abort("--ci-time-limit requires a positive number of seconds") unless valid
+  end
+  limit
+end
+
+def extract_ci_required_workflows_arg!(argv)
+  workflows = nil
+  if (idx = argv.index("--ci-required-workflows"))
+    workflows = argv[idx + 1]
+    if workflows.to_s.empty? || workflows.to_s.start_with?("-")
+      Kettle::Dev::ExitAdapter.abort("--ci-required-workflows requires a comma-separated workflow list")
+    end
+    argv.slice!(idx, 2)
+  end
+  argv.delete_if do |arg|
+    if arg.start_with?("--ci-required-workflows=", "ci_required_workflows=")
+      workflows = arg.split("=", 2)[1]
+      Kettle::Dev::ExitAdapter.abort("--ci-required-workflows requires a comma-separated workflow list") if workflows.to_s.empty?
+      true
+    else
+      false
+    end
+  end
+  workflows
+end
+
 def extract_skip_remotes_arg!(argv)
   remotes = nil
   if (idx = argv.index("--skip-remotes"))
@@ -379,6 +431,8 @@ version_override = extract_version_arg!(ARGV)
 skip_steps = extract_skip_steps_arg!(ARGV)
 skip_steps = [skip_steps, "10"].compact.join(",") if skip_ci
 ci_workflows = extract_ci_workflows_arg!(ARGV)
+ci_time_limit = extract_ci_time_limit_arg!(ARGV)
+ci_required_workflows = extract_ci_required_workflows_arg!(ARGV)
 skip_remotes = extract_skip_remotes_arg!(ARGV)
 required_remotes = extract_required_remotes_arg!(ARGV)
 report_path = extract_report_arg!(ARGV)
@@ -386,7 +440,7 @@ secrets_provider = extract_secrets_provider_arg!(ARGV)
 
 begin
   event_stream = events_output ? Kettle::Ndjson.event_stream($stdout, types: event_types) : nil
-  Kettle::Dev::ReleaseCLI.new(start_step: start_step, local_ci: local_ci, version: version_override, appraisal_task: appraisal_task, skip_steps: skip_steps, skip_changelog: skip_changelog, skip_appraisals: skip_appraisals, skip_bundle_audit: skip_bundle_audit, ci_workflows: ci_workflows, skip_remotes: skip_remotes, required_remotes: required_remotes, secrets_provider_name: secrets_provider, yes: yes, event_stream: event_stream, json_output: json_output, json_io: $stdout, report_path: report_path).run
+  Kettle::Dev::ReleaseCLI.new(start_step: start_step, local_ci: local_ci, version: version_override, appraisal_task: appraisal_task, skip_steps: skip_steps, skip_changelog: skip_changelog, skip_appraisals: skip_appraisals, skip_bundle_audit: skip_bundle_audit, ci_workflows: ci_workflows, ci_time_limit: ci_time_limit, ci_required_workflows: ci_required_workflows, skip_remotes: skip_remotes, required_remotes: required_remotes, secrets_provider_name: secrets_provider, yes: yes, event_stream: event_stream, json_output: json_output, json_io: $stdout, report_path: report_path).run
 rescue LoadError => e
   warn("#{script_basename}: could not load dependency: #{e.class}: #{e.message}")
   warn(Array(e.backtrace).join("\n")) if ENV["DEBUG"]

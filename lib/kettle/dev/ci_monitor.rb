@@ -48,18 +48,40 @@ module Kettle
       # tolerated through K_RELEASE_CI_CONTINUE.
       #
       # @param restart_hint [String] guidance command shown on failure
+      # @param time_limit [Numeric, String, nil] optional soft CI time limit in seconds
+      # @param required_workflows [Array<String>, String, nil] optional required test workflows for time-limit bypass
       # @return [Boolean] whether all configured CI providers passed
-      def monitor_all!(restart_hint: "bundle exec kettle-release --start-step 10", workflows: nil, keepalive: nil, event_recorder: nil, **options)
+      def monitor_all!(restart_hint: "bundle exec kettle-release --start-step 10", workflows: nil, keepalive: nil, event_recorder: nil, time_limit: nil, required_workflows: nil, **options)
         clear_warnings!
+        resolved_limit = resolve_time_limit(time_limit)
+        deadline = resolved_limit ? (monotonic_time + resolved_limit) : nil
         # Rate limiting is recoverable: when the GitHub monitor parks for the
         # quota reset it returns :rate_limited and we re-enter it. GitLab has
         # no equivalent, so only the GitHub result drives the retry.
         results = nil
         loop do
-          results = [
-            monitor_github_internal!(restart_hint: restart_hint, workflows: workflows, keepalive: keepalive, event_recorder: event_recorder),
-            monitor_gitlab_internal!(restart_hint: restart_hint, keepalive: keepalive, event_recorder: event_recorder)
-          ]
+          gh_result = monitor_github_internal!(
+            restart_hint: restart_hint,
+            workflows: workflows,
+            keepalive: keepalive,
+            event_recorder: event_recorder,
+            deadline: deadline,
+            time_limit: resolved_limit,
+            required_workflows: required_workflows
+          )
+          gl_result = if gh_result == :rate_limited
+            nil
+          else
+            monitor_gitlab_internal!(
+              restart_hint: restart_hint,
+              keepalive: keepalive,
+              event_recorder: event_recorder,
+              deadline: deadline,
+              time_limit: resolved_limit,
+              github_passed: gh_result == true
+            )
+          end
+          results = [gh_result, gl_result]
           break unless results.first == :rate_limited
         end
         abort("CI configuration not detected (GitHub or GitLab). Ensure CI is configured and remotes point to the correct hosts.") if results.all?(&:nil?)
@@ -308,7 +330,7 @@ module Kettle
       end
       module_function :collect_gitlab
 
-      def monitor_github_internal!(restart_hint:, workflows: nil, keepalive: nil, event_recorder: nil)
+      def monitor_github_internal!(restart_hint:, workflows: nil, keepalive: nil, event_recorder: nil, deadline: nil, time_limit: nil, required_workflows: nil)
         root = Kettle::Dev::CIHelpers.ci_project_root
         workflows = Array(workflows).empty? ? Kettle::Dev::CIHelpers.workflows_list(root) : Array(workflows)
         gh_remote = preferred_github_remote
@@ -343,6 +365,7 @@ module Kettle
         passed = {}
         failed = {}
         started = {}
+        last_status = {}
         emit_ci_monitor_event(
           event_recorder,
           action: "github_discover",
@@ -382,8 +405,10 @@ module Kettle
 
         sleep((initial_sleep && initial_sleep >= 0) ? initial_sleep : 3)
         start_timeout = github_start_timeout
+        start_timeout = [start_timeout, time_limit.to_i].min if time_limit&.positive?
         poll_interval = github_poll_interval
         start_deadline = monotonic_time + start_timeout
+        start_deadline = [start_deadline, deadline].min if deadline
         keepalive_timer = keepalive_timer(keepalive)
         all_started_emitted = false
         # Job-level failure detection polls one jobs endpoint per in-flight
@@ -414,6 +439,7 @@ module Kettle
             run = Kettle::Dev::CIHelpers.latest_run(owner: owner, repo: repo, workflow_file: wf, branch: branch, require_head: true, head_sha: head_sha)
             completed_workflow = nil
             if run
+              last_status[wf] = run["status"].to_s unless run["status"].to_s.empty?
               unless started[wf]
                 started[wf] = true
                 emit_ci_monitor_event(
@@ -530,6 +556,19 @@ module Kettle
             )
           end
           break if completed == total
+          if deadline && monotonic_time >= deadline
+            return handle_github_time_limit!(
+              workflows: workflows,
+              passed: passed,
+              failed: failed,
+              last_status: last_status,
+              time_limit: time_limit,
+              required_workflows: required_workflows,
+              restart_hint: restart_hint,
+              pbar: pbar,
+              event_recorder: event_recorder
+            )
+          end
           if started.size < total && monotonic_time >= start_deadline
             missing = (workflows - started.keys).join(", ")
             puts
@@ -771,7 +810,118 @@ module Kettle
       end
       module_function :keepalive_interval
 
-      def monitor_gitlab_internal!(restart_hint:, keepalive: nil, event_recorder: nil)
+      def resolve_time_limit(explicit = nil)
+        raw = explicit.nil? ? ENV["K_RELEASE_CI_TIME_LIMIT"] : explicit
+        return nil if raw.nil? || raw.to_s.strip.empty?
+
+        seconds = Float(raw)
+        seconds.positive? ? seconds : nil
+      rescue ArgumentError, TypeError
+        nil
+      end
+      module_function :resolve_time_limit
+
+      def normalize_required_workflows(value)
+        raw = value.nil? ? ENV["K_RELEASE_CI_REQUIRED_WORKFLOWS"] : value
+        entries = case raw
+        when Array
+          raw
+        when String
+          raw.split(",")
+        else
+          []
+        end
+        entries.map { |entry| entry.to_s.strip }.reject(&:empty?).map do |entry|
+          entry.match?(/\.ya?ml\z/i) ? entry : "#{entry}.yml"
+        end.uniq
+      end
+      module_function :normalize_required_workflows
+
+      def evaluate_time_limit_gate(workflows:, passed:, failed:, required_workflows: nil)
+        return [false, "one or more workflows failed"] unless failed.empty?
+
+        explicit = normalize_required_workflows(required_workflows)
+        unless explicit.empty?
+          matching = explicit & workflows
+          return [false, "none of the required workflows (#{explicit.join(", ")}) exist in this repo"] if matching.empty?
+
+          missing = matching.reject { |wf| passed[wf] }
+          return [true, matching.join(", ")] if missing.empty?
+
+          return [false, "required workflow(s) did not pass in time: #{missing.join(", ")}"]
+        end
+
+        test_wfs = workflows.select { |wf| Kettle::Dev::CIHelpers.test_workflow?(wf) }
+        return [false, "no test-suite workflows matched the allow-list (fail-closed)"] if test_wfs.empty?
+
+        if workflows.include?("current.yml")
+          return [true, "current.yml"] if passed["current.yml"]
+
+          return [false, "current.yml did not pass in time"]
+        end
+
+        passed_tests = test_wfs.select { |wf| passed[wf] }
+        return [true, passed_tests.join(", ")] unless passed_tests.empty?
+
+        [false, "no test-suite workflow passed in time (checked: #{test_wfs.join(", ")})"]
+      end
+      module_function :evaluate_time_limit_gate
+
+      def handle_github_time_limit!(workflows:, passed:, failed:, last_status:, time_limit:, required_workflows:, restart_hint:, pbar:, event_recorder:)
+        pbar&.finish unless pbar&.finished?
+        ok, detail = evaluate_time_limit_gate(
+          workflows: workflows,
+          passed: passed,
+          failed: failed,
+          required_workflows: required_workflows
+        )
+        pending_wfs = workflows.reject { |wf| passed[wf] || failed[wf] }
+        bypassed = pending_wfs.map { |wf| "#{wf} (#{last_status[wf] || "not_started"})" }
+        limit_i = time_limit.to_i
+
+        if ok
+          msg = "CI time limit (#{limit_i}s) reached: #{passed.size}/#{workflows.size} passed " \
+            "(test suite verified: #{detail}); bypassing unfinished workflow(s): #{bypassed.join(", ")}"
+          warn("\nWARNING: #{msg}")
+          record_warning(kind: "ci_time_limit_bypass", message: msg)
+          emit_ci_monitor_event(
+            event_recorder,
+            action: "github_time_limit",
+            status: "warning",
+            provider: "github",
+            time_limit: limit_i,
+            passed: passed.keys,
+            verified_tests: detail,
+            bypassed: bypassed,
+            completed: passed.size + failed.size,
+            total: workflows.size,
+            reason: msg
+          )
+          return true
+        end
+
+        msg = "CI time limit (#{limit_i}s) reached without required tests passing (#{detail}). " \
+          "Unfinished: #{bypassed.join(", ")}. Fix or rerun CI, then restart with: #{restart_hint}"
+        emit_ci_monitor_event(
+          event_recorder,
+          action: "github_time_limit",
+          status: "failed",
+          provider: "github",
+          time_limit: limit_i,
+          passed: passed.keys,
+          pending: bypassed,
+          completed: passed.size + failed.size,
+          total: workflows.size,
+          reason: msg
+        )
+        abort(msg) unless continue_ci_failures?
+
+        puts "\n#{msg} Continuing because K_RELEASE_CI_CONTINUE=true."
+        false
+      end
+      module_function :handle_github_time_limit!
+
+      def monitor_gitlab_internal!(restart_hint:, keepalive: nil, event_recorder: nil, deadline: nil, time_limit: nil, github_passed: false)
         root = Kettle::Dev::CIHelpers.ci_project_root
         gitlab_ci = File.exist?(File.join(root, ".gitlab-ci.yml"))
         gl_remote = gitlab_remote_candidates.first
@@ -875,6 +1025,40 @@ module Kettle
               )
               break
             end
+          end
+          if deadline && monotonic_time >= deadline
+            pbar&.finish unless pbar&.finished?
+            limit_i = time_limit.to_i
+            if github_passed
+              msg = "GitLab pipeline still running at CI time limit (#{limit_i}s); proceeding because GitHub tests passed."
+              warn("\nWARNING: #{msg}")
+              record_warning(kind: "ci_time_limit_bypass", message: msg)
+              emit_ci_monitor_event(
+                event_recorder,
+                action: "gitlab_time_limit",
+                status: "warning",
+                provider: "gitlab",
+                time_limit: limit_i,
+                completed: 0,
+                total: 1,
+                reason: msg
+              )
+              return true
+            end
+            msg = "GitLab pipeline did not complete within CI time limit (#{limit_i}s). Fix or rerun CI, then restart with: #{restart_hint}"
+            emit_ci_monitor_event(
+              event_recorder,
+              action: "gitlab_time_limit",
+              status: "failed",
+              provider: "gitlab",
+              time_limit: limit_i,
+              completed: 0,
+              total: 1,
+              reason: msg
+            )
+            abort(msg) unless continue_ci_failures?
+            puts "\n#{msg} Continuing because K_RELEASE_CI_CONTINUE=true."
+            return false
           end
           sleep(1)
         end
