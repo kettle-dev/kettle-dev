@@ -20,6 +20,25 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [3.1.40] - 2026-12-04
+
+- TAG: [v3.1.40][3.1.40t]
+- COVERAGE: 91.46% -- 6685/7309 lines in 53 files
+- BRANCH COVERAGE: 75.71% -- 2574/3400 branches in 53 files
+- 57.05% documented
+
+### Added
+
 - Add optional soft CI time limit (`--ci-time-limit SECONDS` / `K_RELEASE_CI_TIME_LIMIT`) and required test-suite workflow override (`--ci-required-workflows` / `K_RELEASE_CI_REQUIRED_WORKFLOWS`) to `kettle-release` and `Kettle::Dev::CIMonitor`, allowing releases to proceed with a warning when required tests (`current.yml` if present, otherwise an allow-listed test workflow) have passed and no workflows have failed, while failing closed if tests have not passed
 - kettle-jem-template-20261025-001 - Duel performance regression guards: the
   Perf workflow compares each pull request, each push to main, and, on a
@@ -36,16 +55,10 @@ Please file a bug if you notice a violation of semantic versioning.
   - other (3)
   - workflows (3)
 
-### Deprecated
-
-### Removed
-
 ### Fixed
 
 - Replace `bundle update --bundler=VERSION` with `bundle lock --bundler=VERSION --add-checksums` in `LockfileReset#reset_command` so lockfile resets no longer install the entire bundle (including native/Rust gems like `structuredmerge-core`) into disposable `tmp/kettle-reset/gem-home-*` directories across parallel release waves
 - Cache isolated `LockfileReset` Gemfile bootstrap gems (such as `nomono`) in a `flock`-guarded XDG cache keyed by Ruby ABI, gem name, version, and source, and cap `CARGO_BUILD_JOBS` during bootstrap installation
-
-### Security
 
 ## [3.1.39] - 2026-12-03
 
@@ -4566,7 +4579,9 @@ Please file a bug if you notice a violation of semantic versioning.
   - Selecting will run the selected workflow via `act`
   - This may move to its own gem in the future.
 
-[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.39...HEAD
+[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.40...HEAD
+[3.1.40]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.39...v3.1.40
+[3.1.40t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.40
 [3.1.39]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.38...v3.1.39
 [3.1.39t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.39
 [3.1.38]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.37...v3.1.38
