@@ -22,17 +22,28 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Changed
 
-- Poll GitHub Actions in `Kettle::Dev::CIMonitor` with a single `GET /repos/{owner}/{repo}/actions/runs?head_sha={sha}&per_page=100` request per repo per cycle (`CIHelpers.latest_runs_for_head`, falling back to per-workflow `latest_run` if `total_count > 100`), cutting wave API volume by ~15x, and raise default `K_RELEASE_CI_POLL_INTERVAL` from 1s to 5s
-
 ### Deprecated
 
 ### Removed
 
 ### Fixed
 
-- Gate `kettle-release` `bundle install` phases (pre-step-0 lockfile materialization, borrowed changelog bundles, and standard `bin/setup`) on read-only `bundle check` with the identical release ENV, and serialize actual `bundle install` runs with a cross-process `flock` under XDG state so parallel family releases do not race on Bundler's shared `bundler/gems/` git checkouts
-
 ### Security
+
+## [3.1.41] - 2026-12-04
+
+- TAG: [v3.1.41][3.1.41t]
+- COVERAGE: 91.57% -- 6749/7370 lines in 53 files
+- BRANCH COVERAGE: 75.71% -- 2597/3430 branches in 53 files
+- 57.12% documented
+
+### Changed
+
+- Poll GitHub Actions in `Kettle::Dev::CIMonitor` with a single `GET /repos/{owner}/{repo}/actions/runs?head_sha={sha}&per_page=100` request per repo per cycle (`CIHelpers.latest_runs_for_head`, falling back to per-workflow `latest_run` if `total_count > 100`), cutting wave API volume by ~15x, and raise default `K_RELEASE_CI_POLL_INTERVAL` from 1s to 5s
+
+### Fixed
+
+- Gate `kettle-release` `bundle install` phases (pre-step-0 lockfile materialization, borrowed changelog bundles, and standard `bin/setup`) on read-only `bundle check` with the identical release ENV, and serialize actual `bundle install` runs with a cross-process `flock` under XDG state so parallel family releases do not race on Bundler's shared `bundler/gems/` git checkouts
 
 ## [3.1.40] - 2026-12-04
 
@@ -4583,7 +4594,9 @@ Please file a bug if you notice a violation of semantic versioning.
   - Selecting will run the selected workflow via `act`
   - This may move to its own gem in the future.
 
-[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.40...HEAD
+[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.41...HEAD
+[3.1.41]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.40...v3.1.41
+[3.1.41t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.41
 [3.1.40]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.39...v3.1.40
 [3.1.40t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.40
 [3.1.39]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.38...v3.1.39
