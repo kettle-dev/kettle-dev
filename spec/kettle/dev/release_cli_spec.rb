@@ -792,6 +792,7 @@ RSpec.describe Kettle::Dev::ReleaseCLI do
           pre_release = instance_double(Kettle::Dev::PreReleaseCLI, run: nil)
           allow(Kettle::Dev::PreReleaseCLI).to receive(:new).and_return(pre_release)
           local_cli = described_class.new
+          allow(local_cli).to receive(:bundle_satisfied?).and_return(false)
           commands = []
           allow(local_cli).to receive(:run_cmd!) { |cmd| commands << cmd }
 
@@ -820,6 +821,7 @@ RSpec.describe Kettle::Dev::ReleaseCLI do
           pre_release = instance_double(Kettle::Dev::PreReleaseCLI, run: nil)
           allow(Kettle::Dev::PreReleaseCLI).to receive(:new).and_return(pre_release)
           local_cli = described_class.new
+          allow(local_cli).to receive(:bundle_satisfied?).and_return(false)
           commands = []
           allow(local_cli).to receive(:run_cmd!) { |cmd| commands << cmd }
 
@@ -839,6 +841,7 @@ RSpec.describe Kettle::Dev::ReleaseCLI do
           pre_release = instance_double(Kettle::Dev::PreReleaseCLI, run: nil)
           allow(Kettle::Dev::PreReleaseCLI).to receive(:new).and_return(pre_release)
           local_cli = described_class.new
+          allow(local_cli).to receive(:bundle_satisfied?).and_return(false)
           commands = []
           allow(local_cli).to receive(:run_cmd!) { |cmd| commands << cmd }
 
@@ -1241,6 +1244,7 @@ RSpec.describe Kettle::Dev::ReleaseCLI do
             appraisal_lockfile => File.read(appraisal_lockfile)
           }
           release_cli = described_class.new
+          allow(release_cli).to receive(:bundle_satisfied?).and_return(false)
 
           expect(release_cli).to receive(:run_cmd!).with(
             a_string_matching(/BUNDLE_GEMFILE=.*Appraisal\.root\.gemfile.*BUNDLE_LOCKFILE=.*tmp\/kettle-release\/lockfiles\/Appraisal\.root\.gemfile-.*\.lock.*bundle install/)

@@ -426,7 +426,7 @@ module Kettle
         prepare_rubocop_lts_local_branch! if rubocop_lts_release_preflight_needed?
 
         # 3. bin/setup
-        with_release_resume_step(3) { run_cmd!(release_setup_command) } if run_step?(3)
+        with_release_resume_step(3) { run_release_setup! } if run_step?(3)
         # 4. bin/rake
         with_release_resume_step(4) { run_cmd!(release_default_task_command) } if run_step?(4)
 
@@ -900,15 +900,22 @@ module Kettle
           begin
             stage = "before release task bundle installs"
             task_lockfile = release_task_lockfile_path(gemfile: gemfile)
+            install_env = {
+              "BUNDLE_GEMFILE" => gemfile,
+              "BUNDLE_LOCKFILE" => task_lockfile || lockfile
+            }
+            if bundle_satisfied?(environment: install_env)
+              emit_release_lockfile_event(action: "install", status: "ok", stage: stage, reason: "#{File.basename(gemfile)} (already satisfied)")
+              next
+            end
+
             emit_release_lockfile_event(action: "install", status: "started", stage: stage, reason: File.basename(gemfile))
             puts "Installing normalized release bundle for #{File.basename(gemfile)}..."
-            run_cmd!(release_child_command(
-              "bundle install",
-              environment: {
-                "BUNDLE_GEMFILE" => gemfile,
-                "BUNDLE_LOCKFILE" => task_lockfile || lockfile
-              }
-            ))
+            with_bundle_install_lock do
+              unless bundle_satisfied?(environment: install_env)
+                run_cmd!(release_child_command("bundle install", environment: install_env))
+              end
+            end
             emit_release_lockfile_event(action: "install", status: "ok", stage: stage, reason: File.basename(gemfile))
           rescue => error
             emit_release_lockfile_event(action: "install", status: "failed", stage: stage, reason: error.message)
@@ -1165,8 +1172,14 @@ module Kettle
           if (lockfile = release_borrowed_bundle_lockfile(gemfile))
             environment["BUNDLE_LOCKFILE"] = lockfile
           end
+          next if bundle_satisfied?(environment: environment)
+
           puts "Installing changelog bundle for #{gemfile}..."
-          run_cmd!(release_child_command("bundle install", environment: environment))
+          with_bundle_install_lock do
+            unless bundle_satisfied?(environment: environment)
+              run_cmd!(release_child_command("bundle install", environment: environment))
+            end
+          end
         end
       end
 
@@ -1281,6 +1294,57 @@ module Kettle
 
       def release_setup_command
         release_project_command("bin/setup")
+      end
+
+      def run_release_setup!
+        if standard_bundle_install_setup? && bundle_satisfied?
+          puts "Bundle already satisfied; skipping redundant bin/setup."
+          return
+        end
+
+        with_bundle_install_lock { run_cmd!(release_setup_command) }
+      end
+
+      def standard_bundle_install_setup?
+        setup_path = File.join(@root, "bin", "setup")
+        return false unless File.file?(setup_path)
+
+        content = File.read(setup_path)
+        return false unless content.include?('bundle "${bundle_args[@]}"') || content.include?("bundle install")
+
+        # Only treat as standard bundle-install-only wrapper when there are no
+        # custom non-comment lines after the bundle invocation.
+        tail = content.split(/bundle (?:"\$\{bundle_args\[@\]\}"|install)/, 2).last.to_s
+        tail.lines.none? { |line| !line.strip.empty? && !line.strip.start_with?("#") }
+      rescue SystemCallError
+        false
+      end
+
+      def bundle_satisfied?(environment: {})
+        cmd = release_child_command("bundle check", environment: environment)
+        _out, _err, status = Open3.capture3(cmd, chdir: @root)
+        status.success?
+      rescue SystemCallError
+        false
+      end
+
+      def bundle_install_lock_path
+        override = ENV["KETTLE_DEV_BUNDLE_INSTALL_LOCK"].to_s.strip
+        return override unless override.empty?
+
+        xdg_state = ENV["XDG_STATE_HOME"].to_s.strip
+        base = xdg_state.empty? ? File.join(Dir.home, ".local", "state") : xdg_state
+        ruby_abi = "#{RUBY_ENGINE}-#{RbConfig::CONFIG["ruby_version"]}-#{RUBY_PLATFORM}"
+        File.join(base, "kettle-dev", "bundle-install-#{ruby_abi}.lock")
+      end
+
+      def with_bundle_install_lock
+        lock_path = bundle_install_lock_path
+        FileUtils.mkdir_p(File.dirname(lock_path))
+        File.open(lock_path, File::RDWR | File::CREAT, 0o600) do |lock_file|
+          lock_file.flock(File::LOCK_EX)
+          yield
+        end
       end
 
       # Canonical release commands use the tracked project lockfiles. These
