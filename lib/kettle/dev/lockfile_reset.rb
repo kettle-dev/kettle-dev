@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+require "digest"
+require "etc"
+require "rbconfig"
 require "set"
 require "shellwords"
 require "fileutils"
@@ -208,7 +211,8 @@ module Kettle
         end
 
         with_isolated_gem_paths do |gem_home|
-          install_gemfile_bootstrap_gems!(gemfile: gemfile, lockfile: path, gem_home: gem_home)
+          bootstrap_dirs = install_gemfile_bootstrap_gems!(gemfile: gemfile, lockfile: path, gem_home: gem_home)
+          isolated_gem_path = ([gem_home] + bootstrap_dirs).uniq.join(File::PATH_SEPARATOR)
           command = reset_command(
             path: path,
             gemfile: gemfile,
@@ -217,6 +221,7 @@ module Kettle
             skip_changelog_dependency: skip_changelog_dependency,
             update_bundler: update_bundler,
             isolated_gem_home: gem_home,
+            isolated_gem_path: isolated_gem_path,
             strict: strict
           )
           if full_update || has_local_path_remote?(path, strict: strict)
@@ -256,17 +261,13 @@ module Kettle
         command << " --add-platform #{platforms.map { |platform| Shellwords.escape(platform) }.join(" ")}" unless platforms.empty?
         command << " --update"
         command << " #{update_gems.map { |gem_name| Shellwords.escape(gem_name) }.join(" ")}" unless update_gems.empty?
-        command << " --add-checksums" unless update_bundler
-        return command unless update_bundler
-
-        # `bundle lock --bundler` accepts a requirement and retains a locked
-        # prerelease that satisfies it. `bundle update --bundler=VERSION`
-        # records the exact Bundler that is executing the reset instead.
-        # Finish with `bundle lock --add-checksums`, since `bundle update`
-        # does not support that option.
-        bundler_version = Shellwords.escape(Bundler::VERSION)
-        command << " && #{command_prefix} bundle update --bundler=#{bundler_version}"
-        command << " && #{command_prefix} bundle lock --add-checksums"
+        # Use `bundle lock --bundler=VERSION` (NOT `bundle update --bundler=...`):
+        # `bundle update` installs the entire bundle (including native/Rust gems)
+        # into the disposable isolated GEM_HOME, whereas `bundle lock --bundler=`
+        # records the exact Bundler version in `BUNDLED WITH` without installing
+        # any gems.
+        command << " --bundler=#{Shellwords.escape(Bundler::VERSION)}" if update_bundler
+        command << " --add-checksums"
         command
       end
 
@@ -606,10 +607,13 @@ module Kettle
       end
 
       # Bundler evaluates a Gemfile and its static eval_gemfile inputs before it
-      # resolves declared gems. Install only literal bootstrap requires into the
-      # reset sandbox so unrelated gems from the invoking Ruby cannot influence
-      # resolution.
+      # resolves declared gems. Install only literal bootstrap requires into a
+      # versioned, flock-guarded XDG cache keyed by Ruby ABI, gem name, version,
+      # and source so parallel family releases compile native bootstrap deps
+      # (e.g., structuredmerge-core via nomono) once instead of N times concurrently,
+      # while keeping Bundler isolated from the host Ruby's Gem.path.
       def install_gemfile_bootstrap_gems!(gemfile:, lockfile:, gem_home:)
+        bootstrap_dirs = []
         gemfile_bootstrap_gems(gemfile).each do |name, required_by_root_gemfile|
           version = locked_registry_gem_version(lockfile, name)
           source_url = registry_source_urls(lockfile).first
@@ -620,8 +624,51 @@ module Kettle
             raise Error, "Cannot isolate Gemfile bootstrap #{name.inspect}: #{display_path(lockfile)} does not lock it from a registry source"
           end
 
-          command_runner.call(bootstrap_gem_install_command(name, version, source_url, gem_home))
+          cache_dir = bootstrap_cache_dir(name: name, version: version, source_url: source_url)
+          ensure_bootstrap_gem_installed!(name: name, version: version, source_url: source_url, cache_dir: cache_dir)
+          bootstrap_dirs << cache_dir
         end
+        bootstrap_dirs
+      end
+
+      def bootstrap_cache_root
+        override = ENV["KETTLE_DEV_RESET_BOOTSTRAP_CACHE"].to_s.strip
+        return override unless override.empty?
+
+        xdg_cache = ENV["XDG_CACHE_HOME"].to_s.strip
+        base = xdg_cache.empty? ? File.join(Dir.home, ".cache") : xdg_cache
+        File.join(base, "kettle-dev", "reset-bootstrap")
+      end
+
+      def bootstrap_cache_dir(name:, version:, source_url:)
+        ruby_abi = "#{RUBY_ENGINE}-#{RbConfig::CONFIG["ruby_version"]}-#{RUBY_PLATFORM}"
+        source_digest = Digest::SHA256.hexdigest(source_url.to_s)[0, 12]
+        File.join(bootstrap_cache_root, ruby_abi, "#{name}-#{version}-#{source_digest}")
+      end
+
+      def ensure_bootstrap_gem_installed!(name:, version:, source_url:, cache_dir:)
+        ready_stamp = File.join(cache_dir, ".ready")
+        return if File.file?(ready_stamp)
+
+        FileUtils.mkdir_p(File.dirname(cache_dir))
+        lock_path = "#{cache_dir}.lock"
+        File.open(lock_path, File::RDWR | File::CREAT, 0o600) do |lock_file|
+          lock_file.flock(File::LOCK_EX)
+          next if File.file?(ready_stamp)
+
+          FileUtils.mkdir_p(cache_dir)
+          command_runner.call(bootstrap_gem_install_command(name, version, source_url, cache_dir))
+          File.write(ready_stamp, "#{name} #{version}\n")
+        end
+      end
+
+      def bootstrap_cargo_build_jobs
+        explicit = ENV["CARGO_BUILD_JOBS"].to_s.strip
+        return explicit unless explicit.empty?
+
+        (Etc.nprocessors / 4).clamp(2, 4).to_s
+      rescue
+        "2"
       end
 
       def gemfile_bootstrap_gems(gemfile)
@@ -689,7 +736,11 @@ module Kettle
       end
 
       def bootstrap_gem_install_command(name, version, source_url, gem_home)
-        env = unbundled_env.merge("GEM_HOME" => gem_home, "GEM_PATH" => gem_home)
+        env = unbundled_env.merge(
+          "GEM_HOME" => gem_home,
+          "GEM_PATH" => gem_home,
+          "CARGO_BUILD_JOBS" => bootstrap_cargo_build_jobs
+        )
         command = +"env"
         env.each do |key, value|
           assignment = value.nil? ? " -u #{key}" : " #{key}=#{Shellwords.escape(value)}"

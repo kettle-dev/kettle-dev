@@ -124,10 +124,12 @@ RSpec.describe Kettle::Dev::LockfileReset do
 
     reset.reset("release-lockfiles")
 
-    expect(commands.first).to include("bundle update --bundler=#{Bundler::VERSION}")
+    expect(commands.first).to include("bundle lock")
+    expect(commands.first).to include("--bundler=#{Bundler::VERSION}")
+    expect(commands.first).not_to include("bundle update --bundler=")
     expect(commands.first).to include("BUNDLER_ORIG_BUNDLE_GEMFILE=#{File.join(@root, "Gemfile")}")
     expect(commands.first).to include("BUNDLER_ORIG_BUNDLE_LOCKFILE=#{path}")
-    expect(commands.first).to include("bundle lock --add-checksums")
+    expect(commands.first).to include("--add-checksums")
   end
 
   it "retains declared CI-resident monorepo paths in release lockfiles" do
@@ -280,14 +282,22 @@ RSpec.describe Kettle::Dev::LockfileReset do
         rake
     LOCK
 
+    cache_root = File.join(@root, "tmp", "bootstrap-cache")
+    stub_env("KETTLE_DEV_RESET_BOOTSTRAP_CACHE" => cache_root)
+    reset.reset_lockfile!(path, full_update: true)
     reset.reset_lockfile!(path, full_update: true)
 
-    expect(commands.first).to include("gem install nomono -v \\=\\ 1.1.5")
-    expect(commands.first).to include("GEM_HOME=#{File.join(@root, "tmp", "kettle-reset")}")
-    expect(commands.first).to include("GEM_PATH=#{File.join(@root, "tmp", "kettle-reset")}")
-    expect(commands.first).not_to include(Gem.path.join(File::PATH_SEPARATOR))
+    install_commands = commands.select { |cmd| cmd.include?("gem install nomono") }
+    expect(install_commands.length).to eq(1)
+    expect(install_commands.first).to include("gem install nomono -v \\=\\ 1.1.5")
+    expect(install_commands.first).to include("GEM_HOME=#{cache_root}")
+    expect(install_commands.first).to include("GEM_PATH=#{cache_root}")
+    expect(install_commands.first).to match(/CARGO_BUILD_JOBS=\d+/)
+    expect(install_commands.first).not_to include(Gem.path.join(File::PATH_SEPARATOR))
     expect(commands.last).to include("bundle lock")
+    expect(commands.last).to include("GEM_HOME=#{File.join(@root, "tmp", "kettle-reset")}")
     expect(commands.last).to include("GEM_PATH=#{File.join(@root, "tmp", "kettle-reset")}")
+    expect(commands.last).to include(cache_root)
     expect(commands.last).not_to include(Gem.path.join(File::PATH_SEPARATOR))
   end
 

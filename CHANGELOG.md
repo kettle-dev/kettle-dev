@@ -42,6 +42,9 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Fixed
 
+- Replace `bundle update --bundler=VERSION` with `bundle lock --bundler=VERSION --add-checksums` in `LockfileReset#reset_command` so lockfile resets no longer install the entire bundle (including native/Rust gems like `structuredmerge-core`) into disposable `tmp/kettle-reset/gem-home-*` directories across parallel release waves
+- Cache isolated `LockfileReset` Gemfile bootstrap gems (such as `nomono`) in a `flock`-guarded XDG cache keyed by Ruby ABI, gem name, version, and source, and cap `CARGO_BUILD_JOBS` during bootstrap installation
+
 ### Security
 
 ## [3.1.39] - 2026-12-03
