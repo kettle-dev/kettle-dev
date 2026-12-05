@@ -28,12 +28,21 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Fixed
 
+### Security
+
+## [3.1.43] - 2026-12-04
+
+- TAG: [v3.1.43][3.1.43t]
+- COVERAGE: 91.49% -- 6786/7417 lines in 53 files
+- BRANCH COVERAGE: 75.57% -- 2623/3471 branches in 53 files
+- 57.33% documented
+
+### Fixed
+
 - Exclude non-gating GitHub Actions workflows (all jobs `continue-on-error: true`, all `experimental: true`, or wrapped in `soft-fail`, such as `jruby.yml` and `jruby-10.0.yml`) from `CIHelpers.workflows_list` so releases do not block on workflows that cannot fail.
 - Skip the post-CI `bundle lock --update` reset in `ReleaseCLI#normalize_release_lockfiles_before_publish_tasks!` when `HEAD` was already CI-validated in the current release run and tracked lockfiles remain clean and valid, preventing unrelated upstream gem releases during CI wait from triggering a second full CI cycle (and remove the redundant double reset call on step 14/15 resumes).
 - Include `remaining` unfinished workflows in `CIMonitor` `github_tick` events and emit a waiting tick when workflows remain in progress so progress UIs show what is still running instead of freezing on the last completed workflow.
 - Stop, kill, and join `CITask.act` background polling and input threads cooperatively inside an `ensure` block (and eliminate `allow_any_instance_of(Thread)` kill-stub leaks in `ci_task_spec.rb`), preventing leaked zero-sleep polling threads from growing heap and starving `CIHelpers.claim_ci_rate_slot` across subsequent specs.
-
-### Security
 
 ## [3.1.42] - 2026-12-04
 
@@ -4616,7 +4625,9 @@ Please file a bug if you notice a violation of semantic versioning.
   - Selecting will run the selected workflow via `act`
   - This may move to its own gem in the future.
 
-[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.42...HEAD
+[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.43...HEAD
+[3.1.43]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.42...v3.1.43
+[3.1.43t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.43
 [3.1.42]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.41...v3.1.42
 [3.1.42t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.42
 [3.1.41]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.40...v3.1.41
