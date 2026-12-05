@@ -80,7 +80,10 @@ module Kettle
       end
 
       # List workflow YAML basenames under .github/workflows at the given root.
-      # Excludes maintenance workflows defined by {#exclusions}.
+      # Excludes maintenance workflows defined by {#exclusions}, slow workflows
+      # matched by {#slow_workflow?}, and non-gating workflows (all jobs
+      # soft-fail / experimental / continue-on-error) matched by
+      # {#non_gating_workflow?}.
       # @param root [String] project root (defaults to {#project_root})
       # @return [Array<String>] sorted list of basenames (e.g., "ci.yml")
       def workflows_list(root = project_root)
@@ -90,15 +93,21 @@ module Kettle
         else
           []
         end
-        basenames = files.map { |p| File.basename(p) }
-        basenames = basenames.uniq - exclusions
-        basenames.reject { |name| slow_workflow?(name) }.sort
+        files.each_with_object([]) do |path, list|
+          name = File.basename(path)
+          next if exclusions.include?(name) || slow_workflow?(name) || non_gating_workflow?(path)
+
+          list << name
+        end.uniq.sort
       end
 
       # Workflows that are slow or resource constrained (macOS runner pool, Windows,
       # non-Linux platform matrices, dependency/engine "heads") and must never gate or delay a release.
       # Matched on basename rather than a fixed list because templates vary the exact names.
       SLOW_WORKFLOW_PATTERN = /mac|windows|heads|platforms/i
+
+      # Action reference pattern for soft-fail wrappers that never fail a workflow conclusion.
+      SOFT_FAIL_ACTION_PATTERN = %r{/soft-fail(?:@|\z)}i
 
       # Strict allow-list of workflow basenames that execute the project's test suite.
       # Used by CIMonitor's optional CI time limit to verify tests passed before allowing
@@ -109,6 +118,46 @@ module Kettle
       # @return [Boolean]
       def slow_workflow?(name)
         name.to_s.match?(SLOW_WORKFLOW_PATTERN)
+      end
+
+      # Returns true when every job in the local workflow YAML is non-gating
+      # (job-level `continue-on-error: true`, an experimental/head matrix whose
+      # entries all satisfy `continue-on-error`, or a `soft-fail` step wrapper).
+      # Malformed YAML returns false so {#validate_workflow_yaml!} still reports it.
+      # @param path [String] path to workflow YAML file
+      # @return [Boolean]
+      def non_gating_workflow?(path)
+        return false unless File.file?(path)
+
+        doc = Kettle::Dev.safe_load_yaml(File.read(path), aliases: true)
+        return false unless doc.is_a?(Hash)
+
+        jobs = doc["jobs"]
+        return false unless jobs.is_a?(Hash) && !jobs.empty?
+
+        jobs.each_value.all? { |job| non_gating_job?(job) }
+      rescue
+        false
+      end
+
+      # @param job [Object] parsed workflow job mapping
+      # @return [Boolean]
+      def non_gating_job?(job)
+        return false unless job.is_a?(Hash)
+
+        coe = job["continue-on-error"]
+        return true if coe == true
+
+        includes = job.dig("strategy", "matrix", "include")
+        if includes.is_a?(Array) && !includes.empty? && coe.is_a?(String)
+          return true if coe.include?("matrix.experimental") && includes.all? { |entry| entry.is_a?(Hash) && entry["experimental"] == true }
+          return true if coe.include?("endsWith(matrix.ruby, 'head')") && includes.all? { |entry| entry.is_a?(Hash) && entry["ruby"].to_s.end_with?("head") }
+        end
+
+        steps = job["steps"]
+        return false unless steps.is_a?(Array) && !steps.empty?
+
+        steps.any? { |step| step.is_a?(Hash) && step["uses"].to_s.match?(SOFT_FAIL_ACTION_PATTERN) }
       end
 
       # @param name [String] workflow basename

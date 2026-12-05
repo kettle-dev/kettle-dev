@@ -483,6 +483,7 @@ module Kettle
         if run_step?(10) && !local_ci?
           validate_release_lockfiles!(stage: "before CI monitoring")
           monitor_workflows_after_push!
+          @ci_validated_head_sha = current_release_head_sha
         end
 
         # 11. merge feature into trunk and push
@@ -842,15 +843,30 @@ module Kettle
         return if @release_lockfiles_normalized_before_publish
         return if lockfile_reset.lockfile_paths.empty?
 
-        reset_release_lockfiles!(stage: "before publish tasks")
-        validate_release_lockfiles!(stage: "before publish tasks")
-        prepare_release_lockfiles_for_release_tasks!
-        revalidate_publish_lockfile_changes! unless changed_release_lockfile_paths.empty?
+        if release_lockfiles_already_validated_for_head?
+          validate_release_lockfiles!(stage: "before publish tasks")
+        else
+          reset_release_lockfiles!(stage: "before publish tasks")
+          validate_release_lockfiles!(stage: "before publish tasks")
+          revalidate_publish_lockfile_changes! unless changed_release_lockfile_paths.empty?
+        end
         # Setup may already have cached task snapshots before a newer matching
         # release became available. Build against the final canonical locks.
         cleanup_release_task_lockfile!
         materialize_release_lockfiles_for_release_tasks!
         @release_lockfiles_normalized_before_publish = true
+      end
+
+      def release_lockfiles_already_validated_for_head?
+        return false unless @ci_validated_head_sha && !@ci_validated_head_sha.empty?
+        return false unless current_release_head_sha == @ci_validated_head_sha
+        return false unless changed_release_lockfile_paths.empty?
+
+        lockfile_reset.lockfile_paths.none? { |path| lockfile_reset.normalization_needed?(path, strict: true) }
+      end
+
+      def current_release_head_sha
+        Kettle::Dev::CIHelpers.current_head_sha
       end
 
       def revalidate_publish_lockfile_changes!

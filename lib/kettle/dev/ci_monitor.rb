@@ -423,6 +423,7 @@ module Kettle
         end
         jobs_poll_interval = (jobs_poll_interval && jobs_poll_interval >= 0) ? jobs_poll_interval : 60.0
         last_jobs_poll = 0.0
+        last_waiting_remaining = nil
         loop do
           keepalive_timer.call
 
@@ -546,6 +547,8 @@ module Kettle
               end
             end
             completed = passed.size + failed.size
+            remaining = workflows.reject { |candidate| passed[candidate] || failed[candidate] }
+            last_waiting_remaining = remaining
             emit_ci_monitor_event(
               event_recorder,
               action: "github_tick",
@@ -555,12 +558,28 @@ module Kettle
               run_status: run && run["status"],
               conclusion: run && run["conclusion"],
               completed_workflow: completed_workflow,
+              remaining: remaining,
               completed: completed,
               total: total,
               started: started.size
             )
           end
           break if completed == total
+          remaining = workflows.reject { |candidate| passed[candidate] || failed[candidate] }
+          if !remaining.empty? && remaining != last_waiting_remaining
+            last_waiting_remaining = remaining
+            emit_ci_monitor_event(
+              event_recorder,
+              action: "github_tick",
+              status: "started",
+              provider: "github",
+              workflow: remaining.first,
+              remaining: remaining,
+              completed: completed,
+              total: total,
+              started: started.size
+            )
+          end
           if deadline && monotonic_time >= deadline
             return handle_github_time_limit!(
               workflows: workflows,

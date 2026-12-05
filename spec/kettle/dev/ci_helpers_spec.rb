@@ -135,6 +135,65 @@ RSpec.describe Kettle::Dev::CIHelpers do
       end
     end
 
+    it "excludes non-gating soft-fail, experimental, and continue-on-error workflows while keeping gating and malformed ones" do
+      Dir.mktmpdir("root") do |root|
+        dir = File.join(root, ".github", "workflows")
+        FileUtils.mkdir_p(dir)
+        File.write(File.join(dir, "current.yml"), <<~YAML)
+          name: Current
+          jobs:
+            test:
+              runs-on: ubuntu-latest
+              steps:
+                - run: bundle exec rspec
+        YAML
+        File.write(File.join(dir, "jruby.yml"), <<~YAML)
+          name: Current JRuby
+          jobs:
+            test:
+              continue-on-error: ${{ matrix.experimental || endsWith(matrix.ruby, 'head') }}
+              strategy:
+                matrix:
+                  include:
+                    - ruby: jruby
+                      experimental: true
+              steps:
+                - uses: Jitujoshi71/soft-fail@v1
+                  with:
+                    run: bundle exec rspec
+        YAML
+        File.write(File.join(dir, "soft.yml"), <<~YAML)
+          name: Soft Fail Only
+          jobs:
+            test:
+              steps:
+                - uses: Jitujoshi71/soft-fail@f7da29a0a0e5919c14e47b11370849a797a327e6
+        YAML
+        File.write(File.join(dir, "coe.yml"), <<~YAML)
+          name: Continue On Error
+          jobs:
+            test:
+              continue-on-error: true
+              steps:
+                - run: bundle exec rspec
+        YAML
+        File.write(File.join(dir, "mixed.yml"), <<~YAML)
+          name: Mixed
+          jobs:
+            required:
+              steps:
+                - run: bundle exec rspec
+            advisory:
+              continue-on-error: true
+              steps:
+                - run: bundle exec rspec
+        YAML
+        File.write(File.join(dir, "broken.yml"), "jobs: [unterminated\n")
+
+        expect(described_class.workflows_list(root)).to eq(%w[broken.yml current.yml mixed.yml])
+      end
+    end
+
     it "returns [] when dir missing" do
       Dir.mktmpdir("root") do |root|
         expect(described_class.workflows_list(root)).to be_empty

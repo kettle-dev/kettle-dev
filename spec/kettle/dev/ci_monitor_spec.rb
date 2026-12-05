@@ -264,6 +264,7 @@ RSpec.describe Kettle::Dev::CIMonitor do
           "provider" => "github",
           "workflow" => "current.yml",
           "completed_workflow" => "current.yml",
+          "remaining" => [],
           "completed" => 1,
           "total" => 1,
           "mark" => ">"
@@ -277,6 +278,52 @@ RSpec.describe Kettle::Dev::CIMonitor do
           "total" => 1,
           "mark" => "."
         )
+      )
+    end
+
+    it "includes remaining unfinished workflows on github_tick while slow workflows are still running", :check_output do
+      io = StringIO.new
+      event_recorder = Kettle::Ndjson.event_stream(io, types: "ci_monitor")
+      allow(helpers).to receive_messages(
+        project_root: Dir.pwd,
+        current_branch: "main",
+        current_head_sha: "abc123",
+        workflows_list: %w[fast.yml slow.yml],
+        github_repo_info: nil,
+        run_jobs: []
+      )
+      allow(described_class).to receive_messages(
+        preferred_github_remote: "origin",
+        remote_url: "git@github.com:org/repo.git",
+        check_github_commit_pushed!: true
+      )
+      polls = [
+        {
+          "fast.yml" => {"id" => 1, "status" => "in_progress", "conclusion" => nil, "html_url" => "https://github.com/org/repo/actions/runs/1"},
+          "slow.yml" => {"id" => 2, "status" => "in_progress", "conclusion" => nil, "html_url" => "https://github.com/org/repo/actions/runs/2"}
+        },
+        {
+          "fast.yml" => {"id" => 1, "status" => "completed", "conclusion" => "success", "html_url" => "https://github.com/org/repo/actions/runs/1"},
+          "slow.yml" => {"id" => 2, "status" => "in_progress", "conclusion" => nil, "html_url" => "https://github.com/org/repo/actions/runs/2"}
+        },
+        {
+          "fast.yml" => {"id" => 1, "status" => "completed", "conclusion" => "success", "html_url" => "https://github.com/org/repo/actions/runs/1"},
+          "slow.yml" => {"id" => 2, "status" => "completed", "conclusion" => "success", "html_url" => "https://github.com/org/repo/actions/runs/2"}
+        }
+      ]
+      allow(helpers).to receive(:latest_runs_for_head) { polls.shift || polls.last }
+      allow(helpers).to receive(:success?) { |candidate| candidate && candidate["conclusion"] == "success" }
+      allow(helpers).to receive(:failed?) { |candidate| candidate && candidate["conclusion"] == "failure" }
+      stub_env("K_RELEASE_CI_INITIAL_SLEEP" => "0")
+      allow(described_class).to receive(:sleep)
+
+      described_class.monitor_all!(restart_hint: "hint", workflows: %w[fast.yml slow.yml], event_recorder: event_recorder)
+
+      ticks = io.string.lines.map { |line| JSON.parse(line) }.select { |event| event["action"] == "github_tick" }
+      expect(ticks).to include(
+        include("workflow" => "fast.yml", "remaining" => %w[fast.yml slow.yml], "completed" => 0, "total" => 2),
+        include("workflow" => "fast.yml", "completed_workflow" => "fast.yml", "remaining" => %w[slow.yml], "completed" => 1, "total" => 2),
+        include("workflow" => "slow.yml", "completed_workflow" => "slow.yml", "remaining" => [], "completed" => 2, "total" => 2)
       )
     end
 

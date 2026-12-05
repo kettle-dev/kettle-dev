@@ -2986,6 +2986,33 @@ RSpec.describe Kettle::Dev::ReleaseCLI do
             local_cli.send(:normalize_release_lockfiles_before_publish_tasks!)
           end
         end
+
+        it "skips re-updating lockfiles at step 14 when HEAD was already CI-validated and lockfiles are clean" do
+          with_publish_upgrade(changed: false) do |local_cli, lockfile|
+            local_cli.instance_variable_set(:@ci_validated_head_sha, "deadbeef")
+            allow(local_cli).to receive(:current_release_head_sha).and_return("deadbeef")
+            allow(local_cli.send(:lockfile_reset)).to receive(:normalization_needed?).with(lockfile, strict: true).and_return(false)
+
+            expect(local_cli).not_to receive(:reset_release_lockfiles!)
+            expect(local_cli).to receive(:validate_release_lockfiles!).with(stage: "before publish tasks").once
+            expect(local_cli).to receive(:materialize_release_lockfiles_for_release_tasks!).once
+
+            local_cli.send(:normalize_release_lockfiles_before_publish_tasks!)
+          end
+        end
+
+        it "still resets lockfiles at step 14 when HEAD changed after CI validation" do
+          with_publish_upgrade(changed: true) do |local_cli, lockfile|
+            local_cli.instance_variable_set(:@ci_validated_head_sha, "oldsha")
+            allow(local_cli).to receive(:current_release_head_sha).and_return("newsha")
+            allow(local_cli.send(:lockfile_reset)).to receive(:normalization_needed?).with(lockfile, strict: true).and_return(false)
+
+            expect(local_cli).to receive(:reset_release_lockfiles!).with(stage: "before publish tasks").once
+            expect(local_cli).to receive(:commit_bundle_update!).and_return(true)
+
+            local_cli.send(:normalize_release_lockfiles_before_publish_tasks!)
+          end
+        end
       end
 
       it "skips publish-boundary normalization when the project has no tracked lockfiles" do

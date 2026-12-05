@@ -28,6 +28,10 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Fixed
 
+- Exclude non-gating GitHub Actions workflows (all jobs `continue-on-error: true`, all `experimental: true`, or wrapped in `soft-fail`, such as `jruby.yml` and `jruby-10.0.yml`) from `CIHelpers.workflows_list` so releases do not block on workflows that cannot fail.
+- Skip the post-CI `bundle lock --update` reset in `ReleaseCLI#normalize_release_lockfiles_before_publish_tasks!` when `HEAD` was already CI-validated in the current release run and tracked lockfiles remain clean and valid, preventing unrelated upstream gem releases during CI wait from triggering a second full CI cycle (and remove the redundant double reset call on step 14/15 resumes).
+- Include `remaining` unfinished workflows in `CIMonitor` `github_tick` events and emit a waiting tick when workflows remain in progress so progress UIs show what is still running instead of freezing on the last completed workflow.
+
 ### Security
 
 ## [3.1.42] - 2026-12-04
