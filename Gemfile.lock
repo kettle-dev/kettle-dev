@@ -254,7 +254,7 @@ GEM
       timecop-rspec (~> 1.0, >= 1.0.3)
       turbo_tests2 (>= 4.0.2)
       version_gem (~> 1.1, >= 1.1.17)
-    kettle-wash (0.1.17)
+    kettle-wash (0.1.18)
       version_gem (~> 1.1, >= 1.1.17)
     kramdown (2.6.1)
       rexml (>= 3.4.4)
@@ -538,7 +538,7 @@ GEM
       delegate (~> 0.1)
       rspec (~> 3.0)
       timecop (>= 0.7, < 1)
-    token-resolver (2.0.21)
+    token-resolver (2.0.22)
       parslet (~> 2.0)
       version_gem (~> 1.1, >= 1.1.17)
     toml-merge (8.0.0)
@@ -746,7 +746,7 @@ CHECKSUMS
   kettle-rb (0.1.25) sha256=a4c9a8846ed4716ab72050c834a6fd78209163cb9168ba5102b255f66fdad941
   kettle-soup-cover (3.0.19) sha256=a993dd924d9d60e2b58f52836a51f362e3ab1fa31bf877210476ce1243d4b7c4
   kettle-test (2.0.32) sha256=7e3ec87e291e44a0cec6a46a0a12da667d35cb64741de4afaf349aefb81c0946
-  kettle-wash (0.1.17) sha256=d4c1b101d534510decb739736a6069c88a926cd66ca5b79b1167faabee2adeb9
+  kettle-wash (0.1.18) sha256=1f303aef4648543e873f401f322913373a2bf643aa2f8287bc118531f6b91cb1
   kramdown (2.6.1) sha256=fbef3479b69c875aacb118dde77a40d6cc3a91e2c1d505a4c3f3f9e92d142641
   kramdown-parser-gfm (1.1.0) sha256=fb39745516427d2988543bf01fc4cf0ab1149476382393e0e9c48592f6581729
   language_server-protocol (3.17.0.6) sha256=5ef2c0c138f8267e1bc631d3328347d354f96724b0af22f2c79516120443b7f0
@@ -851,7 +851,7 @@ CHECKSUMS
   thor (1.5.0) sha256=e3a9e55fe857e44859ce104a84675ab6e8cd59c650a49106a05f55f136425e73
   timecop (0.9.11) sha256=41284dc6e5041f2184f781ace766f942108c842f8d8c1386a26e6343decc7542
   timecop-rspec (1.0.3) sha256=005f14841bb606dcaefb060e321b5388e2e59537742bee8b3a9a9a40e598fab9
-  token-resolver (2.0.21) sha256=d739b8c55609ae186e73c89da5d29fc9042ebf50661dc9d28d64b10613382ad4
+  token-resolver (2.0.22) sha256=05743ebb3ed49056e03533a2494808808328c2c7a469f22cb2b30eae0799f234
   toml-merge (8.0.0) sha256=0f4a22f04ebb033359aa366b1e43d1af0da82ba1e552c25437473eece9abd300
   toml-rb (4.2.2) sha256=b41cf36117bafab84c72017697ab49fe49a065e2bcfa6dffb704389fb7b0a60a
   tree_haver (8.0.0) sha256=df456ee827236caf7f8fa89fc4d995006f41f2478be178da2b60a27ea95f74ca
