@@ -555,32 +555,88 @@ RSpec.describe Kettle::Dev::Tasks::CITask do
   end
 
   describe "::act thread cleanup error handling" do
-    it "logs debug_error when killing worker threads raises", :check_output do
+    it "logs debug_error when killing worker threads raises without leaking threads", :check_output do
       stub_const("Kettle::Dev::DEBUGGING", true)
+      spawned = []
+      allow(Thread).to receive(:new).and_wrap_original do |orig, *args, &block|
+        thread = orig.call(*args, &block)
+        spawned << thread
+        allow(thread).to receive(:alive?).and_return(true)
+        allow(thread).to receive(:kill).and_raise(StandardError.new("nope"))
+        thread
+      end
+      allow(Kettle::Dev).to receive(:debug_error).and_call_original
+
       with_workflows(["ci.yml"]) do |_root, _dir|
-        # Make at least one status arrive then choose quit
         allow(Kettle::Dev::InputAdapter).to receive(:gets) {
           sleep 0.1
           "q\n"
         }
-        # Force Thread#alive? to be true and Thread#kill to raise
-        allow_any_instance_of(Thread).to receive(:alive?).and_return(true) # rubocop:disable RSpec/AnyInstance
-        allow_any_instance_of(Thread).to receive(:kill).and_raise(StandardError.new("nope")) # rubocop:disable RSpec/AnyInstance
         expect { described_class.act(nil) }.not_to raise_error
       end
+
+      expect(Kettle::Dev).to have_received(:debug_error).with(an_instance_of(StandardError), :act).at_least(:once)
+      alive_check = Thread.instance_method(:alive?)
+      expect(spawned).not_to be_empty
+      expect(spawned.any? { |t| alive_check.bind_call(t) }).to be(false)
     end
 
-    it "logs debug_error when input_thread.kill raises", :check_output do
+    it "logs debug_error when input_thread.kill raises without leaking threads", :check_output do
       stub_const("Kettle::Dev::DEBUGGING", true)
+      spawned = []
+      allow($stdout).to receive(:tty?).and_return(true)
+      allow(Thread).to receive(:new).and_wrap_original do |orig, *args, &block|
+        thread = orig.call(*args, &block)
+        spawned << thread
+        if spawned.length == 1
+          allow(thread).to receive(:alive?).and_return(true)
+          allow(thread).to receive(:kill).and_raise(StandardError.new("kaboom"))
+        end
+        thread
+      end
+      allow(Kettle::Dev).to receive(:debug_error).and_call_original
+
       with_workflows(["ci.yml"]) do |_root, _dir|
-        # Ensure the input thread exists and then our kill will raise
         allow(Kettle::Dev::InputAdapter).to receive(:gets) {
           sleep 0.1
           "q\n"
         }
-        allow_any_instance_of(Thread).to receive(:kill).and_raise(StandardError.new("kaboom")) # rubocop:disable RSpec/AnyInstance
         expect { described_class.act(nil) }.not_to raise_error
       end
+
+      expect(Kettle::Dev).to have_received(:debug_error).with(an_instance_of(StandardError), :act).at_least(:once)
+      alive_check = Thread.instance_method(:alive?)
+      expect(spawned.length).to be >= 2
+      expect(spawned.any? { |t| alive_check.bind_call(t) }).to be(false)
+    end
+
+    it "stops looping worker threads cooperatively on non-success responses even when kill raises", :check_output do
+      stub_env("CI_ACT_POLL_INTERVAL" => "0")
+      bad = instance_double(Net::HTTPServerError, is_a?: false, code: "500", body: "boom")
+      allow(Net::HTTP).to receive(:start).and_return(bad)
+      allow($stdout).to receive(:tty?).and_return(true)
+      spawned = []
+      allow(Thread).to receive(:new).and_wrap_original do |orig, *args, &block|
+        thread = orig.call(*args, &block)
+        spawned << thread
+        if spawned.length > 1
+          allow(thread).to receive(:alive?).and_return(true)
+          allow(thread).to receive(:kill).and_raise(StandardError.new("stuck"))
+        end
+        thread
+      end
+
+      with_workflows(["ci.yml"]) do |_root, _dir|
+        allow(Kettle::Dev::InputAdapter).to receive(:gets) {
+          sleep 0.05
+          "q\n"
+        }
+        expect { described_class.act(nil) }.not_to raise_error
+      end
+
+      alive_check = Thread.instance_method(:alive?)
+      expect(spawned.length).to be >= 2
+      expect(spawned.any? { |t| alive_check.bind_call(t) }).to be(false)
     end
 
     it "prints background thread exception when InputAdapter.gets raises", :check_output do

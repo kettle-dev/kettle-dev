@@ -265,6 +265,8 @@ module Kettle
 
           selected = nil
           input_thread = nil
+          workers = []
+          stop_workers = false
           read_input = proc do
             begin
               selected = Kettle::Dev::InputAdapter.gets&.strip
@@ -273,126 +275,139 @@ module Kettle
               selected = :input_error
             end
           end
-          if tty
-            input_thread = Thread.new(&read_input) # rubocop:disable ThreadSafety/NewThread
-          else
-            read_input.call
-          end
 
-          status_q = Queue.new
-          workers = []
-          start_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+          begin
+            if tty
+              input_thread = Thread.new(&read_input) # rubocop:disable ThreadSafety/NewThread
+            else
+              read_input.call
+            end
 
-          options.each do |code, file|
-            workers << Thread.new(code, file, owner, repo, branch, token, start_at) do |c, f, ow, rp, br, tk, st_at| # rubocop:disable ThreadSafety/NewThread
-              begin
-                now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-                delay = 0.12 - (now - st_at)
-                sleep(delay) if delay && delay > 0
+            status_q = Queue.new
+            start_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
-                if ow.nil? || rp.nil? || br.nil?
-                  status_q << [c, f, "n/a"]
-                  Thread.exit
-                end
-                uri = URI("https://api.github.com/repos/#{ow}/#{rp}/actions/workflows/#{f}/runs?branch=#{URI.encode_www_form_component(br)}&per_page=1")
-                poll_interval = Integer(ENV["CI_ACT_POLL_INTERVAL"] || 5)
-                loop do
-                  begin
-                    req = Net::HTTP::Get.new(uri)
-                    req["User-Agent"] = "ci:act rake task"
-                    req["Authorization"] = "token #{tk}" if tk && !tk.empty?
-                    # Share the machine-wide GitHub API budget with release monitors.
-                    Kettle::Dev::CIHelpers.github_rate_limit_wait!
-                    res = Net::HTTP.start(uri.hostname, uri.port, use_ssl: true) { |http| http.request(req) }
-                    if res.is_a?(Net::HTTPSuccess)
-                      data = JSON.parse(res.body)
-                      run = data["workflow_runs"]&.first
-                      if run
-                        st = run["status"]
-                        con = run["conclusion"]
-                        emoji = Kettle::Dev::CIMonitor.status_emoji(st, con)
-                        details = [st, con].compact.join("/")
-                        status_q << [c, f, "#{emoji} (#{details})"]
-                        break if st == "completed"
-                      else
-                        status_q << [c, f, "none"]
-                        break
-                      end
-                    else
-                      status_q << [c, f, "fail #{res.code}"]
-                    end
-                  rescue Exception => e # rubocop:disable Lint/RescueException
-                    Kettle::Dev.debug_error(e, __method__)
-                    # Catch all exceptions to prevent crashing the process from a worker thread
-                    status_q << [c, f, "err"]
+            options.each do |code, file|
+              workers << Thread.new(code, file, owner, repo, branch, token, start_at) do |c, f, ow, rp, br, tk, st_at| # rubocop:disable ThreadSafety/NewThread
+                begin
+                  now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+                  delay = 0.12 - (now - st_at)
+                  sleep(delay) if delay && delay > 0
+                  Thread.exit if stop_workers
+
+                  if ow.nil? || rp.nil? || br.nil?
+                    status_q << [c, f, "n/a"]
+                    Thread.exit
                   end
-                  sleep(poll_interval)
+                  uri = URI("https://api.github.com/repos/#{ow}/#{rp}/actions/workflows/#{f}/runs?branch=#{URI.encode_www_form_component(br)}&per_page=1")
+                  poll_interval = Integer(ENV["CI_ACT_POLL_INTERVAL"] || 5)
+                  until stop_workers
+                    begin
+                      req = Net::HTTP::Get.new(uri)
+                      req["User-Agent"] = "ci:act rake task"
+                      req["Authorization"] = "token #{tk}" if tk && !tk.empty?
+                      # Share the machine-wide GitHub API budget with release monitors.
+                      Kettle::Dev::CIHelpers.github_rate_limit_wait!
+                      break if stop_workers
+                      res = Net::HTTP.start(uri.hostname, uri.port, use_ssl: true) { |http| http.request(req) }
+                      break if stop_workers
+                      if res.is_a?(Net::HTTPSuccess)
+                        data = JSON.parse(res.body)
+                        run = data["workflow_runs"]&.first
+                        if run
+                          st = run["status"]
+                          con = run["conclusion"]
+                          emoji = Kettle::Dev::CIMonitor.status_emoji(st, con)
+                          details = [st, con].compact.join("/")
+                          status_q << [c, f, "#{emoji} (#{details})"]
+                          break if st == "completed"
+                        else
+                          status_q << [c, f, "none"]
+                          break
+                        end
+                      else
+                        status_q << [c, f, "fail #{res.code}"]
+                      end
+                    rescue Exception => e # rubocop:disable Lint/RescueException
+                      Kettle::Dev.debug_error(e, __method__)
+                      # Catch all exceptions to prevent crashing the process from a worker thread
+                      status_q << [c, f, "err"]
+                    end
+                    break if stop_workers
+                    sleep(poll_interval)
+                  end
+                rescue Exception => e # rubocop:disable Lint/RescueException
+                  Kettle::Dev.debug_error(e, __method__)
+                  # simplecov:disable
+                  # Catch all exceptions in the worker thread boundary, including SystemExit
+                  status_q << [c, f, "err"]
+                  # simplecov:enable
                 end
-              rescue Exception => e # rubocop:disable Lint/RescueException
-                Kettle::Dev.debug_error(e, __method__)
-                # simplecov:disable
-                # Catch all exceptions in the worker thread boundary, including SystemExit
-                status_q << [c, f, "err"]
-                # simplecov:enable
               end
             end
-          end
 
-          statuses = Hash.new(placeholder)
+            statuses = Hash.new(placeholder)
 
-          # In non-interactive environments (no TTY) and when not DEBUGGING, auto-quit after a short idle
-          auto_quit_deadline = if !tty && !Kettle::Dev::DEBUGGING
-            Process.clock_gettime(Process::CLOCK_MONOTONIC) + 1.0
-          end
-
-          loop do
-            if selected
-              break
+            # In non-interactive environments (no TTY) and when not DEBUGGING, auto-quit after a short idle
+            auto_quit_deadline = if !tty && !Kettle::Dev::DEBUGGING
+              Process.clock_gettime(Process::CLOCK_MONOTONIC) + 1.0
             end
 
-            # Auto-quit if deadline passed without input (non-interactive runs)
-            if auto_quit_deadline && Process.clock_gettime(Process::CLOCK_MONOTONIC) >= auto_quit_deadline
-              selected = "q"
-              break
-            end
+            loop do
+              if selected
+                break
+              end
 
-            begin
-              code, file_name, display = status_q.pop(true)
-              statuses[code] = display
+              # Auto-quit if deadline passed without input (non-interactive runs)
+              if auto_quit_deadline && Process.clock_gettime(Process::CLOCK_MONOTONIC) >= auto_quit_deadline
+                selected = "q"
+                break
+              end
 
-              if tty
-                idx = idx_by_code[code]
-                if idx.nil?
-                  puts "status #{code}: #{display}"
-                  print(prompt)
+              begin
+                code, file_name, display = status_q.pop(true)
+                statuses[code] = display
+
+                if tty
+                  idx = idx_by_code[code]
+                  if idx.nil?
+                    puts "status #{code}: #{display}"
+                    print(prompt)
+                  else
+                    move_up = options_with_quit.size - idx + 1
+                    $stdout.print("\e[#{move_up}A\r\e[2K")
+                    disp = (code == quit_code) ? code : display_code_for[code]
+                    $stdout.print(format("%2d) %-3s => %-20s %s\n", idx + 1, disp, file_name, display))
+                    $stdout.print("\e[#{move_up - 1}B\r")
+                    $stdout.print(prompt)
+                  end
+                  $stdout.flush
                 else
-                  move_up = options_with_quit.size - idx + 1
-                  $stdout.print("\e[#{move_up}A\r\e[2K")
-                  disp = (code == quit_code) ? code : display_code_for[code]
-                  $stdout.print(format("%2d) %-3s => %-20s %s\n", idx + 1, disp, file_name, display))
-                  $stdout.print("\e[#{move_up - 1}B\r")
-                  $stdout.print(prompt)
+                  puts "status #{code}: #{display}"
                 end
-                $stdout.flush
-              else
-                puts "status #{code}: #{display}"
+              rescue ThreadError
+                # ThreadError is raised when the queue is empty,
+                #   and it needs to be silent to maintain the output row alignment
+                sleep(0.05)
               end
-            rescue ThreadError
-              # ThreadError is raised when the queue is empty,
-              #   and it needs to be silent to maintain the output row alignment
-              sleep(0.05)
             end
-          end
-
-          begin
-            workers.each { |t| t.kill if t&.alive? }
-          rescue => e
-            Kettle::Dev.debug_error(e, __method__)
-          end
-          begin
-            input_thread.kill if input_thread&.alive?
-          rescue => e
-            Kettle::Dev.debug_error(e, __method__)
+          ensure
+            stop_workers = true
+            workers.each do |t|
+              begin
+                t.kill if t&.alive?
+              rescue => e
+                Kettle::Dev.debug_error(e, __method__)
+              end
+              t&.join(0.5)
+            end
+            if input_thread
+              begin
+                input_thread.kill if input_thread.alive?
+              rescue => e
+                Kettle::Dev.debug_error(e, __method__)
+              end
+              input_thread.join(0.5)
+            end
           end
 
           input = (selected == :input_error) ? nil : selected
