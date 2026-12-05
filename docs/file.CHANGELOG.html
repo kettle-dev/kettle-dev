@@ -70,7 +70,7 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 and <a href="https://tom.preston-werner.com/2022/05/23/major-version-numbers-are-not-sacred.html">yes</a>, platform and engine support are part of the <a href="https://github.com/semver/semver/issues/716#issuecomment-869336139">public API</a>.<br>
 Please file a bug if you notice a violation of semantic versioning.</p>
 
-<h2 id="unreleased"><a href="https://github.com/kettle-dev/kettle-dev/compare/v3.1.41...HEAD">Unreleased</a></h2>
+<h2 id="unreleased"><a href="https://github.com/kettle-dev/kettle-dev/compare/v3.1.42...HEAD">Unreleased</a></h2>
 
 <h3 id="added">Added</h3>
 
@@ -84,6 +84,31 @@ Please file a bug if you notice a violation of semantic versioning.</p>
 
 <h3 id="security">Security</h3>
 
+<h2 id="3142---2026-12-04">
+<a href="https://github.com/kettle-dev/kettle-dev/compare/v3.1.41...v3.1.42">3.1.42</a> - 2026-12-04</h2>
+
+<ul>
+  <li>TAG: <a href="https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.42">v3.1.42</a>
+</li>
+  <li>COVERAGE: 91.32% – 6730/7370 lines in 53 files</li>
+  <li>BRANCH COVERAGE: 75.60% – 2593/3430 branches in 53 files</li>
+  <li>57.12% documented</li>
+</ul>
+
+<h3 id="changed-1">Changed</h3>
+
+<ul>
+  <li>[kc] kettle-jem/template: updated 12 project files since the last release:
+    <ul>
+      <li>code and tests (1)</li>
+      <li>dependencies (9)</li>
+      <li>other (2)</li>
+    </ul>
+  </li>
+  <li>kettle-jem-template-20261204-001 - Documented the <code>autoload</code> library-loading<br>
+convention and the <code>kettle-jem</code>-managed <code>version.rb</code> <code>require_relative</code> exception in <code>AGENTS.md</code>.</li>
+</ul>
+
 <h2 id="3141---2026-12-04">
 <a href="https://github.com/kettle-dev/kettle-dev/compare/v3.1.40...v3.1.41">3.1.41</a> - 2026-12-04</h2>
 
@@ -95,7 +120,7 @@ Please file a bug if you notice a violation of semantic versioning.</p>
   <li>57.12% documented</li>
 </ul>
 
-<h3 id="changed-1">Changed</h3>
+<h3 id="changed-2">Changed</h3>
 
 <ul>
   <li>Poll GitHub Actions in <code>Kettle::Dev::CIMonitor</code> with a single <code>GET /repos/{owner}/{repo}/actions/runs?head_sha={sha}&amp;per_page=100</code> request per repo per cycle (<code>CIHelpers.latest_runs_for_head</code>, falling back to per-workflow <code>latest_run</code> if <code>total_count &gt; 100</code>), cutting wave API volume by ~15x, and raise default <code>K_RELEASE_CI_POLL_INTERVAL</code> from 1s to 5s</li>
@@ -128,7 +153,7 @@ schedule, the last release, and <code>rake duel</code> compares local changes, w
 the benchmarks in <code>duel/</code>.</li>
 </ul>
 
-<h3 id="changed-2">Changed</h3>
+<h3 id="changed-3">Changed</h3>
 
 <ul>
   <li>Exclude <code>perf-comment.yml</code> (PR-only <code>workflow_run</code>/<code>pull_request_target</code> workflow) from <code>CIHelpers.exclusions</code> so <code>kettle-release</code> does not fail with a branch trigger mismatch on <code>main</code>
@@ -162,7 +187,7 @@ the benchmarks in <code>duel/</code>.</li>
   <li>57.28% documented</li>
 </ul>
 
-<h3 id="changed-3">Changed</h3>
+<h3 id="changed-4">Changed</h3>
 
 <ul>
   <li>[kc] kettle-jem/template: updated 8 project files since the last release:
@@ -194,7 +219,7 @@ Windows) out of <code>.github/workflows/current.yml</code> into <code>.github/wo
   <li>57.28% documented</li>
 </ul>
 
-<h3 id="changed-4">Changed</h3>
+<h3 id="changed-5">Changed</h3>
 
 <ul>
   <li>[kc] kettle-jem/prepare: updated 4 project files since the last release:
@@ -246,7 +271,7 @@ Vulnerability Reporting.</li>
   <li>Kettle::Dev::RegistryAvailability (shared poller) and Kettle::Dev::ProbeDispatch (file-based channel) so a family can run one central poll dispatcher for all members (KETTLE_RELEASE_PROBE_DISPATCH_DIR); children fall back to local polling</li>
 </ul>
 
-<h3 id="changed-5">Changed</h3>
+<h3 id="changed-6">Changed</h3>
 
 <ul>
   <li>[kc] kettle-jem/prepare: updated 12 project files since the last release:
@@ -287,7 +312,7 @@ Vulnerability Reporting.</li>
 <code>kettle-dvcs --create</code> creates missing mirrors when fetch fails: GitLab via push-to-create (flipping the default-private visibility to public via API when <code>GL_TOKEN</code>/<code>GITLAB_TOKEN</code> is set, and refusing to treat rename redirects as creation), Codeberg via the Forgejo API (<code>CB_TOKEN</code>/<code>CODEBERG_TOKEN</code>, since Codeberg disables push-to-create), each verified with a follow-up fetch.</li>
 </ul>
 
-<h3 id="changed-6">Changed</h3>
+<h3 id="changed-7">Changed</h3>
 
 <ul>
   <li>
@@ -346,7 +371,7 @@ Vulnerability Reporting.</li>
   <li>56.67% documented</li>
 </ul>
 
-<h3 id="changed-7">Changed</h3>
+<h3 id="changed-8">Changed</h3>
 
 <ul>
   <li>[kc] kettle-jem/prepare: updated 9 project files since the last release:
@@ -453,7 +478,7 @@ Vulnerability Reporting.</li>
   </li>
 </ul>
 
-<h3 id="changed-8">Changed</h3>
+<h3 id="changed-9">Changed</h3>
 
 <ul>
   <li>
@@ -489,7 +514,7 @@ Vulnerability Reporting.</li>
   <li>53.68% documented</li>
 </ul>
 
-<h3 id="changed-9">Changed</h3>
+<h3 id="changed-10">Changed</h3>
 
 <ul>
   <li>[kc] kettle-jem/prepare: updated 14 project files:
@@ -570,7 +595,7 @@ warning (audit uses the existing copy) when a local database exists. Fixes<br>
   <li>53.70% documented</li>
 </ul>
 
-<h3 id="changed-10">Changed</h3>
+<h3 id="changed-11">Changed</h3>
 
 <ul>
   <li>[kc] kettle-jem/prepare: updated 10 project files:
@@ -601,7 +626,7 @@ warning (audit uses the existing copy) when a local database exists. Fixes<br>
   <li>53.70% documented</li>
 </ul>
 
-<h3 id="changed-11">Changed</h3>
+<h3 id="changed-12">Changed</h3>
 
 <ul>
   <li>[kc] kettle-jem/prepare: updated 34 project files:
@@ -809,7 +834,7 @@ warning (audit uses the existing copy) when a local database exists. Fixes<br>
   <li>53.23% documented</li>
 </ul>
 
-<h3 id="changed-12">Changed</h3>
+<h3 id="changed-13">Changed</h3>
 
 <ul>
   <li>[kc] kettle-jem/prepare: updated 5 project files:
@@ -866,7 +891,7 @@ warning (audit uses the existing copy) when a local database exists. Fixes<br>
   <li>53.23% documented</li>
 </ul>
 
-<h3 id="changed-13">Changed</h3>
+<h3 id="changed-14">Changed</h3>
 
 <ul>
   <li>
@@ -983,7 +1008,7 @@ warning (audit uses the existing copy) when a local database exists. Fixes<br>
   <li>51.77% documented</li>
 </ul>
 
-<h3 id="changed-14">Changed</h3>
+<h3 id="changed-15">Changed</h3>
 
 <ul>
   <li>[kc] kettle-jem/prepare: updated 5 project files:
@@ -1064,7 +1089,7 @@ warning (audit uses the existing copy) when a local database exists. Fixes<br>
   </li>
 </ul>
 
-<h3 id="changed-15">Changed</h3>
+<h3 id="changed-16">Changed</h3>
 
 <ul>
   <li>[kc] kettle-jem/prepare: updated 13 project files:
@@ -1181,7 +1206,7 @@ dependency doesn’t support one or more of this project’s declared<br>
 engine support needs.</li>
 </ul>
 
-<h3 id="changed-16">Changed</h3>
+<h3 id="changed-17">Changed</h3>
 
 <ul>
   <li>[kc] kettle-jem/prepare: updated 15 project files:
@@ -1499,7 +1524,7 @@ engine support needs.</li>
   <li>50.47% documented</li>
 </ul>
 
-<h3 id="changed-17">Changed</h3>
+<h3 id="changed-18">Changed</h3>
 
 <ul>
   <li>Add an appraisal-only release skip while preserving documentation generation.</li>
@@ -1516,7 +1541,7 @@ engine support needs.</li>
   <li>50.47% documented</li>
 </ul>
 
-<h3 id="changed-18">Changed</h3>
+<h3 id="changed-19">Changed</h3>
 
 <ul>
   <li>Mark coordinated family release-preparation commits so CI can distinguish aggregate validation from duplicate member release commits.</li>
@@ -1662,7 +1687,7 @@ engine support needs.</li>
   <li>50.86% documented</li>
 </ul>
 
-<h3 id="changed-19">Changed</h3>
+<h3 id="changed-20">Changed</h3>
 
 <ul>
   <li>[kc] kettle-jem/prepare: updated 9 project files:
@@ -1708,7 +1733,7 @@ engine support needs.</li>
   <li>50.74% documented</li>
 </ul>
 
-<h3 id="changed-20">Changed</h3>
+<h3 id="changed-21">Changed</h3>
 
 <ul>
   <li>Add named standalone release aliases for CI bypass and numbered-step recovery.</li>
@@ -1725,7 +1750,7 @@ engine support needs.</li>
   <li>50.74% documented</li>
 </ul>
 
-<h3 id="changed-21">Changed</h3>
+<h3 id="changed-22">Changed</h3>
 
 <ul>
   <li>Expose shared lockfile section inspection primitives for family release validation.</li>
@@ -1977,7 +2002,7 @@ engine support needs.</li>
   <li>50.77% documented</li>
 </ul>
 
-<h3 id="changed-22">Changed</h3>
+<h3 id="changed-23">Changed</h3>
 
 <ul>
   <li>
@@ -2207,7 +2232,7 @@ engine support needs.</li>
   <li>50.64% documented</li>
 </ul>
 
-<h3 id="changed-23">Changed</h3>
+<h3 id="changed-24">Changed</h3>
 
 <ul>
   <li>Track the released kettle-gha-pins client and its cache/tag-resolution contract in the development lockfile and specs.</li>
@@ -2270,7 +2295,7 @@ preserving comments and trailing commas during template updates.</li>
   <li>50.41% documented</li>
 </ul>
 
-<h3 id="changed-24">Changed</h3>
+<h3 id="changed-25">Changed</h3>
 
 <ul>
   <li>kettle-jem-template-20260801-001 - Generated README gem dashboard links now<br>
@@ -2420,7 +2445,7 @@ monitor, pre-release, changelog, release lockfile, and release probe events.</p>
 while waiting for workflow runs to appear and complete.</li>
 </ul>
 
-<h3 id="changed-25">Changed</h3>
+<h3 id="changed-26">Changed</h3>
 
 <ul>
   <li>
@@ -2566,7 +2591,7 @@ collect aggregate family coverage instead of reusing the member bundle.</li>
   <li>54.41% documented</li>
 </ul>
 
-<h3 id="changed-26">Changed</h3>
+<h3 id="changed-27">Changed</h3>
 
 <ul>
   <li>
@@ -2588,7 +2613,7 @@ changelog command from the family root.</li>
 
 <h3 id="added-18">Added</h3>
 
-<h3 id="changed-27">Changed</h3>
+<h3 id="changed-28">Changed</h3>
 
 <ul>
   <li>Raised the runtime dependency floors for <code>kettle-ndjson</code> to <code>0.1.3</code> and<br>
@@ -2682,7 +2707,7 @@ subprocesses.</li>
   <li>56.04% documented</li>
 </ul>
 
-<h3 id="changed-28">Changed</h3>
+<h3 id="changed-29">Changed</h3>
 
 <ul>
   <li>Raised the runtime dependency floor for <code>kettle-gha-pins</code> to <code>0.3.3</code>.</li>
@@ -2733,7 +2758,7 @@ compatible APIs, fixing Ruby 2.4 CI failures in lockfile reset specs.</p>
   </li>
 </ul>
 
-<h3 id="changed-29">Changed</h3>
+<h3 id="changed-30">Changed</h3>
 
 <ul>
   <li>kettle-jem-template-20260728-001 - Generated Ruby workflows now use clearer<br>
@@ -2796,7 +2821,7 @@ release and appraisal generation.</p>
 RSpec helpers provided by <code>kettle-test</code>.</li>
 </ul>
 
-<h3 id="changed-30">Changed</h3>
+<h3 id="changed-31">Changed</h3>
 
 <ul>
   <li>Documented family release credential automation with 1Password and the<br>
@@ -2901,7 +2926,7 @@ configuration and documentation dependencies so documentation issues fail<br>
 before generated docs are refreshed.</li>
 </ul>
 
-<h3 id="changed-31">Changed</h3>
+<h3 id="changed-32">Changed</h3>
 
 <ul>
   <li>Executable startup headers are now shown only when <code>--verbose</code> is passed;<br>
@@ -3016,7 +3041,7 @@ gem.coop full-index requests from old Bundler/RubyGems combinations.</li>
 <code>kettle-ndjson</code> event toolkit.</li>
 </ul>
 
-<h3 id="changed-32">Changed</h3>
+<h3 id="changed-33">Changed</h3>
 
 <ul>
   <li>kettle-jem-template-20260725-001 - Generated JRuby and TruffleRuby workflow<br>
@@ -3101,7 +3126,7 @@ checksums cannot leak into CI.</li>
 <code>kettle-dev</code> gem version they shipped with.</li>
 </ul>
 
-<h3 id="changed-33">Changed</h3>
+<h3 id="changed-34">Changed</h3>
 
 <ul>
   <li>Raised the runtime dependency floor for <code>kettle-gha-pins</code> to <code>0.3.1</code>.</li>
@@ -3141,7 +3166,7 @@ five minutes by default for workflows to appear.</li>
   <li>60.00% documented</li>
 </ul>
 
-<h3 id="changed-34">Changed</h3>
+<h3 id="changed-35">Changed</h3>
 
 <ul>
   <li>Local development tooling now uses <code>kettle-gha-pins</code> 0.2.0 or newer on<br>
@@ -3225,7 +3250,7 @@ non-trunk release branches before waiting for GitHub Actions, so<br>
 pull-request-only workflows start after release branch pushes.</li>
 </ul>
 
-<h3 id="changed-35">Changed</h3>
+<h3 id="changed-36">Changed</h3>
 
 <ul>
   <li>kettle-jem-template-20260720-002 - Generated development Gemfiles now use the<br>
@@ -3277,7 +3302,7 @@ wait step while retaining the default behavior of waiting for all applicable<br>
 workflows.</li>
 </ul>
 
-<h3 id="changed-36">Changed</h3>
+<h3 id="changed-37">Changed</h3>
 
 <ul>
   <li>kettle-jem-template-20260716-002 - Generated gemspec manifests now ship fewer<br>
@@ -3304,7 +3329,7 @@ matching RBS signatures.</li>
   <li>56.88% documented</li>
 </ul>
 
-<h3 id="changed-37">Changed</h3>
+<h3 id="changed-38">Changed</h3>
 
 <ul>
   <li>Updated the <code>kettle-rb</code> runtime dependency floor to <code>&gt;= 0.1.2</code>.</li>
@@ -3407,7 +3432,7 @@ defaults so a known advisory can be handled outside the automated release.</p>
   </li>
 </ul>
 
-<h3 id="changed-38">Changed</h3>
+<h3 id="changed-39">Changed</h3>
 
 <ul>
   <li>
@@ -3461,7 +3486,7 @@ Prism edits, and write behavior without shelling out or duplicating logic.</li>
   <li>59.34% documented</li>
 </ul>
 
-<h3 id="changed-39">Changed</h3>
+<h3 id="changed-40">Changed</h3>
 
 <ul>
   <li>Updated the <code>kettle-rb</code> runtime dependency floor to 0.1.1.</li>
@@ -3496,7 +3521,7 @@ is investigated.</p>
   <li>59.83% documented</li>
 </ul>
 
-<h3 id="changed-40">Changed</h3>
+<h3 id="changed-41">Changed</h3>
 
 <ul>
   <li>
@@ -3602,7 +3627,7 @@ running setup and default rake tasks.</p>
   </li>
 </ul>
 
-<h3 id="changed-41">Changed</h3>
+<h3 id="changed-42">Changed</h3>
 
 <ul>
   <li>
@@ -3621,7 +3646,7 @@ running setup and default rake tasks.</p>
   <li>61.84% documented</li>
 </ul>
 
-<h3 id="changed-42">Changed</h3>
+<h3 id="changed-43">Changed</h3>
 
 <ul>
   <li>
@@ -3685,7 +3710,7 @@ branch in family release-state tables.</li>
   <li>62.11% documented</li>
 </ul>
 
-<h3 id="changed-43">Changed</h3>
+<h3 id="changed-44">Changed</h3>
 
 <ul>
   <li>
@@ -3746,7 +3771,7 @@ Markdown adapter, failing closed when the expected section shape is absent.</p>
   </li>
 </ul>
 
-<h3 id="changed-44">Changed</h3>
+<h3 id="changed-45">Changed</h3>
 
 <ul>
   <li>
@@ -3856,7 +3881,7 @@ bumps.</li>
   <li>64.35% documented</li>
 </ul>
 
-<h3 id="changed-45">Changed</h3>
+<h3 id="changed-46">Changed</h3>
 
 <ul>
   <li>
@@ -3971,7 +3996,7 @@ release section has not been published yet.</li>
   <li>67.00% documented</li>
 </ul>
 
-<h3 id="changed-46">Changed</h3>
+<h3 id="changed-47">Changed</h3>
 
 <ul>
   <li>
@@ -3999,7 +4024,7 @@ whose releases and tags only include major-line versions such as <code>v2</code>
   <li>67.00% documented</li>
 </ul>
 
-<h3 id="changed-47">Changed</h3>
+<h3 id="changed-48">Changed</h3>
 
 <ul>
   <li>Retemplated generated project files with the current <code>kettle-jem</code> template,<br>
@@ -4047,7 +4072,7 @@ instead of recursive scratch output such as <code>tmp/template_test</code>.</li>
   <li>66.83% documented</li>
 </ul>
 
-<h3 id="changed-48">Changed</h3>
+<h3 id="changed-49">Changed</h3>
 
 <ul>
   <li>
@@ -4165,7 +4190,7 @@ run on the supported legacy matrix.</p>
 and the Ruby 3.2 appraisal includes <code>prism</code> so the specs run where supported.</li>
 </ul>
 
-<h3 id="changed-49">Changed</h3>
+<h3 id="changed-50">Changed</h3>
 
 <ul>
   <li>
@@ -4197,7 +4222,7 @@ publish the gem before any git push, create the release tag locally, and push<br
 commits and tags only after publishing succeeds.</li>
 </ul>
 
-<h3 id="changed-50">Changed</h3>
+<h3 id="changed-51">Changed</h3>
 
 <ul>
   <li>Refreshed kettle-jem template output, including Appraisal2 plugin wiring and<br>
@@ -4216,7 +4241,7 @@ current dependency floors for <code>appraisal2</code>, <code>appraisal2-rubocop<
   <li>75.93% documented</li>
 </ul>
 
-<h3 id="changed-51">Changed</h3>
+<h3 id="changed-52">Changed</h3>
 
 <ul>
   <li>
@@ -4260,7 +4285,7 @@ Appraisal root lockfile does not exist yet.</li>
   <li>75.93% documented</li>
 </ul>
 
-<h3 id="changed-52">Changed</h3>
+<h3 id="changed-53">Changed</h3>
 
 <ul>
   <li>Runtime dependency <code>kettle-test</code> now requires 2.0.2 or newer.</li>
@@ -4294,7 +4319,7 @@ non-interactive runs, fixing TruffleRuby v23.0-v23.1 CI stability.</li>
 preparation for gems whose version constants live below subproject roots.</li>
 </ul>
 
-<h3 id="changed-53">Changed</h3>
+<h3 id="changed-54">Changed</h3>
 
 <ul>
   <li>
@@ -4401,7 +4426,7 @@ known release.</li>
   <li>76.40% documented</li>
 </ul>
 
-<h3 id="changed-54">Changed</h3>
+<h3 id="changed-55">Changed</h3>
 
 <ul>
   <li>
@@ -4469,7 +4494,7 @@ release section in place, including date, coverage, documentation stats, and<br>
 any follow-up Unreleased notes.</li>
 </ul>
 
-<h3 id="changed-55">Changed</h3>
+<h3 id="changed-56">Changed</h3>
 
 <ul>
   <li>
@@ -4547,7 +4572,7 @@ instead of writing a single blank line.</li>
   </li>
 </ul>
 
-<h3 id="changed-56">Changed</h3>
+<h3 id="changed-57">Changed</h3>
 
 <ul>
   <li>Updated documentation on hostile takeover of RubyGems
@@ -4752,7 +4777,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   </li>
 </ul>
 
-<h3 id="changed-57">Changed</h3>
+<h3 id="changed-58">Changed</h3>
 
 <ul>
   <li>Updated <code>FREEZE_REMINDER</code> constant to include blank line before and empty comment line after</li>
@@ -4859,7 +4884,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>69.14% documented</li>
 </ul>
 
-<h3 id="changed-58">Changed</h3>
+<h3 id="changed-59">Changed</h3>
 
 <ul>
   <li>Source merging switched from Regex-based string manipulation to Prism AST-based manipulation
@@ -4912,7 +4937,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>79.89% documented</li>
 </ul>
 
-<h3 id="changed-59">Changed</h3>
+<h3 id="changed-60">Changed</h3>
 
 <ul>
   <li>Improved default devcontainer with common dependencies of most Ruby projects</li>
@@ -5074,7 +5099,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>Update documentation</li>
 </ul>
 
-<h3 id="changed-60">Changed</h3>
+<h3 id="changed-61">Changed</h3>
 
 <ul>
   <li>Upgrade to yard-fence v0.8.0</li>
@@ -5212,7 +5237,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>79.68% documented</li>
 </ul>
 
-<h3 id="changed-61">Changed</h3>
+<h3 id="changed-62">Changed</h3>
 
 <ul>
   <li>floss-funding related documentation improvements</li>
@@ -5290,7 +5315,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>79.68% documented</li>
 </ul>
 
-<h3 id="changed-62">Changed</h3>
+<h3 id="changed-63">Changed</h3>
 
 <ul>
   <li>Improved formatting of errors</li>
@@ -5307,7 +5332,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>79.68% documented</li>
 </ul>
 
-<h3 id="changed-63">Changed</h3>
+<h3 id="changed-64">Changed</h3>
 
 <ul>
   <li>Improved copy for this gem and templated gems</li>
@@ -5347,7 +5372,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>79.68% documented</li>
 </ul>
 
-<h3 id="changed-64">Changed</h3>
+<h3 id="changed-65">Changed</h3>
 
 <ul>
   <li>legacy ruby 3.1 pinned to bundler 2.6.9</li>
@@ -5378,7 +5403,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>improved documentation of spec setup with kettle-test</li>
 </ul>
 
-<h3 id="changed-65">Changed</h3>
+<h3 id="changed-66">Changed</h3>
 
 <ul>
   <li>upgrade to kettle-test v1.0.6</li>
@@ -5424,7 +5449,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>more documentation of the RC.O situation</li>
 </ul>
 
-<h3 id="changed-66">Changed</h3>
+<h3 id="changed-67">Changed</h3>
 
 <ul>
   <li>upgraded kettle-test to v1.0.5</li>
@@ -5447,7 +5472,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>79.68% documented</li>
 </ul>
 
-<h3 id="changed-67">Changed</h3>
+<h3 id="changed-68">Changed</h3>
 
 <ul>
   <li>kettle-release: Make step 17 only push the checksum commit; bin/gem_checksums creates the commit internally.</li>
@@ -5491,7 +5516,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>added codeberg gem source</li>
 </ul>
 
-<h3 id="changed-68">Changed</h3>
+<h3 id="changed-69">Changed</h3>
 
 <ul>
   <li>removed redundant github gem source</li>
@@ -5521,7 +5546,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>A top-level note on gem server switch in README.md &amp; template</li>
 </ul>
 
-<h3 id="changed-69">Changed</h3>
+<h3 id="changed-70">Changed</h3>
 
 <ul>
   <li>Switch to cooperative gem server
@@ -5584,7 +5609,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>79.12% documented</li>
 </ul>
 
-<h3 id="changed-70">Changed</h3>
+<h3 id="changed-71">Changed</h3>
 
 <ul>
   <li>Testing release</li>
@@ -5618,7 +5643,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>79.12% documented</li>
 </ul>
 
-<h3 id="changed-71">Changed</h3>
+<h3 id="changed-72">Changed</h3>
 
 <ul>
   <li>Use obfuscated URLs, and avatars from Open Collective in ReadmeBackers</li>
@@ -5665,7 +5690,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>Replace template tokens with real minimum ruby versions for runtime and development</li>
 </ul>
 
-<h3 id="changed-72">Changed</h3>
+<h3 id="changed-73">Changed</h3>
 
 <ul>
   <li>consolidated specs</li>
@@ -5710,7 +5735,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>77.01% documented</li>
 </ul>
 
-<h3 id="changed-73">Changed</h3>
+<h3 id="changed-74">Changed</h3>
 
 <ul>
   <li>Revert “🔒️ Use pull_request_target in workflows”
@@ -5731,7 +5756,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>77.01% documented</li>
 </ul>
 
-<h3 id="changed-74">Changed</h3>
+<h3 id="changed-75">Changed</h3>
 
 <ul>
   <li>improved templating</li>
@@ -5845,7 +5870,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   </li>
 </ul>
 
-<h3 id="changed-75">Changed</h3>
+<h3 id="changed-76">Changed</h3>
 
 <ul>
   <li>update template to version_gem v1.1.9</li>
@@ -5903,7 +5928,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>76.88% documented</li>
 </ul>
 
-<h3 id="changed-76">Changed</h3>
+<h3 id="changed-77">Changed</h3>
 
 <ul>
   <li>use current x_std_libs modular gemfile for all appraisals that are pinned to current ruby</li>
@@ -5939,7 +5964,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>76.88% documented</li>
 </ul>
 
-<h3 id="changed-77">Changed</h3>
+<h3 id="changed-78">Changed</h3>
 
 <ul>
   <li>improve Gemfile updates during kettle-dev-setup</li>
@@ -5957,7 +5982,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>77.06% documented</li>
 </ul>
 
-<h3 id="changed-78">Changed</h3>
+<h3 id="changed-79">Changed</h3>
 
 <ul>
   <li>move kettle-dev-setup logic into Kettle::Dev::SetupCLI</li>
@@ -5990,7 +6015,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   </li>
 </ul>
 
-<h3 id="changed-79">Changed</h3>
+<h3 id="changed-80">Changed</h3>
 
 <ul>
   <li>template task no longer overwrites CHANGELOG.md completely
@@ -6098,7 +6123,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   </li>
 </ul>
 
-<h3 id="changed-80">Changed</h3>
+<h3 id="changed-81">Changed</h3>
 
 <ul>
   <li>.git-hooks/commit-msg allows commit if gitmoji-regex is unavailable</li>
@@ -6169,7 +6194,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>how to set up forge tokens for ci:act, and other tools, instructions for README.md</li>
 </ul>
 
-<h3 id="changed-81">Changed</h3>
+<h3 id="changed-82">Changed</h3>
 
 <ul>
   <li>expanded use of adapter patterns (Exit, Git, and Input)</li>
@@ -6224,7 +6249,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>76.22% documented</li>
 </ul>
 
-<h3 id="changed-82">Changed</h3>
+<h3 id="changed-83">Changed</h3>
 
 <ul>
   <li>URL for migrating repo to CodeBerg:
@@ -6268,7 +6293,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>Specs for DvcsCLI covering remote normalization, fetch outcomes, and README updates</li>
 </ul>
 
-<h3 id="changed-83">Changed</h3>
+<h3 id="changed-84">Changed</h3>
 
 <ul>
   <li>major spec refactoring</li>
@@ -6346,7 +6371,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>76.47% documented</li>
 </ul>
 
-<h3 id="changed-84">Changed</h3>
+<h3 id="changed-85">Changed</h3>
 
 <ul>
   <li>Use semver version dependency (~&gt; 1.0) on kettle-dev when templating</li>
@@ -6396,7 +6421,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>test that .env.local.example is copied by install / template tasks</li>
 </ul>
 
-<h3 id="changed-85">Changed</h3>
+<h3 id="changed-86">Changed</h3>
 
 <ul>
   <li>update Appraisals.example template’s instructions for updating appraisals</li>
@@ -6422,7 +6447,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>integration test for kettle-changelog using KEEP_A_CHANGELOG.md.</li>
 </ul>
 
-<h3 id="changed-86">Changed</h3>
+<h3 id="changed-87">Changed</h3>
 
 <ul>
   <li>add output to error handling related to release creation on GitHub</li>
@@ -6554,7 +6579,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>improved documentation</li>
 </ul>
 
-<h3 id="changed-87">Changed</h3>
+<h3 id="changed-88">Changed</h3>
 
 <ul>
   <li>dependabot: ignore rubocop-lts for updates</li>
@@ -6572,7 +6597,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>76.23% documented</li>
 </ul>
 
-<h3 id="changed-88">Changed</h3>
+<h3 id="changed-89">Changed</h3>
 
 <ul>
   <li>Use example version of ancient.yml workflow since local version has been customized</li>
@@ -6680,7 +6705,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>kettle-release: update Rakefile.example with version and date</li>
 </ul>
 
-<h3 id="changed-89">Changed</h3>
+<h3 id="changed-90">Changed</h3>
 
 <ul>
   <li>kettle-release: print package name and version released as final line</li>
@@ -6722,7 +6747,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>kettle-release: Push tags to additional remotes after release</li>
 </ul>
 
-<h3 id="changed-90">Changed</h3>
+<h3 id="changed-91">Changed</h3>
 
 <ul>
   <li>Improve .gitlab-ci.yml pipeline</li>
@@ -6831,7 +6856,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>new exe script: kettle-changelog - transitions a changelog from unreleased to next release</li>
 </ul>
 
-<h3 id="changed-91">Changed</h3>
+<h3 id="changed-92">Changed</h3>
 
 <ul>
   <li>Make ‘git’ gem dependency optional; fall back to raw <code>git</code> commands when the gem is not present (rescues LoadError). See Kettle::Dev::GitAdapter.</li>
@@ -6885,7 +6910,7 @@ Only <code>.env.local.example</code> is retained as a dev resource for all desti
   <li>runs git add –all before git commit, to ensure all files are committed.</li>
 </ul>
 
-<h3 id="changed-92">Changed</h3>
+<h3 id="changed-93">Changed</h3>
 
 <ul>
   <li>This gem is now loaded via Ruby’s standard <code>autoload</code> feature.</li>

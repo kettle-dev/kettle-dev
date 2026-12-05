@@ -22,14 +22,6 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Changed
 
-- [kc] kettle-jem/template: updated 12 project files since the last release:
-  - code and tests (1)
-  - dependencies (9)
-  - other (2)
-
-- kettle-jem-template-20261204-001 - Documented the `autoload` library-loading
-  convention and the `kettle-jem`-managed `version.rb` `require_relative` exception in `AGENTS.md`.
-
 ### Deprecated
 
 ### Removed
@@ -37,6 +29,23 @@ Please file a bug if you notice a violation of semantic versioning.
 ### Fixed
 
 ### Security
+
+## [3.1.42] - 2026-12-04
+
+- TAG: [v3.1.42][3.1.42t]
+- COVERAGE: 91.32% -- 6730/7370 lines in 53 files
+- BRANCH COVERAGE: 75.60% -- 2593/3430 branches in 53 files
+- 57.12% documented
+
+### Changed
+
+- [kc] kettle-jem/template: updated 12 project files since the last release:
+  - code and tests (1)
+  - dependencies (9)
+  - other (2)
+
+- kettle-jem-template-20261204-001 - Documented the `autoload` library-loading
+  convention and the `kettle-jem`-managed `version.rb` `require_relative` exception in `AGENTS.md`.
 
 ## [3.1.41] - 2026-12-04
 
@@ -4602,7 +4611,9 @@ Please file a bug if you notice a violation of semantic versioning.
   - Selecting will run the selected workflow via `act`
   - This may move to its own gem in the future.
 
-[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.41...HEAD
+[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.42...HEAD
+[3.1.42]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.41...v3.1.42
+[3.1.42t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.42
 [3.1.41]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.40...v3.1.41
 [3.1.41t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.41
 [3.1.40]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.39...v3.1.40
