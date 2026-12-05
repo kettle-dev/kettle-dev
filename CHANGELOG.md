@@ -33,8 +33,8 @@ Please file a bug if you notice a violation of semantic versioning.
 ## [3.1.43] - 2026-12-04
 
 - TAG: [v3.1.43][3.1.43t]
-- COVERAGE: 91.49% -- 6786/7417 lines in 53 files
-- BRANCH COVERAGE: 75.57% -- 2623/3471 branches in 53 files
+- COVERAGE: 91.55% -- 6790/7417 lines in 53 files
+- BRANCH COVERAGE: 75.71% -- 2628/3471 branches in 53 files
 - 57.33% documented
 
 ### Fixed
