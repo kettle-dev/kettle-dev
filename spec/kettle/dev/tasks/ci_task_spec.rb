@@ -430,7 +430,7 @@ RSpec.describe Kettle::Dev::Tasks::CITask do
             raise ThreadError
           else
             # Fallback to real behavior
-            Queue.instance_method(:pop).bind_call(q, true)
+            Queue.instance_method(:pop).bind(q).call(true)
           end
         end
         allow(Queue).to receive(:new).and_return(q)
@@ -578,7 +578,7 @@ RSpec.describe Kettle::Dev::Tasks::CITask do
       expect(Kettle::Dev).to have_received(:debug_error).with(an_instance_of(StandardError), :act).at_least(:once)
       alive_check = Thread.instance_method(:alive?)
       expect(spawned).not_to be_empty
-      expect(spawned.any? { |t| alive_check.bind_call(t) }).to be(false)
+      expect(spawned.any? { |t| alive_check.bind(t).call }).to be(false)
     end
 
     it "logs debug_error when input_thread.kill raises without leaking threads", :check_output do
@@ -607,7 +607,7 @@ RSpec.describe Kettle::Dev::Tasks::CITask do
       expect(Kettle::Dev).to have_received(:debug_error).with(an_instance_of(StandardError), :act).at_least(:once)
       alive_check = Thread.instance_method(:alive?)
       expect(spawned.length).to be >= 2
-      expect(spawned.any? { |t| alive_check.bind_call(t) }).to be(false)
+      expect(spawned.any? { |t| alive_check.bind(t).call }).to be(false)
     end
 
     it "stops looping worker threads cooperatively on non-success responses even when kill raises", :check_output do
@@ -636,7 +636,7 @@ RSpec.describe Kettle::Dev::Tasks::CITask do
 
       alive_check = Thread.instance_method(:alive?)
       expect(spawned.length).to be >= 2
-      expect(spawned.any? { |t| alive_check.bind_call(t) }).to be(false)
+      expect(spawned.any? { |t| alive_check.bind(t).call }).to be(false)
     end
 
     it "prints background thread exception when InputAdapter.gets raises", :check_output do
