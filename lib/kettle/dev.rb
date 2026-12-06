@@ -209,6 +209,8 @@ module Kettle
       # Set up rubocop-lts, which cascades to rubocop-rubyX_X => rubocop_gradual)
       # @return [void]
       def linting_tasks
+        return unless File.exist?(".rubocop.yml")
+
         # Lazy loaded because it won't be installed for Ruby < 2.7
         require "rubocop/lts"
 

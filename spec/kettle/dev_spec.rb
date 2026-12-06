@@ -131,6 +131,15 @@ RSpec.describe Kettle::Dev do
       expect(described_class.defaults).to include("rubocop_gradual:autocorrect")
     end
 
+    it "does not install or register lint tasks without a local RuboCop config" do
+      allow(File).to receive(:exist?).and_call_original
+      allow(File).to receive(:exist?).with(".rubocop.yml").and_return(false)
+      described_class.send(:linting_tasks)
+
+      expect(Rubocop::Lts).not_to have_received(:install_tasks)
+      expect(described_class.defaults).to be_empty
+    end
+
     it "registers check when on CI" do
       stub_const("Kettle::Dev::IS_CI", true)
       described_class.send(:linting_tasks)
