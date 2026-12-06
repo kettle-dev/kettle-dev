@@ -895,7 +895,13 @@ module Kettle
           feature = current_branch
           ensure_trunk_synced_before_push!(trunk, feature) unless branch_stack_release_branch?(feature, trunk)
           push!
-          monitor_workflows_after_push!
+          # This re-validation is the same remote CI monitoring as step 10, so
+          # --skip-ci / skip_steps=10 must skip it too.
+          if run_step?(10)
+            monitor_workflows_after_push!
+          else
+            puts "Skipping CI monitoring of the release lockfile update (step 10 skipped)."
+          end
         end
       end
 

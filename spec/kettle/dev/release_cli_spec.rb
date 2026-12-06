@@ -2937,6 +2937,15 @@ RSpec.describe Kettle::Dev::ReleaseCLI do
           end
         end
 
+        it "commits and pushes the upgrade but skips CI monitoring when step 10 is skipped" do
+          with_publish_upgrade do |local_cli|
+            local_cli.instance_variable_set(:@skip_steps, [10])
+            expect(local_cli).to receive(:push!)
+            expect(local_cli).not_to receive(:monitor_workflows_after_push!)
+            local_cli.send(:normalize_release_lockfiles_before_publish_tasks!)
+          end
+        end
+
         it "forces local validation for an upgraded local CI release" do
           with_publish_upgrade(local_ci: true) do |local_cli|
             expect(local_cli).to receive(:maybe_run_local_ci_before_push!).with(true, force: true)
