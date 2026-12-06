@@ -37,6 +37,8 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Fixed
 
+- Honor `--skip-ci` / `skip_steps=10` when publish-time lockfile changes are committed and pushed in `ReleaseCLI#revalidate_publish_lockfile_changes!`; it previously always re-ran remote CI monitoring, so `kettle-family release --skip-ci` still waited on CI for members whose lockfiles changed.
+
 ### Security
 
 ## [3.1.43] - 2026-12-04
