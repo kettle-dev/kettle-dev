@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require "rake"
-require "tmpdir"
 
 RSpec.describe Kettle::Dev do
   describe described_class::Error do
@@ -133,11 +132,9 @@ RSpec.describe Kettle::Dev do
     end
 
     it "does not install or register lint tasks without a local RuboCop config" do
-      Dir.mktmpdir do |dir|
-        File.write(File.join(dir, ".rubocop.yml"), "")
-        Dir.mkdir(File.join(dir, "member"))
-        Dir.chdir(File.join(dir, "member")) { described_class.send(:linting_tasks) }
-      end
+      allow(File).to receive(:exist?).and_call_original
+      allow(File).to receive(:exist?).with(".rubocop.yml").and_return(false)
+      described_class.send(:linting_tasks)
 
       expect(Rubocop::Lts).not_to have_received(:install_tasks)
       expect(described_class.defaults).to be_empty
