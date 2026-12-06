@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "rake"
+require "tmpdir"
 
 RSpec.describe Kettle::Dev do
   describe described_class::Error do
