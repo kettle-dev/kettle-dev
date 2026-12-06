@@ -22,6 +22,23 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Changed
 
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [3.1.44] - 2026-12-06
+
+- TAG: [v3.1.44][3.1.44t]
+- COVERAGE: 91.52% -- 6790/7419 lines in 53 files
+- BRANCH COVERAGE: 75.73% -- 2630/3473 branches in 53 files
+- 57.33% documented
+
+### Changed
+
 - [kc] kettle-jem/template: updated 33 project files since the last release:
   - code and tests (1)
   - dependencies (10)
@@ -31,15 +48,9 @@ Please file a bug if you notice a violation of semantic versioning.
 - kettle-jem-template-20261204-002 - Gated the `AGENTS.md` `autoload` loading
   guidance on Ruby `>= 3.2` (and single-threaded CLIs), recommending eager `require_relative` (`require` on `< 1.9.2`) for multi-threaded `< 3.2` or TruffleRuby libraries.
 
-### Deprecated
-
-### Removed
-
 ### Fixed
 
 - Honor `--skip-ci` / `skip_steps=10` when publish-time lockfile changes are committed and pushed in `ReleaseCLI#revalidate_publish_lockfile_changes!`; it previously always re-ran remote CI monitoring, so `kettle-family release --skip-ci` still waited on CI for members whose lockfiles changed.
-
-### Security
 
 ## [3.1.43] - 2026-12-04
 
@@ -4636,7 +4647,9 @@ Please file a bug if you notice a violation of semantic versioning.
   - Selecting will run the selected workflow via `act`
   - This may move to its own gem in the future.
 
-[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.43...HEAD
+[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.44...HEAD
+[3.1.44]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.43...v3.1.44
+[3.1.44t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.44
 [3.1.43]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.42...v3.1.43
 [3.1.43t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.43
 [3.1.42]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.41...v3.1.42
