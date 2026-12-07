@@ -28,9 +28,18 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Fixed
 
-- [#81](https://github.com/kettle-dev/kettle-dev/issues/81) `Kettle::Dev.linting_tasks` no longer registers the default RuboCop tasks (`rubocop-lts` / `rubocop_gradual`) when the working directory has no `.rubocop.yml`, so monorepo member gems linted from the root do not fail; fixed in [#82](https://github.com/kettle-dev/kettle-dev/pull/82).
-
 ### Security
+
+## [3.1.45] - 2026-12-06
+
+- TAG: [v3.1.45][3.1.45t]
+- COVERAGE: 91.55% -- 6793/7420 lines in 53 files
+- BRANCH COVERAGE: 75.68% -- 2630/3475 branches in 53 files
+- 57.33% documented
+
+### Fixed
+
+- [#81](https://github.com/kettle-dev/kettle-dev/issues/81) `Kettle::Dev.linting_tasks` no longer registers the default RuboCop tasks (`rubocop-lts` / `rubocop_gradual`) when the working directory has no `.rubocop.yml`, so monorepo member gems linted from the root do not fail; fixed in [#82](https://github.com/kettle-dev/kettle-dev/pull/82).
 
 ## [3.1.44] - 2026-12-06
 
@@ -4649,7 +4658,9 @@ Please file a bug if you notice a violation of semantic versioning.
   - Selecting will run the selected workflow via `act`
   - This may move to its own gem in the future.
 
-[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.44...HEAD
+[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.45...HEAD
+[3.1.45]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.44...v3.1.45
+[3.1.45t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.45
 [3.1.44]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.43...v3.1.44
 [3.1.44t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.44
 [3.1.43]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.42...v3.1.43
