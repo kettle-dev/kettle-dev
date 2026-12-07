@@ -33,8 +33,8 @@ GEM
       bundler (>= 1.17.3)
       rake (>= 10)
       thor (>= 0.14)
-    appraisal2-rubocop (1.0.7)
-      appraisal2 (>= 3.2.8)
+    appraisal2-rubocop (1.0.8)
+      appraisal2 (>= 3.2.9)
       rubocop (>= 1.0)
       version_gem (~> 1.1, >= 1.1.17)
     ast (2.4.3)
@@ -143,7 +143,7 @@ GEM
     emoji_regex (15.0.0)
     erb (6.0.7)
     fiddle (1.1.8)
-    gem_bench (2.0.7)
+    gem_bench (2.0.8)
       bundler (>= 1.14)
       version_gem (~> 1.1, >= 1.1.17)
     geom2d (0.4.1)
@@ -357,7 +357,7 @@ GEM
     regexp_parser (2.13.4)
     reline (0.7.0)
       io-console (~> 0.5)
-    require_bench (1.0.5)
+    require_bench (1.0.6)
       version_gem (>= 1.1.3, < 4)
     rexml (3.4.5)
     rspec (3.13.2)
@@ -581,9 +581,10 @@ GEM
     unicode-display_width (2.6.0)
     vcr (6.4.1)
     version_gem (1.1.17)
-    webmock (4.3.0)
+    webmock (4.4.0)
       addressable (>= 2.8.0)
       crack (>= 0.4.6)
+      diff-lcs (~> 1.3)
       hashdiff (>= 0.4.0, < 2.0.0)
     webrick (1.9.2)
     yaml-converter (0.2.10)
@@ -624,6 +625,7 @@ PLATFORMS
   arm-linux-gnu
   arm-linux-musl
   arm64-darwin
+  ruby
   x86_64-darwin
   x86_64-linux
   x86_64-linux-gnu
@@ -685,7 +687,7 @@ CHECKSUMS
   anonymous_loader (0.1.5) sha256=c96a4a1b5f49f320037fae63e931ac15b3823686e4f0ee6f24f75a0ade4227cb
   ansi (1.6.1) sha256=0465a830a375a15f513096d7bbc1ff9fd49e5db94b6c598e5c25e63d1f3e55a9
   appraisal2 (3.2.9) sha256=0d4605c24cd9e5a85a44dcc8d8a156285578a8347cca42fe1132743be48e573b
-  appraisal2-rubocop (1.0.7) sha256=eb913757cac7674f6097d0feaef6f3d4a36dd675c01fa61c4598a3494b1e9563
+  appraisal2-rubocop (1.0.8) sha256=17fe50a2469b5be11014c6fd773b8da163fc97ac7a72fa642c6c2da0a0500825
   ast (2.4.3) sha256=954615157c1d6a382bc27d690d973195e79db7f55e9765ac7c481c60bdb4d383
   ast-crispr (8.0.0) sha256=4efac152cf23df8f0cc14391ba5d2925bbba4d7a22cf0c2700d39af06b226110
   ast-crispr-markdown-markly (8.0.0) sha256=365b1a7a109136cd75f6bf9cdcfcbc60285011ccd1ff4a3d4c4f83aa5f6594f6
@@ -727,7 +729,7 @@ CHECKSUMS
   emoji_regex (15.0.0) sha256=a508b2c0bee561169564e0aec96085020c900520d335e5533fd8e78e59493829
   erb (6.0.7) sha256=c5ca6dc25b0ef974a44dc8f59fe847577122483b1968a38dec305c60bf91ee92
   fiddle (1.1.8) sha256=7fa8ee3627271497f3add5503acdbc3f40b32f610fc1cf49634f083ef3f32eee
-  gem_bench (2.0.7) sha256=5a9d05482c231027c0c9107b84098afa848d0e9f8b3866f3ba30306a158b09d0
+  gem_bench (2.0.8) sha256=b7a46b3b5cda1949678d6375292137793fd620e1cbea8d843d55cc12b1289a40
   geom2d (0.4.1) sha256=ea0998ea90c4f2752e24fe13d85a4f89bee689d151316140ebcc6369bf634ed9
   gitmoji-regex (2.0.19) sha256=c4b01f86e675cfc1a3e469c4cf42cf0d4f1d721c792f24ea4079639550eb07fe
   hashdiff (1.3.0) sha256=0b6724b8f3fef3961acc09489b175698ce0b7fd22c9cc5aa559d280cc6b65649
@@ -792,7 +794,7 @@ CHECKSUMS
   reek (6.6.0) sha256=5e55592c98adc7d4f6815d69e8783b6eab00797d3fdcbd0327c876ec3893c2fd
   regexp_parser (2.13.4) sha256=1d0547814f57e6f00946957bd0ca201bc42f42cfb08eee89df60998aedcd8a3b
   reline (0.7.0) sha256=5b012d8e55dbf9d450f12bde2cf7d15ff546ae80b3f8f3b30e570d431815583d
-  require_bench (1.0.5) sha256=bf87b92a48bdc397b3b3fbc8a269b429e2980310facf9dbc2e3a8eb222adbc95
+  require_bench (1.0.6) sha256=c7304b1401384e2d20399c810f5d41efd9286969cb36dd723ad6deab8d03a0e6
   rexml (3.4.5) sha256=65533089925a7cdfd416ba865d44f5bb1d13e106a3d7f2551de678e7bcd3be24
   rspec (3.13.2) sha256=206284a08ad798e61f86d7ca3e376718d52c0bc944626b2349266f239f820587
   rspec-block_is_expected (1.0.6) sha256=bbad3dc30eba93becf4dcb3fd1bff5f37f6e212ab5cbf6132c07edba6ff74282
@@ -868,7 +870,7 @@ CHECKSUMS
   unicode-display_width (2.6.0) sha256=12279874bba6d5e4d2728cef814b19197dbb10d7a7837a869bab65da943b7f5a
   vcr (6.4.1) sha256=74870fc87d1bdf1f24e847f57977ac9a5e55cde681f56f1172c7c82dc9f006aa
   version_gem (1.1.17) sha256=70420b9675fbb77a7e7e7eb8ed6580dd4dd25be53b1454c1a79cc18f3c5a8dfd
-  webmock (4.3.0) sha256=15c36d78ed5dd9d570a469c1e25abc4c4f992f7838edf8119fe09a98502b9b2e
+  webmock (4.4.0) sha256=69d50c320368c5751ac1985a5f7aaa2466bada0b94fe8f5c3b034868782ae642
   webrick (1.9.2) sha256=beb4a15fc474defed24a3bda4ffd88a490d517c9e4e6118c3edce59e45864131
   yaml-converter (0.2.10) sha256=4a63ff3b9be2b3552fc22d262e0401650e266493076823adb79d391f713781b0
   yaml-merge (8.0.0) sha256=2d9d66724d60cd3c9500c2703950755f3bd521a6d0e758e888c0064983480d1a
