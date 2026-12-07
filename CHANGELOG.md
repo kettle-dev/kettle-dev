@@ -28,6 +28,8 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Fixed
 
+- [#81](https://github.com/kettle-dev/kettle-dev/issues/81) `Kettle::Dev.linting_tasks` no longer registers the default RuboCop tasks (`rubocop-lts` / `rubocop_gradual`) when the working directory has no `.rubocop.yml`, so monorepo member gems linted from the root do not fail; fixed in [#82](https://github.com/kettle-dev/kettle-dev/pull/82).
+
 ### Security
 
 ## [3.1.44] - 2026-12-06
