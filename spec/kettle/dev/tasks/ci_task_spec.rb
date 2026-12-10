@@ -614,6 +614,8 @@ RSpec.describe Kettle::Dev::Tasks::CITask do
       stub_env("CI_ACT_POLL_INTERVAL" => "0")
       bad = instance_double(Net::HTTPServerError, is_a?: false, code: "500", body: "boom")
       allow(Net::HTTP).to receive(:start).and_return(bad)
+      # The shared ledger throttle can block a worker past the 0.5s join under parallel specs.
+      allow(Kettle::Dev::CIHelpers).to receive(:github_rate_limit_wait!)
       allow($stdout).to receive(:tty?).and_return(true)
       spawned = []
       allow(Thread).to receive(:new).and_wrap_original do |orig, *args, &block|
