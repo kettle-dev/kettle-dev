@@ -521,7 +521,8 @@ RSpec.describe Kettle::Dev::ReleaseCLI do
           "BUNDLE_LOCKFILE" => nil,
           "KETTLE_RELEASE_SECRETS_PROVIDER" => nil,
           "KETTLE_RELEASE_SECRETS_BROKER" => nil,
-          "KETTLE_PRE_RELEASE_GHA_SHA_PINS_OFFLINE" => nil
+          "KETTLE_PRE_RELEASE_GHA_SHA_PINS_OFFLINE" => nil,
+          "KETTLE_PRE_RELEASE_SKIP_GHA_SHA_PINS" => nil
         )
       end
 

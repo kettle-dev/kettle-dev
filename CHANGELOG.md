@@ -20,6 +20,8 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Added
 
+- Support `KETTLE_PRE_RELEASE_SKIP_GHA_SHA_PINS=true` in `kettle-pre-release` (and strip it from standalone child release commands in `kettle-release`) so family releases that validate GitHub Actions SHA pins in preflight never re-check pins mid-train.
+
 ### Changed
 
 ### Deprecated
