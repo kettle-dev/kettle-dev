@@ -318,6 +318,11 @@ module Kettle
       # Check 1: Ensure GitHub Actions workflow action refs are current SHA pins.
       # @return [void]
       def check_github_actions_sha_pins!
+        if env_truthy?(ENV["KETTLE_PRE_RELEASE_SKIP_GHA_SHA_PINS"])
+          puts "[kettle-pre-release] Check 1: Validate GitHub Actions SHA pins (skipped; validated during family preflight)"
+          return nil
+        end
+
         offline = env_truthy?(ENV["KETTLE_PRE_RELEASE_GHA_SHA_PINS_OFFLINE"])
         mode = offline ? "offline cache" : "live cache validation"
         puts "[kettle-pre-release] Check 1: Validate GitHub Actions SHA pins (#{mode})"

@@ -227,6 +227,14 @@ RSpec.describe Kettle::Dev::PreReleaseCLI do
       )
     end
 
+    it "skips GitHub Actions SHA pin validation when already validated during family preflight" do
+      stub_env("KETTLE_PRE_RELEASE_SKIP_GHA_SHA_PINS" => "true")
+      cli = described_class.new(check_num: 1)
+
+      expect { cli.send(:check_github_actions_sha_pins!) }.not_to raise_error
+      expect(Kettle::Dev::GhaShaPinsCLI).not_to have_received(:new)
+    end
+
     it "aborts via ExitAdapter when HTTP failures occur in check 3" do
       cli = described_class.new(check_num: 4)
       allow(Kettle::Dev::PreReleaseCLI::Markdown).to receive(:extract_image_urls_from_files).and_return([
