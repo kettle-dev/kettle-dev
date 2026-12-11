@@ -20,8 +20,6 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Added
 
-- Support `KETTLE_PRE_RELEASE_SKIP_GHA_SHA_PINS=true` in `kettle-pre-release` (and strip it from standalone child release commands in `kettle-release`) so family releases that validate GitHub Actions SHA pins in preflight never re-check pins mid-train.
-
 ### Changed
 
 ### Deprecated
@@ -31,6 +29,17 @@ Please file a bug if you notice a violation of semantic versioning.
 ### Fixed
 
 ### Security
+
+## [3.1.46] - 2026-12-10
+
+- TAG: [v3.1.46][3.1.46t]
+- COVERAGE: 91.49% -- 6791/7423 lines in 53 files
+- BRANCH COVERAGE: 75.73% -- 2633/3477 branches in 53 files
+- 57.33% documented
+
+### Added
+
+- Support `KETTLE_PRE_RELEASE_SKIP_GHA_SHA_PINS=true` in `kettle-pre-release` (and strip it from standalone child release commands in `kettle-release`) so family releases that validate GitHub Actions SHA pins in preflight never re-check pins mid-train.
 
 ## [3.1.45] - 2026-12-06
 
@@ -4660,7 +4669,9 @@ Please file a bug if you notice a violation of semantic versioning.
   - Selecting will run the selected workflow via `act`
   - This may move to its own gem in the future.
 
-[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.45...HEAD
+[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.46...HEAD
+[3.1.46]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.45...v3.1.46
+[3.1.46t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.46
 [3.1.45]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.44...v3.1.45
 [3.1.45t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.45
 [3.1.44]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.43...v3.1.44
