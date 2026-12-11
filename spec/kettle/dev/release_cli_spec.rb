@@ -4643,6 +4643,10 @@ RSpec.describe Kettle::Dev::ReleaseCLI do
     let(:ci_helpers) { Kettle::Dev::CIHelpers }
 
     describe "GitHub release creation" do
+      before do
+        allow_any_instance_of(described_class).to receive(:github_make_latest).and_return("true") # rubocop:disable RSpec/AnyInstance
+      end
+
       it "skips when token present but CHANGELOG has no matching section" do
         Dir.mktmpdir do |root|
           File.write(File.join(root, "CHANGELOG.md"), "# Changelog\n\n## [Unreleased]\n\n")

@@ -20,6 +20,9 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Added
 
+- `kettle-gh-release --target BRANCH` records the branch a release targets, for
+  backfilling maintenance-branch releases ([kettle-family#131](https://github.com/kettle-dev/kettle-family/issues/131)).
+
 ### Changed
 
 ### Deprecated
@@ -27,6 +30,11 @@ Please file a bug if you notice a violation of semantic versioning.
 ### Removed
 
 ### Fixed
+
+- GitHub releases for a version older than the current Latest release are no
+  longer marked Latest ([kettle-family#131](https://github.com/kettle-dev/kettle-family/issues/131)).
+- GitHub release notes are read from `CHANGELOG.md` at the release tag, so the
+  checked-out branch no longer matters ([kettle-family#131](https://github.com/kettle-dev/kettle-family/issues/131)).
 
 ### Security
 
