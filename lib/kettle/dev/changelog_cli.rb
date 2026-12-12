@@ -302,7 +302,7 @@ module Kettle
         return env_gem_name unless env_gem_name.empty?
 
         path = Dir[File.join(@root, "*.gemspec")].min
-        path && File.read(path)[/spec\.name\s*=\s*(["'])([^"']+)\1/, 2]
+        path && File.read(path)[/\b\w+\.name\s*=\s*(["'])([^"']+)\1/, 2]
       end
 
       # An already-existing tag for the version (historical `v<version>` stays valid),

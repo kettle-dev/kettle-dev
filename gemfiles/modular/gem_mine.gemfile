@@ -1,0 +1,4 @@
+# frozen_string_literal: true
+
+# Scaffolds real gem/monorepo fixtures for specs (loaded lazily, so older Rubies skip those specs).
+gem "gem_mine", "~> 0.1", ">= 0.1.13", require: false

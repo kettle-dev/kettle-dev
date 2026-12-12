@@ -2689,7 +2689,7 @@ module Kettle
         return env_gem_name unless env_gem_name.empty?
 
         path = Dir[File.join(@root, "*.gemspec")].min
-        path && File.read(path)[/spec\.name\s*=\s*(["'])([^"']+)\1/, 2]
+        path && File.read(path)[/\b\w+\.name\s*=\s*(["'])([^"']+)\1/, 2]
       end
 
       # After `rake release`, the tag Bundler created must be the contract tag

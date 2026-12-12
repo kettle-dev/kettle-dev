@@ -140,6 +140,9 @@ eval_gemfile "gemfiles/modular/documentation.gemfile"
 # Changelog release tooling (available on Ruby versions supported by kettle-changelog)
 eval_gemfile "gemfiles/modular/changelog.gemfile"
 
+# gem_mine scaffolds real gem/monorepo fixtures for specs
+eval_gemfile "gemfiles/modular/gem_mine.gemfile"
+
 # Optional
 eval_gemfile "gemfiles/modular/optional.gemfile"
 

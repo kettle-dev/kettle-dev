@@ -1,48 +1,74 @@
 # frozen_string_literal: true
 
 require "tmpdir"
-require "fileutils"
 require "open3"
 
+# Guarded so appraisals that omit gem_mine skip these specs instead of erroring.
+begin
+  require "gem_mine"
+rescue LoadError
+  nil
+end
+
 RSpec.describe "release tag contract" do # rubocop:disable RSpec/DescribeClass
+  before do
+    skip "gem_mine is not available" unless defined?(GemMine::Scaffold)
+  end
+
   def git(dir, *args)
-    out, status = Open3.capture2e("git", "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", *args, chdir: dir)
+    out, status = Open3.capture2e("git", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", *args, chdir: dir)
     raise "git #{args.join(" ")} failed: #{out}" unless status.success?
 
     out.strip
   end
 
-  # A monorepo with a root changelog and a nested, independently versioned member.
+  def commit_all(repo, message)
+    git(repo, "add", ".")
+    git(repo, "commit", "--no-verify", "-q", "-m", message)
+  end
+
+  def member_changelog
+    <<~MD
+      # Changelog
+
+      ## [Unreleased]
+
+      ## [8.0.3] - 2026-01-02
+      - TAG: [kettle-jem-v8.0.3][8.0.3t]
+      - member only
+
+      [8.0.3]: https://github.com/o/r/compare/kettle-jem-v8.0.2...kettle-jem-v8.0.3
+      [8.0.3t]: https://github.com/o/r/releases/tag/kettle-jem-v8.0.3
+    MD
+  end
+
+  def root_changelog
+    "# Root\n\n## [Unreleased]\n\n## [9.9.9] - 2026-01-01\n- root only\n"
+  end
+
+  # A real monorepo: a family gem at the git toplevel with its own CHANGELOG.md,
+  # and an independently versioned member nested below it, scaffolded by GemMine.
   def with_monorepo
-    Dir.mktmpdir do |repo|
-      member = File.join(repo, "gems", "kettle-jem")
-      FileUtils.mkdir_p(member)
-      File.write(File.join(repo, "CHANGELOG.md"), "# Root\n\n## [Unreleased]\n\n## [9.9.9] - 2026-01-01\n- root only\n")
-      File.write(File.join(member, "kettle-jem.gemspec"), "Gem::Specification.new { |spec| spec.name = \"kettle-jem\" }\n")
-      File.write(File.join(member, "CHANGELOG.md"), <<~MD)
-        # Changelog
+    Dir.mktmpdir("release-tag-contract-") do |repo|
+      family = GemMine::Scaffold.new("family", root: repo, version: "9.9.9", files: {"CHANGELOG.md" => root_changelog})
+      member = GemMine::Scaffold.new("kettle-jem", root: File.join(repo, "gems", "kettle-jem"), version: "8.0.3", files: {"CHANGELOG.md" => member_changelog})
+      member.create
+      family.create.initialize_git # commits the whole tree, member included
+      yield repo, member.root
+    end
+  end
 
-        ## [Unreleased]
-
-        ## [8.0.3] - 2026-01-02
-        - TAG: [kettle-jem-v8.0.3][8.0.3t]
-        - member only
-
-        [8.0.3]: https://github.com/o/r/compare/kettle-jem-v8.0.2...kettle-jem-v8.0.3
-        [8.0.3t]: https://github.com/o/r/releases/tag/kettle-jem-v8.0.3
-      MD
-      git(repo, "init", "-q")
-      git(repo, "add", ".")
-      git(repo, "commit", "-q", "-m", "init")
-      yield repo, member
+  def with_standalone_gem
+    Dir.mktmpdir("release-tag-contract-") do |root|
+      gem = GemMine::Scaffold.new("solo", root: root, version: "1.2.3").create.initialize_git
+      yield gem.root
     end
   end
 
   let(:tag_module) { Kettle::Dev::ReleaseTag }
 
   it "keeps the plain v<version> tag for a standalone gem" do
-    Dir.mktmpdir do |root|
-      git(root, "init", "-q")
+    with_standalone_gem do |root|
       expect(tag_module.for_version("1.2.3", root: root, gem_name: "solo")).to eq("v1.2.3")
       expect(tag_module.bundler_prefix(root: root, gem_name: "solo")).to eq("")
     end
@@ -70,8 +96,7 @@ RSpec.describe "release tag contract" do # rubocop:disable RSpec/DescribeClass
       git(repo, "tag", "kettle-jem-v8.0.3")
       expect(tag_module.mismatch_message("kettle-jem-v8.0.3", root: member)).to be_nil
       File.write(File.join(member, "x.txt"), "x")
-      git(repo, "add", ".")
-      git(repo, "commit", "-q", "-m", "next")
+      commit_all(repo, "next")
       expect(tag_module.mismatch_message("kettle-jem-v8.0.3", root: member)).to include("refusing to release")
       expect(tag_module.mismatch_message("missing-tag", root: member)).to be_nil
     end
