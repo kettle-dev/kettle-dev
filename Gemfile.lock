@@ -10,7 +10,7 @@ GIT
 PATH
   remote: .
   specs:
-    kettle-dev (3.1.46)
+    kettle-dev (3.1.47)
       emoji_regex (>= 15.0)
       kettle-gha-pins (~> 0.3, >= 0.3.25)
       kettle-ndjson (~> 0.1, >= 0.1.29)
@@ -747,7 +747,7 @@ CHECKSUMS
   json-merge (8.0.2) sha256=4828ed5d54c1a85efa99def34f08e402701a157cd5456d08b43f396bf2bde474
   kettle-changelog (1.0.28) sha256=d3eb20e2d64e5f0e3686cdfee2275623ef54d57a4ef50d53de0f38790fc1daeb
   kettle-deps-floor (0.1.8) sha256=69583745399bbbb6be4676842f9eea682e33da79f2ab5775aa42b73711efe308
-  kettle-dev (3.1.46)
+  kettle-dev (3.1.47)
   kettle-family (1.3.76) sha256=8689ee6d86be737c3bbad28ac382e214f187e709e38dc9d89e16aec02dc70437
   kettle-gha-pins (0.3.25) sha256=1f4651c2c4554273902d92aa23b87b1f5c3f4ef05093b76188a50ae2e90234ae
   kettle-jem (8.0.1) sha256=b2056a0d88bd3240b866281f6f40a7e4fefc167cf6f2bf3c7ec8a7668c02be52
