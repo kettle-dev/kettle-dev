@@ -20,14 +20,27 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Added
 
-- `kettle-gh-release --target BRANCH` records the branch a release targets, for
-  backfilling maintenance-branch releases ([kettle-family#131](https://github.com/kettle-dev/kettle-family/issues/131)).
-
 ### Changed
 
 ### Deprecated
 
 ### Removed
+
+### Fixed
+
+### Security
+
+## [3.1.47] - 2026-12-11
+
+- TAG: [v3.1.47][3.1.47t]
+- COVERAGE: 91.44% -- 6822/7461 lines in 53 files
+- BRANCH COVERAGE: 75.84% -- 2652/3497 branches in 53 files
+- 57.33% documented
+
+### Added
+
+- `kettle-gh-release --target BRANCH` records the branch a release targets, for
+  backfilling maintenance-branch releases ([kettle-family#131](https://github.com/kettle-dev/kettle-family/issues/131)).
 
 ### Fixed
 
@@ -38,8 +51,6 @@ Please file a bug if you notice a violation of semantic versioning.
   longer marked Latest ([kettle-family#131](https://github.com/kettle-dev/kettle-family/issues/131)).
 - GitHub release notes are read from `CHANGELOG.md` at the release tag, so the
   checked-out branch no longer matters ([kettle-family#131](https://github.com/kettle-dev/kettle-family/issues/131)).
-
-### Security
 
 ## [3.1.46] - 2026-12-10
 
@@ -4680,7 +4691,9 @@ Please file a bug if you notice a violation of semantic versioning.
   - Selecting will run the selected workflow via `act`
   - This may move to its own gem in the future.
 
-[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.46...HEAD
+[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.47...HEAD
+[3.1.47]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.46...v3.1.47
+[3.1.47t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.47
 [3.1.46]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.45...v3.1.46
 [3.1.46t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.46
 [3.1.45]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.44...v3.1.45
