@@ -10,6 +10,3 @@ elsif version >= Gem::Version.new("3.0")
 else
   eval_gemfile "rspec_junit_formatter/r2/v0.6.gemfile"
 end
-
-### gem_mine
-eval_gemfile "gem_mine.gemfile"

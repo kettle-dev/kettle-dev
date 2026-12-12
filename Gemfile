@@ -18,7 +18,7 @@ git_source(:gitlab) { |repo_name| "https://gitlab.com/#{repo_name}" }
 # Include dependencies from kettle-dev.gemspec
 gemspec
 
-gem "kettle-family", "~> 1.3", ">= 1.3.72"
+gem "kettle-family", "~> 1.3", ">= 1.3.79"
 
 # Local workspace dependency wiring for *_local.gemfile overrides
 gem "nomono", "~> 1.1", ">= 1.1.24", require: false # ruby >= 3.2.0
@@ -90,7 +90,7 @@ if direct_sibling_gems.any? &&
 
     eval_nomono_gems(
       gems: direct_sibling_gems,
-      requirements: {"kettle-gha-pins" => ["~> 0.3", ">= 0.3.24"], "kettle-ndjson" => ["~> 0.1", ">= 0.1.28"], "kettle-rb" => ["~> 0.1", ">= 0.1.25"], "kettle-test" => ["~> 2.0", ">= 2.0.33"]},
+      requirements: {"kettle-gha-pins" => ["~> 0.3", ">= 0.3.25"], "kettle-ndjson" => ["~> 0.1", ">= 0.1.29"], "kettle-rb" => ["~> 0.1", ">= 0.1.26"], "kettle-test" => ["~> 2.0", ">= 2.0.34"]},
       prefix: "KETTLE_DEV",
       path_env: "KETTLE_DEV_DEV",
       root: ["src", "my", "kettle-dev"],
@@ -139,9 +139,6 @@ eval_gemfile "gemfiles/modular/documentation.gemfile"
 
 # Changelog release tooling (available on Ruby versions supported by kettle-changelog)
 eval_gemfile "gemfiles/modular/changelog.gemfile"
-
-# gem_mine scaffolds real gem/monorepo fixtures for specs
-eval_gemfile "gemfiles/modular/gem_mine.gemfile"
 
 # Optional
 eval_gemfile "gemfiles/modular/optional.gemfile"
