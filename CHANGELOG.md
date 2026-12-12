@@ -28,6 +28,8 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Fixed
 
+- Read tagged release notes from the member changelog when releasing a gem in a monorepo.
+
 ### Security
 
 ## [3.1.47] - 2026-12-11

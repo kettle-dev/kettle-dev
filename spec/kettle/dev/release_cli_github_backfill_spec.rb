@@ -171,6 +171,32 @@ RSpec.describe Kettle::Dev::ReleaseCLI do
       end
     end
 
+    it "reads a nested member changelog from the tag instead of the repository root changelog" do
+      Dir.mktmpdir("kettle-release-member-changelog") do |root|
+        git = ->(*args) { system("git", *args, chdir: root, out: File::NULL, err: File::NULL) || raise("git #{args.join(" ")} failed") }
+        git.call("init", "-q")
+        git.call("config", "user.email", "test@example.com")
+        git.call("config", "user.name", "Test")
+        git.call("config", "commit.gpgsign", "false")
+        git.call("config", "tag.gpgSign", "false")
+        member_root = File.join(root, "gems", "example")
+        FileUtils.mkdir_p(member_root)
+        File.write(File.join(root, "CHANGELOG.md"), "## [1.2.3]\n\n- Root notes.\n")
+        File.write(File.join(member_root, "CHANGELOG.md"), "## [1.2.3]\n\n- Member notes.\n")
+        git.call("add", ".")
+        git.call("commit", "-q", "-m", "release")
+        git.call("tag", "v1.2.3")
+        File.write(File.join(member_root, "CHANGELOG.md"), "## [1.2.3]\n\n- Changed after tag.\n")
+
+        allow(Kettle::Dev::CIHelpers).to receive(:project_root).and_return(member_root)
+        stub_env("K_CHANGELOG_PATH" => File.join(member_root, "CHANGELOG.md"))
+        section, = described_class.new.send(:extract_changelog_for_version, "1.2.3")
+
+        expect(section).to include("Member notes.")
+        expect(section).not_to include("Root notes.", "Changed after tag.")
+      end
+    end
+
     it "passes the target branch through to the create request" do
       allow(cli).to receive_messages(
         remote_url: "git@github.com:acme/example-gem.git",

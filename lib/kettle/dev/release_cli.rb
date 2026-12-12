@@ -3877,7 +3877,7 @@ module Kettle
         return if relative.start_with?("..")
 
         ensure_local_tag(tag)
-        stdout, _stderr, status = Open3.capture3("git", "show", "refs/tags/#{tag}:#{relative}", chdir: root)
+        stdout, _stderr, status = Open3.capture3("git", "show", "refs/tags/#{tag}:./#{relative}", chdir: root)
         status.success? ? stdout : nil
       rescue SystemCallError, ArgumentError
         nil
