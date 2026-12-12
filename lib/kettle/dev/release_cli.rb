@@ -568,6 +568,7 @@ module Kettle
               end
               with_unpublished_candidate_cleanup do
                 run_cmd!(release_project_command("bundle exec rake release"))
+                verify_release_tag!(version)
                 @release_candidate.published = true
                 confirm_release_candidate_available!(@release_candidate)
               end
@@ -2340,7 +2341,7 @@ module Kettle
       end
 
       def release_gem_and_tag_locally!(version)
-        tag = "v#{version}"
+        tag = release_tag_for(version)
         gem_path = gem_file_for_version(version)
         unless gem_path && File.file?(gem_path)
           abort("Unable to locate built gem for version #{version} in pkg/. Did the build succeed?")
@@ -2348,6 +2349,8 @@ module Kettle
 
         _out, tag_exists = git_output(["rev-parse", "-q", "--verify", "refs/tags/#{tag}"])
         if tag_exists
+          mismatch = Kettle::Dev::ReleaseTag.mismatch_message(tag, root: @root)
+          abort(mismatch) if mismatch
           puts "Local tag #{tag} already exists."
         else
           puts "Creating local git tag #{tag} without pushing it."
@@ -2674,6 +2677,30 @@ module Kettle
         Kettle::Dev::Versioning.detect_version(@root, override: @version_override)
       end
 
+      # The release tag for this project: `v<version>`, or `<gem>-v<version>`
+      # for a nested monorepo member. See Kettle::Dev::ReleaseTag.
+      def release_tag_for(version)
+        Kettle::Dev::ReleaseTag.for_version(version, root: @root, gem_name: tag_gem_name)
+      end
+
+      # Like detect_gem_name, but never aborts: without a gemspec the tag is the plain v<version>.
+      def tag_gem_name
+        env_gem_name = ENV.fetch("K_CHANGELOG_GEM_NAME", "").to_s.strip
+        return env_gem_name unless env_gem_name.empty?
+
+        path = Dir[File.join(@root, "*.gemspec")].min
+        path && File.read(path)[Kettle::Dev::ReleaseTag::GEMSPEC_NAME_PATTERN, 2]
+      end
+
+      # After `rake release`, the tag Bundler created must be the contract tag
+      # and must point at the release commit.
+      def verify_release_tag!(version)
+        tag = release_tag_for(version)
+        abort("Release did not create the expected tag #{tag}.") unless Kettle::Dev::ReleaseTag.commit_for(tag, root: @root)
+        mismatch = Kettle::Dev::ReleaseTag.mismatch_message(tag, root: @root)
+        abort(mismatch) if mismatch
+      end
+
       def detect_gem_name
         env_gem_name = ENV.fetch("K_CHANGELOG_GEM_NAME", "").to_s.strip
         return env_gem_name unless env_gem_name.empty?
@@ -2682,7 +2709,7 @@ module Kettle
         abort("Could not find a .gemspec in project root.") if gemspecs.empty?
         path = gemspecs.min
         content = File.read(path)
-        m = content.match(/spec\.name\s*=\s*(["'])([^"']+)\1/)
+        m = content.match(Kettle::Dev::ReleaseTag::GEMSPEC_NAME_PATTERN)
         abort("Could not determine gem name from #{Kettle::Dev.display_path(path)}.") unless m
         m[2]
       end
@@ -3588,7 +3615,7 @@ module Kettle
         path = gemspecs.min
         return "" unless path
 
-        match = File.read(path).match(/spec\.name\s*=\s*(["'])([^"']+)\1/)
+        match = File.read(path).match(Kettle::Dev::ReleaseTag::GEMSPEC_NAME_PATTERN)
         match ? match[2].to_s : ""
       end
 
@@ -3690,7 +3717,7 @@ module Kettle
       end
 
       # If GITHUB_TOKEN is present, create a GitHub release for the given version tag.
-      # Title: v<version>
+      # Title: the release tag (v<version>, or <gem>-v<version> for a nested monorepo member)
       # Body: the CHANGELOG section for this version, followed by the two link references for this version.
       def maybe_create_github_release!(version, assets: [], target: nil)
         if truthy_value?(ENV["KETTLE_RELEASE_SKIP_GITHUB_RELEASE"])
@@ -3730,7 +3757,7 @@ module Kettle
         footer = extract_release_notes_footer
         body << "\n" << footer if footer && !footer.strip.empty?
 
-        tag = "v#{version}"
+        tag = release_tag_for(version)
         puts "Creating GitHub release #{owner}/#{repo} #{tag}..."
         emit_github_release_event(action: "create", status: "started", tag: tag, assets: Array(assets).length)
         make_latest = github_make_latest(owner: owner, repo: repo, token: token, version: version)
@@ -3754,7 +3781,7 @@ module Kettle
         body = github_release_body(version)
         return [false, "CHANGELOG.md does not contain a section for #{version}"] unless body
 
-        github_update_release(owner: owner, repo: repo, token: token, tag: "v#{version}", title: "v#{version}", body: body)
+        github_update_release(owner: owner, repo: repo, token: token, tag: release_tag_for(version), title: release_tag_for(version), body: body)
       end
 
       def github_release_body(version)
@@ -3773,7 +3800,7 @@ module Kettle
       # This must never create a tag or publish a gem as a side effect.
       def github_release_backfill_check(version, require_rubygems: true)
         normalized_version = version.to_s.delete_prefix("v")
-        tag = "v#{normalized_version}"
+        tag = release_tag_for(normalized_version)
         diagnostics = []
         token = github_token
         diagnostics << "GITHUB_TOKEN is not set" if token.empty?

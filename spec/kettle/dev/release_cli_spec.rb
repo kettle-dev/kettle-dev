@@ -3067,6 +3067,9 @@ RSpec.describe Kettle::Dev::ReleaseCLI do
         # appraisal root lock (ENOENT flake, ruby-3.4 run 38522396169).
         # Real reset behavior is covered, sandboxed, in lockfile_reset_spec.rb.
         allow_any_instance_of(described_class).to receive(:reset_release_lockfiles!) # rubocop:disable RSpec/AnyInstance
+        # `rake release` is stubbed, so Bundler never creates the tag; real tag
+        # verification is covered in release_cli_tag_contract_spec.rb.
+        allow_any_instance_of(described_class).to receive(:verify_release_tag!) # rubocop:disable RSpec/AnyInstance
       end
 
       it "aborts when current version is not greater than latest released for series" do
@@ -3366,6 +3369,7 @@ RSpec.describe Kettle::Dev::ReleaseCLI do
         allow(cli).to receive(:ensure_bundler_2_7_plus!)
         allow(cli).to receive(:detect_version).and_return("1.2.10")
         allow(cli).to receive(:detect_gem_name).and_return("mygem")
+        allow(cli).to receive(:verify_release_tag!)
         stub_checksum_artifact(cli, "1.2.10")
         allow(cli).to receive(:latest_released_versions).and_return(%w[1.3.0 1.2.9]) # triggers line 36 and 47 branch
         allow(cli).to receive(:validate_copyright_years!)
@@ -3420,6 +3424,7 @@ RSpec.describe Kettle::Dev::ReleaseCLI do
         allow(cli).to receive(:ensure_bundler_2_7_plus!)
         allow(cli).to receive(:detect_version).and_return("1.2.3")
         allow(cli).to receive(:detect_gem_name).and_return("kettle-dev")
+        allow(cli).to receive(:verify_release_tag!)
         stub_checksum_artifact(cli, "1.2.3", "kettle-dev")
         # Simulate overall from a newer series (2.0.0) but no latest for current series -> target=nil
         allow(cli).to receive(:latest_released_versions).and_return(["2.0.0", nil])
@@ -4186,6 +4191,10 @@ RSpec.describe Kettle::Dev::ReleaseCLI do
     end
 
     describe "start_step skipping" do
+      before do
+        allow_any_instance_of(described_class).to receive(:verify_release_tag!) # rubocop:disable RSpec/AnyInstance
+      end
+
       it "skips initial steps when start_step is 10 (CI validation)", :jruby_head_release_flow do
         allow(Kettle::Dev::InputAdapter).to receive(:tty?).and_return(false)
         # Ensure optional GitHub release (step 17) is a no-op to avoid real HTTP
@@ -4407,6 +4416,7 @@ RSpec.describe Kettle::Dev::ReleaseCLI do
           allow(cli).to receive(:detect_gem_name).and_return("kettle-dev")
           stub_checksum_artifact(cli, "1.0.15", "kettle-dev")
           allow(cli).to receive(:latest_released_versions).and_return(%w[1.2.10 1.2.10]) # overall and series
+          allow(cli).to receive(:verify_release_tag!)
           allow(cli).to receive(:validate_copyright_years!)
           allow(cli).to receive(:update_readme_kloc_badge!)
 
