@@ -80,6 +80,23 @@ RSpec.describe Kettle::Dev::LockfileReset do
     expect(commands).to be_empty
   end
 
+  it "skips workspace siblings the process may not read when collecting local gem names" do
+    workspace = File.dirname(@root)
+    protected_dir = File.join(workspace, "TemporaryItems")
+    readable_dir = File.join(workspace, never_released_workspace_gem)
+    FileUtils.mkdir_p([protected_dir, readable_dir])
+    File.write(File.join(readable_dir, "#{never_released_workspace_gem}.gemspec"), "Gem::Specification.new\n")
+    allow(Dir).to receive(:[]).and_call_original
+    allow(Dir).to receive(:[]).with(File.join(protected_dir, "*.gemspec")).and_raise(Errno::EPERM, protected_dir)
+    reset = described_class.new(root: @root, command_runner: ->(_command) {})
+
+    begin
+      expect(reset.send(:local_workspace_gem_names)).to include(never_released_workspace_gem)
+    ensure
+      FileUtils.rm_rf([protected_dir, readable_dir])
+    end
+  end
+
   it "preserves the existing lockfile platform set during reset" do
     reset = described_class.new(root: @root, command_runner: ->(_command) {})
     path = File.join(@root, "Gemfile.lock")
