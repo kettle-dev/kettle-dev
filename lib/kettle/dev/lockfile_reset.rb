@@ -968,7 +968,7 @@ module Kettle
           workspace_children(path).each do |child|
             next unless directory?(child)
 
-            Dir[File.join(child, "*.gemspec")].each do |gemspec|
+            child_gemspecs(child).each do |gemspec|
               names << File.basename(gemspec, ".gemspec")
             end
           end
@@ -977,6 +977,15 @@ module Kettle
 
       def workspace_children(path)
         Dir.entries(path).reject { |child| child == "." || child == ".." }.map { |child| File.join(path, child) }
+      rescue SystemCallError
+        []
+      end
+
+      # A sibling the process may not read (macOS protects
+      # $TMPDIR/TemporaryItems) is not a workspace gem; same rescue as
+      # workspace_children and directory?.
+      def child_gemspecs(child)
+        Dir[File.join(child, "*.gemspec")]
       rescue SystemCallError
         []
       end

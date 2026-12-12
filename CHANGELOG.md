@@ -31,6 +31,9 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Fixed
 
+- `LockfileReset` skips workspace siblings it may not read (e.g. macOS
+  `$TMPDIR/TemporaryItems`) instead of raising `Errno::EPERM`
+  ([#87](https://github.com/kettle-dev/kettle-dev/issues/87)).
 - GitHub releases for a version older than the current Latest release are no
   longer marked Latest ([kettle-family#131](https://github.com/kettle-dev/kettle-family/issues/131)).
 - GitHub release notes are read from `CHANGELOG.md` at the release tag, so the
