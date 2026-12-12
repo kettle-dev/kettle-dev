@@ -102,6 +102,21 @@ RSpec.describe "release tag contract" do # rubocop:disable RSpec/DescribeClass
     end
   end
 
+  it "reads the gem name from any gemspec block variable" do
+    pattern = tag_module::GEMSPEC_NAME_PATTERN
+    expect("spec.name = \"a-b\"".match(pattern)[2]).to eq("a-b")
+    expect("s.name    = 'c'".match(pattern)[2]).to eq("c")
+  end
+
+  it "detects the gem name of a GemMine-scaffolded (s.name) gemspec without aborting" do
+    with_monorepo do |_repo, member|
+      allow(Kettle::Dev::CIHelpers).to receive(:project_root).and_return(member)
+      stub_env("K_CHANGELOG_GEM_NAME" => nil)
+      expect(Kettle::Dev::ReleaseCLI.new.send(:detect_gem_name)).to eq("kettle-jem")
+      expect(Kettle::Dev::ChangelogCLI.new(root: member).send(:detect_gem_name)).to eq("kettle-jem")
+    end
+  end
+
   describe "a nested member release" do
     def release_cli_for(member)
       allow(Kettle::Dev::CIHelpers).to receive(:project_root).and_return(member)

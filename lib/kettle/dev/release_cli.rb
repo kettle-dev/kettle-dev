@@ -2689,7 +2689,7 @@ module Kettle
         return env_gem_name unless env_gem_name.empty?
 
         path = Dir[File.join(@root, "*.gemspec")].min
-        path && File.read(path)[/\b\w+\.name\s*=\s*(["'])([^"']+)\1/, 2]
+        path && File.read(path)[Kettle::Dev::ReleaseTag::GEMSPEC_NAME_PATTERN, 2]
       end
 
       # After `rake release`, the tag Bundler created must be the contract tag
@@ -2709,7 +2709,7 @@ module Kettle
         abort("Could not find a .gemspec in project root.") if gemspecs.empty?
         path = gemspecs.min
         content = File.read(path)
-        m = content.match(/spec\.name\s*=\s*(["'])([^"']+)\1/)
+        m = content.match(Kettle::Dev::ReleaseTag::GEMSPEC_NAME_PATTERN)
         abort("Could not determine gem name from #{Kettle::Dev.display_path(path)}.") unless m
         m[2]
       end
@@ -3615,7 +3615,7 @@ module Kettle
         path = gemspecs.min
         return "" unless path
 
-        match = File.read(path).match(/spec\.name\s*=\s*(["'])([^"']+)\1/)
+        match = File.read(path).match(Kettle::Dev::ReleaseTag::GEMSPEC_NAME_PATTERN)
         match ? match[2].to_s : ""
       end
 

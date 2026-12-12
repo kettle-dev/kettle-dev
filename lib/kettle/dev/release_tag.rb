@@ -18,6 +18,9 @@ module Kettle
     module ReleaseTag
       NAMESPACE_ENV = "KETTLE_RELEASE_TAG_NAMESPACE"
 
+      # Matches `spec.name = "x"` for any gemspec block variable (`spec`, `s`, `gem`, ...).
+      GEMSPEC_NAME_PATTERN = /\b\w+\.name\s*=\s*(["'])([^"']+)\1/
+
       module_function
 
       # @return [String, nil] namespace, or nil for the plain `v<version>` tag
