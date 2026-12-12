@@ -3,10 +3,23 @@
   <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta charset="utf-8">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("theme");
+          if (t === "light" || t === "dark") {
+            document.documentElement.setAttribute("data-theme", t);
+          }
+        } catch (e) {}
+      })();
+    </script>
     
       <link rel="stylesheet" href="css/full_list.css" type="text/css" media="screen">
     
       <link rel="stylesheet" href="css/common.css" type="text/css" media="screen">
+    
+      <link rel="stylesheet" href="css/yard_galtzo.css" type="text/css" media="screen">
     
 
     
@@ -14,11 +27,13 @@
     
       <script type="text/javascript" charset="utf-8" src="js/full_list.js"></script>
     
+      <script type="text/javascript" charset="utf-8" src="js/yard_galtzo.js"></script>
+    
 
     <title>Method List</title>
     <base id="base_target" target="_parent">
   </head>
-  <body>
+  <body class="yard-galtzo-list">
     <div id="content">
       <div class="fixed_header">
         <h1 id="full_list_header">Method List</h1>
@@ -313,13 +328,21 @@
 
   <li class="even ">
     <div class="item">
+      <span class='object_link'><a href="Kettle/Dev/ReleaseTag.html#bundler_prefix-class_method" title="Kettle::Dev::ReleaseTag.bundler_prefix (method)">bundler_prefix</a></span>
+      <small>Kettle::Dev::ReleaseTag</small>
+    </div>
+  </li>
+  
+
+  <li class="odd ">
+    <div class="item">
       <span class='object_link'><a href="Kettle/Dev/CacheProgress.html#cached-instance_method" title="Kettle::Dev::CacheProgress#cached (method)">#cached</a></span>
       <small>Kettle::Dev::CacheProgress</small>
     </div>
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/CacheProgress.html#cached_count-instance_method" title="Kettle::Dev::CacheProgress#cached_count (method)">#cached_count</a></span>
       <small>Kettle::Dev::CacheProgress</small>
@@ -327,7 +350,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/Rebase.html#call-class_method" title="Kettle::Dev::Rebase.call (method)">call</a></span>
       <small>Kettle::Dev::Rebase</small>
@@ -335,7 +358,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/InteractiveReleaseCommand.html#call-instance_method" title="Kettle::Dev::InteractiveReleaseCommand#call (method)">#call</a></span>
       <small>Kettle::Dev::InteractiveReleaseCommand</small>
@@ -343,10 +366,18 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/InteractiveReleaseCommand.html#call_argv-instance_method" title="Kettle::Dev::InteractiveReleaseCommand#call_argv (method)">#call_argv</a></span>
       <small>Kettle::Dev::InteractiveReleaseCommand</small>
+    </div>
+  </li>
+  
+
+  <li class="even ">
+    <div class="item">
+      <span class='object_link'><a href="Kettle/Dev/ReleaseTag.html#candidates-class_method" title="Kettle::Dev::ReleaseTag.candidates (method)">candidates</a></span>
+      <small>Kettle::Dev::ReleaseTag</small>
     </div>
   </li>
   
@@ -569,13 +600,21 @@
 
   <li class="even ">
     <div class="item">
+      <span class='object_link'><a href="Kettle/Dev/ReleaseTag.html#commit_for-class_method" title="Kettle::Dev::ReleaseTag.commit_for (method)">commit_for</a></span>
+      <small>Kettle::Dev::ReleaseTag</small>
+    </div>
+  </li>
+  
+
+  <li class="odd ">
+    <div class="item">
       <span class='object_link'><a href="Kettle/Dev/GitCommitFooter.html#commit_goalie_path-class_method" title="Kettle::Dev::GitCommitFooter.commit_goalie_path (method)">commit_goalie_path</a></span>
       <small>Kettle::Dev::GitCommitFooter</small>
     </div>
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/GitAdapter.html#commit_staged-instance_method" title="Kettle::Dev::GitAdapter#commit_staged (method)">#commit_staged</a></span>
       <small>Kettle::Dev::GitAdapter</small>
@@ -583,7 +622,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/Paths.html#comparable_parts-class_method" title="Kettle::Dev::Paths.comparable_parts (method)">comparable_parts</a></span>
       <small>Kettle::Dev::Paths</small>
@@ -591,7 +630,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ReleaseSecrets/OnePassword.html#configured%3F-class_method" title="Kettle::Dev::ReleaseSecrets::OnePassword.configured? (method)">configured?</a></span>
       <small>Kettle::Dev::ReleaseSecrets::OnePassword</small>
@@ -599,7 +638,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/Rebase.html#conflicted_paths-class_method" title="Kettle::Dev::Rebase.conflicted_paths (method)">conflicted_paths</a></span>
       <small>Kettle::Dev::Rebase</small>
@@ -607,7 +646,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/Rebase/Result.html#conflicts-instance_method" title="Kettle::Dev::Rebase::Result#conflicts (method)">#conflicts</a></span>
       <small>Kettle::Dev::Rebase::Result</small>
@@ -615,7 +654,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ExecutableVersion.html#consume_verbose!-class_method" title="Kettle::Dev::ExecutableVersion.consume_verbose! (method)">consume_verbose!</a></span>
       <small>Kettle::Dev::ExecutableVersion</small>
@@ -623,7 +662,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/CIMonitor.html#continue_ci_failures%3F-class_method" title="Kettle::Dev::CIMonitor.continue_ci_failures? (method)">continue_ci_failures?</a></span>
       <small>Kettle::Dev::CIMonitor</small>
@@ -631,7 +670,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/Rebase.html#current_branch-class_method" title="Kettle::Dev::Rebase.current_branch (method)">current_branch</a></span>
       <small>Kettle::Dev::Rebase</small>
@@ -639,7 +678,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/CIHelpers.html#current_branch-class_method" title="Kettle::Dev::CIHelpers.current_branch (method)">current_branch</a></span>
       <small>Kettle::Dev::CIHelpers</small>
@@ -647,7 +686,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/GitAdapter.html#current_branch-instance_method" title="Kettle::Dev::GitAdapter#current_branch (method)">#current_branch</a></span>
       <small>Kettle::Dev::GitAdapter</small>
@@ -655,7 +694,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/CIHelpers.html#current_head_sha-class_method" title="Kettle::Dev::CIHelpers.current_head_sha (method)">current_head_sha</a></span>
       <small>Kettle::Dev::CIHelpers</small>
@@ -663,7 +702,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/VersionBump.html#current_version-instance_method" title="Kettle::Dev::VersionBump#current_version (method)">#current_version</a></span>
       <small>Kettle::Dev::VersionBump</small>
@@ -671,7 +710,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev.html#debug_error-class_method" title="Kettle::Dev.debug_error (method)">debug_error</a></span>
       <small>Kettle::Dev</small>
@@ -679,7 +718,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev.html#debug_log-class_method" title="Kettle::Dev.debug_log (method)">debug_log</a></span>
       <small>Kettle::Dev</small>
@@ -687,7 +726,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/GemSpecReader.html#declared_version_file_path-class_method" title="Kettle::Dev::GemSpecReader.declared_version_file_path (method)">declared_version_file_path</a></span>
       <small>Kettle::Dev::GemSpecReader</small>
@@ -695,7 +734,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/CIHelpers.html#default_gitlab_token-class_method" title="Kettle::Dev::CIHelpers.default_gitlab_token (method)">default_gitlab_token</a></span>
       <small>Kettle::Dev::CIHelpers</small>
@@ -703,7 +742,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/PreReleaseCLI/ImageUrlCache.html#default_path-class_method" title="Kettle::Dev::PreReleaseCLI::ImageUrlCache.default_path (method)">default_path</a></span>
       <small>Kettle::Dev::PreReleaseCLI::ImageUrlCache</small>
@@ -711,7 +750,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev.html#default_registered%3F-class_method" title="Kettle::Dev.default_registered? (method)">default_registered?</a></span>
       <small>Kettle::Dev</small>
@@ -719,7 +758,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/CIHelpers.html#default_token-class_method" title="Kettle::Dev::CIHelpers.default_token (method)">default_token</a></span>
       <small>Kettle::Dev::CIHelpers</small>
@@ -727,7 +766,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev.html#defaults-class_method" title="Kettle::Dev.defaults (method)">defaults</a></span>
       <small>Kettle::Dev</small>
@@ -735,7 +774,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/CIHelpers.html#describe_workflow_triggers-class_method" title="Kettle::Dev::CIHelpers.describe_workflow_triggers (method)">describe_workflow_triggers</a></span>
       <small>Kettle::Dev::CIHelpers</small>
@@ -743,7 +782,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/Versioning.html#detect_version-class_method" title="Kettle::Dev::Versioning.detect_version (method)">detect_version</a></span>
       <small>Kettle::Dev::Versioning</small>
@@ -751,7 +790,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/LockfileReset.html#diagnostics-instance_method" title="Kettle::Dev::LockfileReset#diagnostics (method)">#diagnostics</a></span>
       <small>Kettle::Dev::LockfileReset</small>
@@ -759,7 +798,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/GitAdapter.html#diff_head_quiet%3F-instance_method" title="Kettle::Dev::GitAdapter#diff_head_quiet? (method)">#diff_head_quiet?</a></span>
       <small>Kettle::Dev::GitAdapter</small>
@@ -767,7 +806,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/GitAdapter.html#diff_quiet%3F-instance_method" title="Kettle::Dev::GitAdapter#diff_quiet? (method)">#diff_quiet?</a></span>
       <small>Kettle::Dev::GitAdapter</small>
@@ -775,7 +814,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ProbeDispatch.html#dir_from_env-class_method" title="Kettle::Dev::ProbeDispatch.dir_from_env (method)">dir_from_env</a></span>
       <small>Kettle::Dev::ProbeDispatch</small>
@@ -783,7 +822,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/OpenCollectiveConfig.html#disabled%3F-class_method" title="Kettle::Dev::OpenCollectiveConfig.disabled? (method)">disabled?</a></span>
       <small>Kettle::Dev::OpenCollectiveConfig</small>
@@ -791,7 +830,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/LockfileReset.html#disabled_local_path_env-instance_method" title="Kettle::Dev::LockfileReset#disabled_local_path_env (method)">#disabled_local_path_env</a></span>
       <small>Kettle::Dev::LockfileReset</small>
@@ -799,7 +838,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/LockfileReset.html#disallowed_local_path_remote_lines-instance_method" title="Kettle::Dev::LockfileReset#disallowed_local_path_remote_lines (method)">#disallowed_local_path_remote_lines</a></span>
       <small>Kettle::Dev::LockfileReset</small>
@@ -807,7 +846,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev.html#display_path-class_method" title="Kettle::Dev.display_path (method)">display_path</a></span>
       <small>Kettle::Dev</small>
@@ -815,7 +854,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/LockfileReset.html#display_path-instance_method" title="Kettle::Dev::LockfileReset#display_path (method)">#display_path</a></span>
       <small>Kettle::Dev::LockfileReset</small>
@@ -823,7 +862,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev.html#display_text-class_method" title="Kettle::Dev.display_text (method)">display_text</a></span>
       <small>Kettle::Dev</small>
@@ -831,7 +870,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/LockfileReset.html#dynamic_local_path_env-instance_method" title="Kettle::Dev::LockfileReset#dynamic_local_path_env (method)">#dynamic_local_path_env</a></span>
       <small>Kettle::Dev::LockfileReset</small>
@@ -839,7 +878,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/VersionBump.html#each_node-class_method" title="Kettle::Dev::VersionBump.each_node (method)">each_node</a></span>
       <small>Kettle::Dev::VersionBump</small>
@@ -847,7 +886,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/VersionBump.html#edits-instance_method" title="Kettle::Dev::VersionBump#edits (method)">#edits</a></span>
       <small>Kettle::Dev::VersionBump</small>
@@ -855,7 +894,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/CIMonitor.html#emit_ci_monitor_event-class_method" title="Kettle::Dev::CIMonitor.emit_ci_monitor_event (method)">emit_ci_monitor_event</a></span>
       <small>Kettle::Dev::CIMonitor</small>
@@ -863,7 +902,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/LockfileReset.html#empty_registry_checksums-instance_method" title="Kettle::Dev::LockfileReset#empty_registry_checksums (method)">#empty_registry_checksums</a></span>
       <small>Kettle::Dev::LockfileReset</small>
@@ -871,7 +910,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/CommitMsg.html#enforce_branch_rule!-class_method" title="Kettle::Dev::CommitMsg.enforce_branch_rule! (method)">enforce_branch_rule!</a></span>
       <small>Kettle::Dev::CommitMsg</small>
@@ -879,7 +918,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/BundlerPinning.html#ensure_latest_stable-class_method" title="Kettle::Dev::BundlerPinning.ensure_latest_stable (method)">ensure_latest_stable</a></span>
       <small>Kettle::Dev::BundlerPinning</small>
@@ -887,7 +926,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ReleaseSecrets/Factory.html#env_config-class_method" title="Kettle::Dev::ReleaseSecrets::Factory.env_config (method)">env_config</a></span>
       <small>Kettle::Dev::ReleaseSecrets::Factory</small>
@@ -895,7 +934,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/Versioning.html#epic_major%3F-class_method" title="Kettle::Dev::Versioning.epic_major? (method)">epic_major?</a></span>
       <small>Kettle::Dev::Versioning</small>
@@ -903,7 +942,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/CIMonitor.html#evaluate_time_limit_gate-class_method" title="Kettle::Dev::CIMonitor.evaluate_time_limit_gate (method)">evaluate_time_limit_gate</a></span>
       <small>Kettle::Dev::CIMonitor</small>
@@ -911,7 +950,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/CIHelpers.html#exclusions-class_method" title="Kettle::Dev::CIHelpers.exclusions (method)">exclusions</a></span>
       <small>Kettle::Dev::CIHelpers</small>
@@ -919,7 +958,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ExitAdapter.html#exit-class_method" title="Kettle::Dev::ExitAdapter.exit (method)">exit</a></span>
       <small>Kettle::Dev::ExitAdapter</small>
@@ -927,7 +966,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/BundlerEnvGuard.html#expected_env_key%3F-class_method" title="Kettle::Dev::BundlerEnvGuard.expected_env_key? (method)">expected_env_key?</a></span>
       <small>Kettle::Dev::BundlerEnvGuard</small>
@@ -935,7 +974,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/PreReleaseCLI/Markdown.html#extract_image_urls_from_files-class_method" title="Kettle::Dev::PreReleaseCLI::Markdown.extract_image_urls_from_files (method)">extract_image_urls_from_files</a></span>
       <small>Kettle::Dev::PreReleaseCLI::Markdown</small>
@@ -943,7 +982,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/PreReleaseCLI/Markdown.html#extract_image_urls_from_text-class_method" title="Kettle::Dev::PreReleaseCLI::Markdown.extract_image_urls_from_text (method)">extract_image_urls_from_text</a></span>
       <small>Kettle::Dev::PreReleaseCLI::Markdown</small>
@@ -951,7 +990,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/CIHelpers.html#failed%3F-class_method" title="Kettle::Dev::CIHelpers.failed? (method)">failed?</a></span>
       <small>Kettle::Dev::CIHelpers</small>
@@ -959,7 +998,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/GitAdapter.html#fetch-instance_method" title="Kettle::Dev::GitAdapter#fetch (method)">#fetch</a></span>
       <small>Kettle::Dev::GitAdapter</small>
@@ -967,7 +1006,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/RubyGemsVersions.html#fetch-class_method" title="Kettle::Dev::RubyGemsVersions.fetch (method)">fetch</a></span>
       <small>Kettle::Dev::RubyGemsVersions</small>
@@ -975,7 +1014,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/MarkdownReferenceValidator/Report.html#file_count-instance_method" title="Kettle::Dev::MarkdownReferenceValidator::Report#file_count (method)">#file_count</a></span>
       <small>Kettle::Dev::MarkdownReferenceValidator::Report</small>
@@ -983,7 +1022,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/VersionBump.html#file_edit-class_method" title="Kettle::Dev::VersionBump.file_edit (method)">file_edit</a></span>
       <small>Kettle::Dev::VersionBump</small>
@@ -991,10 +1030,18 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ReleaseCLI.html#finished_report-instance_method" title="Kettle::Dev::ReleaseCLI#finished_report (method)">#finished_report</a></span>
       <small>Kettle::Dev::ReleaseCLI</small>
+    </div>
+  </li>
+  
+
+  <li class="odd ">
+    <div class="item">
+      <span class='object_link'><a href="Kettle/Dev/ReleaseTag.html#for_version-class_method" title="Kettle::Dev::ReleaseTag.for_version (method)">for_version</a></span>
+      <small>Kettle::Dev::ReleaseTag</small>
     </div>
   </li>
   
@@ -1289,13 +1336,21 @@
 
   <li class="even ">
     <div class="item">
+      <span class='object_link'><a href="Kettle/Dev/ReleaseTag.html#head_commit-class_method" title="Kettle::Dev::ReleaseTag.head_commit (method)">head_commit</a></span>
+      <small>Kettle::Dev::ReleaseTag</small>
+    </div>
+  </li>
+  
+
+  <li class="odd ">
+    <div class="item">
       <span class='object_link'><a href="Kettle/Dev/PreReleaseCLI/HTTP.html#head_ok%3F-class_method" title="Kettle::Dev::PreReleaseCLI::HTTP.head_ok? (method)">head_ok?</a></span>
       <small>Kettle::Dev::PreReleaseCLI::HTTP</small>
     </div>
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ExecutableVersion.html#header-class_method" title="Kettle::Dev::ExecutableVersion.header (method)">header</a></span>
       <small>Kettle::Dev::ExecutableVersion</small>
@@ -1303,7 +1358,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/BundlerPinning.html#held%3F-class_method" title="Kettle::Dev::BundlerPinning.held? (method)">held?</a></span>
       <small>Kettle::Dev::BundlerPinning</small>
@@ -1311,7 +1366,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/BundlerPinning.html#held_reason-class_method" title="Kettle::Dev::BundlerPinning.held_reason (method)">held_reason</a></span>
       <small>Kettle::Dev::BundlerPinning</small>
@@ -1319,7 +1374,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/GitCommitFooter.html#hooks_path_for-class_method" title="Kettle::Dev::GitCommitFooter.hooks_path_for (method)">hooks_path_for</a></span>
       <small>Kettle::Dev::GitCommitFooter</small>
@@ -1327,7 +1382,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ReadmeBackers/Backer.html#image-instance_method" title="Kettle::Dev::ReadmeBackers::Backer#image (method)">#image</a></span>
       <small>Kettle::Dev::ReadmeBackers::Backer</small>
@@ -1335,7 +1390,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/RegistryAvailability/Checker.html#index_lists_version%3F-class_method" title="Kettle::Dev::RegistryAvailability::Checker.index_lists_version? (method)">index_lists_version?</a></span>
       <small>Kettle::Dev::RegistryAvailability::Checker</small>
@@ -1343,7 +1398,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/Rebase/Result.html#initialize-instance_method" title="Kettle::Dev::Rebase::Result#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::Rebase::Result</small>
@@ -1351,7 +1406,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/BumpCLI.html#initialize-instance_method" title="Kettle::Dev::BumpCLI#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::BumpCLI</small>
@@ -1359,7 +1414,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/DvcsCLI.html#initialize-instance_method" title="Kettle::Dev::DvcsCLI#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::DvcsCLI</small>
@@ -1367,7 +1422,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ResetCLI.html#initialize-instance_method" title="Kettle::Dev::ResetCLI#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::ResetCLI</small>
@@ -1375,7 +1430,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/CIRateLimitError.html#initialize-instance_method" title="Kettle::Dev::CIRateLimitError#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::CIRateLimitError</small>
@@ -1383,7 +1438,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/RebaseCLI.html#initialize-instance_method" title="Kettle::Dev::RebaseCLI#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::RebaseCLI</small>
@@ -1391,7 +1446,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/GitAdapter.html#initialize-instance_method" title="Kettle::Dev::GitAdapter#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::GitAdapter</small>
@@ -1399,7 +1454,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ReleaseCLI.html#initialize-instance_method" title="Kettle::Dev::ReleaseCLI#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::ReleaseCLI</small>
@@ -1407,7 +1462,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ReleaseCLI/ReleaseCandidate.html#initialize-instance_method" title="Kettle::Dev::ReleaseCLI::ReleaseCandidate#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::ReleaseCLI::ReleaseCandidate</small>
@@ -1415,7 +1470,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/VersionBump.html#initialize-instance_method" title="Kettle::Dev::VersionBump#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::VersionBump</small>
@@ -1423,7 +1478,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ChangelogCLI.html#initialize-instance_method" title="Kettle::Dev::ChangelogCLI#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::ChangelogCLI</small>
@@ -1431,7 +1486,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/CacheProgress.html#initialize-instance_method" title="Kettle::Dev::CacheProgress#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::CacheProgress</small>
@@ -1439,7 +1494,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/LockfileReset.html#initialize-instance_method" title="Kettle::Dev::LockfileReset#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::LockfileReset</small>
@@ -1447,7 +1502,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ProbeDispatch/Server.html#initialize-instance_method" title="Kettle::Dev::ProbeDispatch::Server#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::ProbeDispatch::Server</small>
@@ -1455,7 +1510,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ReadmeBackers/Backer.html#initialize-instance_method" title="Kettle::Dev::ReadmeBackers::Backer#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::ReadmeBackers::Backer</small>
@@ -1463,7 +1518,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ReadmeBackers.html#initialize-instance_method" title="Kettle::Dev::ReadmeBackers#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::ReadmeBackers</small>
@@ -1471,7 +1526,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/PreReleaseCLI/ImageUrlCache.html#initialize-instance_method" title="Kettle::Dev::PreReleaseCLI::ImageUrlCache#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::PreReleaseCLI::ImageUrlCache</small>
@@ -1479,7 +1534,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/PreReleaseCLI.html#initialize-instance_method" title="Kettle::Dev::PreReleaseCLI#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::PreReleaseCLI</small>
@@ -1487,7 +1542,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ReleaseSecrets/BrokerClient.html#initialize-instance_method" title="Kettle::Dev::ReleaseSecrets::BrokerClient#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::ReleaseSecrets::BrokerClient</small>
@@ -1495,7 +1550,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ReleaseSecrets/OnePassword.html#initialize-instance_method" title="Kettle::Dev::ReleaseSecrets::OnePassword#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::ReleaseSecrets::OnePassword</small>
@@ -1503,7 +1558,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/GemSourceProbe.html#initialize-instance_method" title="Kettle::Dev::GemSourceProbe#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::GemSourceProbe</small>
@@ -1511,7 +1566,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/GitCommitFooter.html#initialize-instance_method" title="Kettle::Dev::GitCommitFooter#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::GitCommitFooter</small>
@@ -1519,7 +1574,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ChangelogEntryAdder.html#initialize-instance_method" title="Kettle::Dev::ChangelogEntryAdder#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::ChangelogEntryAdder</small>
@@ -1527,7 +1582,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/RegistryAvailability/Poller.html#initialize-instance_method" title="Kettle::Dev::RegistryAvailability::Poller#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::RegistryAvailability::Poller</small>
@@ -1535,7 +1590,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ReleaseGraphContract.html#initialize-instance_method" title="Kettle::Dev::ReleaseGraphContract#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::ReleaseGraphContract</small>
@@ -1543,7 +1598,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ReleaseSecretsDoctor.html#initialize-instance_method" title="Kettle::Dev::ReleaseSecretsDoctor#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::ReleaseSecretsDoctor</small>
@@ -1551,7 +1606,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/InteractiveReleaseCommand.html#initialize-instance_method" title="Kettle::Dev::InteractiveReleaseCommand#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::InteractiveReleaseCommand</small>
@@ -1559,7 +1614,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/MarkdownReferenceValidator.html#initialize-instance_method" title="Kettle::Dev::MarkdownReferenceValidator#initialize (method)">#initialize</a></span>
       <small>Kettle::Dev::MarkdownReferenceValidator</small>
@@ -1567,7 +1622,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/BundlerPinning.html#install_stable-class_method" title="Kettle::Dev::BundlerPinning.install_stable (method)">install_stable</a></span>
       <small>Kettle::Dev::BundlerPinning</small>
@@ -1575,7 +1630,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev.html#install_tasks-class_method" title="Kettle::Dev.install_tasks (method)">install_tasks</a></span>
       <small>Kettle::Dev</small>
@@ -1583,7 +1638,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ReleaseCLI/ReleaseCandidate.html#installed_before-instance_method" title="Kettle::Dev::ReleaseCLI::ReleaseCandidate#installed_before (method)">#installed_before</a></span>
       <small>Kettle::Dev::ReleaseCLI::ReleaseCandidate</small>
@@ -1591,7 +1646,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/BundlerPinning.html#installed_rubygems-class_method" title="Kettle::Dev::BundlerPinning.installed_rubygems (method)">installed_rubygems</a></span>
       <small>Kettle::Dev::BundlerPinning</small>
@@ -1599,7 +1654,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/BundlerPinning.html#installed_stable-class_method" title="Kettle::Dev::BundlerPinning.installed_stable (method)">installed_stable</a></span>
       <small>Kettle::Dev::BundlerPinning</small>
@@ -1607,7 +1662,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/RegistryAvailability/Poller.html#interval-instance_method" title="Kettle::Dev::RegistryAvailability::Poller#interval (method)">#interval</a></span>
       <small>Kettle::Dev::RegistryAvailability::Poller</small>
@@ -1615,7 +1670,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/MarkdownReferenceValidator/Report.html#issues-instance_method" title="Kettle::Dev::MarkdownReferenceValidator::Report#issues (method)">#issues</a></span>
       <small>Kettle::Dev::MarkdownReferenceValidator::Report</small>
@@ -1623,7 +1678,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ReleaseSecrets/Provider.html#keepalive!-instance_method" title="Kettle::Dev::ReleaseSecrets::Provider#keepalive! (method)">#keepalive!</a></span>
       <small>Kettle::Dev::ReleaseSecrets::Provider</small>
@@ -1631,7 +1686,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ReleaseSecrets/BrokerClient.html#keepalive!-instance_method" title="Kettle::Dev::ReleaseSecrets::BrokerClient#keepalive! (method)">#keepalive!</a></span>
       <small>Kettle::Dev::ReleaseSecrets::BrokerClient</small>
@@ -1639,7 +1694,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ReleaseSecrets/OnePassword.html#keepalive!-instance_method" title="Kettle::Dev::ReleaseSecrets::OnePassword#keepalive! (method)">#keepalive!</a></span>
       <small>Kettle::Dev::ReleaseSecrets::OnePassword</small>
@@ -1647,7 +1702,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/CIMonitor.html#keepalive_interval-class_method" title="Kettle::Dev::CIMonitor.keepalive_interval (method)">keepalive_interval</a></span>
       <small>Kettle::Dev::CIMonitor</small>
@@ -1655,7 +1710,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ReleaseSecrets/Provider.html#keepalive_required%3F-instance_method" title="Kettle::Dev::ReleaseSecrets::Provider#keepalive_required? (method)">#keepalive_required?</a></span>
       <small>Kettle::Dev::ReleaseSecrets::Provider</small>
@@ -1663,7 +1718,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ReleaseSecrets/BrokerClient.html#keepalive_required%3F-instance_method" title="Kettle::Dev::ReleaseSecrets::BrokerClient#keepalive_required? (method)">#keepalive_required?</a></span>
       <small>Kettle::Dev::ReleaseSecrets::BrokerClient</small>
@@ -1671,7 +1726,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ReleaseSecrets/OnePassword.html#keepalive_required%3F-instance_method" title="Kettle::Dev::ReleaseSecrets::OnePassword#keepalive_required? (method)">#keepalive_required?</a></span>
       <small>Kettle::Dev::ReleaseSecrets::OnePassword</small>
@@ -1679,7 +1734,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/CIMonitor.html#keepalive_timer-class_method" title="Kettle::Dev::CIMonitor.keepalive_timer (method)">keepalive_timer</a></span>
       <small>Kettle::Dev::CIMonitor</small>
@@ -1687,7 +1742,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/RegistryAvailability/Watch.html#key-instance_method" title="Kettle::Dev::RegistryAvailability::Watch#key (method)">#key</a></span>
       <small>Kettle::Dev::RegistryAvailability::Watch</small>
@@ -1695,7 +1750,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/KlocBadge.html#kloc_from_changelog_section-class_method" title="Kettle::Dev::KlocBadge.kloc_from_changelog_section (method)">kloc_from_changelog_section</a></span>
       <small>Kettle::Dev::KlocBadge</small>
@@ -1703,7 +1758,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/KlocBadge.html#kloc_from_coverage_json-class_method" title="Kettle::Dev::KlocBadge.kloc_from_coverage_json (method)">kloc_from_coverage_json</a></span>
       <small>Kettle::Dev::KlocBadge</small>
@@ -1711,7 +1766,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/CIHelpers.html#latest_repository_workflow_run-class_method" title="Kettle::Dev::CIHelpers.latest_repository_workflow_run (method)">latest_repository_workflow_run</a></span>
       <small>Kettle::Dev::CIHelpers</small>
@@ -1719,7 +1774,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/CIHelpers.html#latest_run-class_method" title="Kettle::Dev::CIHelpers.latest_run (method)">latest_run</a></span>
       <small>Kettle::Dev::CIHelpers</small>
@@ -1727,7 +1782,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/CIHelpers.html#latest_runs_for_head-class_method" title="Kettle::Dev::CIHelpers.latest_runs_for_head (method)">latest_runs_for_head</a></span>
       <small>Kettle::Dev::CIHelpers</small>
@@ -1735,7 +1790,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/MarkdownReferenceValidator/Issue.html#line-instance_method" title="Kettle::Dev::MarkdownReferenceValidator::Issue#line (method)">#line</a></span>
       <small>Kettle::Dev::MarkdownReferenceValidator::Issue</small>
@@ -1743,7 +1798,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/KlocBadge.html#lines_from_coverage_data-class_method" title="Kettle::Dev::KlocBadge.lines_from_coverage_data (method)">lines_from_coverage_data</a></span>
       <small>Kettle::Dev::KlocBadge</small>
@@ -1751,7 +1806,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/KlocBadge.html#lines_from_coverage_json-class_method" title="Kettle::Dev::KlocBadge.lines_from_coverage_json (method)">lines_from_coverage_json</a></span>
       <small>Kettle::Dev::KlocBadge</small>
@@ -1759,7 +1814,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/CacheProgress.html#live-instance_method" title="Kettle::Dev::CacheProgress#live (method)">#live</a></span>
       <small>Kettle::Dev::CacheProgress</small>
@@ -1767,7 +1822,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/CacheProgress.html#live_count-instance_method" title="Kettle::Dev::CacheProgress#live_count (method)">#live_count</a></span>
       <small>Kettle::Dev::CacheProgress</small>
@@ -1775,7 +1830,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/GemSpecReader.html#load-class_method" title="Kettle::Dev::GemSpecReader.load (method)">load</a></span>
       <small>Kettle::Dev::GemSpecReader</small>
@@ -1783,7 +1838,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/GitCommitFooter.html#local_hooks_dir-class_method" title="Kettle::Dev::GitCommitFooter.local_hooks_dir (method)">local_hooks_dir</a></span>
       <small>Kettle::Dev::GitCommitFooter</small>
@@ -1791,7 +1846,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/LockfileReset.html#local_path_env_value%3F-instance_method" title="Kettle::Dev::LockfileReset#local_path_env_value? (method)">#local_path_env_value?</a></span>
       <small>Kettle::Dev::LockfileReset</small>
@@ -1799,7 +1854,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/LockfileReset.html#local_path_remote%3F-class_method" title="Kettle::Dev::LockfileReset.local_path_remote? (method)">local_path_remote?</a></span>
       <small>Kettle::Dev::LockfileReset</small>
@@ -1807,7 +1862,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/LockfileReset.html#local_path_remote_at-instance_method" title="Kettle::Dev::LockfileReset#local_path_remote_at (method)">#local_path_remote_at</a></span>
       <small>Kettle::Dev::LockfileReset</small>
@@ -1815,7 +1870,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/LockfileReset.html#local_path_remote_lines-instance_method" title="Kettle::Dev::LockfileReset#local_path_remote_lines (method)">#local_path_remote_lines</a></span>
       <small>Kettle::Dev::LockfileReset</small>
@@ -1823,7 +1878,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/LockfileReset.html#local_path_remote_lines_from_source-class_method" title="Kettle::Dev::LockfileReset.local_path_remote_lines_from_source (method)">local_path_remote_lines_from_source</a></span>
       <small>Kettle::Dev::LockfileReset</small>
@@ -1831,7 +1886,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ReleaseGraphContract.html#local_path_roots-instance_method" title="Kettle::Dev::ReleaseGraphContract#local_path_roots (method)">#local_path_roots</a></span>
       <small>Kettle::Dev::ReleaseGraphContract</small>
@@ -1839,7 +1894,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/ReleaseGraphContract.html#local_paths%3F-instance_method" title="Kettle::Dev::ReleaseGraphContract#local_paths? (method)">#local_paths?</a></span>
       <small>Kettle::Dev::ReleaseGraphContract</small>
@@ -1847,7 +1902,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/MarkdownReferenceValidator/Report.html#local_target_count-instance_method" title="Kettle::Dev::MarkdownReferenceValidator::Report#local_target_count (method)">#local_target_count</a></span>
       <small>Kettle::Dev::MarkdownReferenceValidator::Report</small>
@@ -1855,7 +1910,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/LockfileReset.html#lockfile_path_for-instance_method" title="Kettle::Dev::LockfileReset#lockfile_path_for (method)">#lockfile_path_for</a></span>
       <small>Kettle::Dev::LockfileReset</small>
@@ -1863,7 +1918,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/LockfileReset.html#lockfile_paths-instance_method" title="Kettle::Dev::LockfileReset#lockfile_paths (method)">#lockfile_paths</a></span>
       <small>Kettle::Dev::LockfileReset</small>
@@ -1871,7 +1926,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/LockfileReset.html#lockfile_paths_for-instance_method" title="Kettle::Dev::LockfileReset#lockfile_paths_for (method)">#lockfile_paths_for</a></span>
       <small>Kettle::Dev::LockfileReset</small>
@@ -1879,7 +1934,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/LockfileReset.html#lockfile_platforms-instance_method" title="Kettle::Dev::LockfileReset#lockfile_platforms (method)">#lockfile_platforms</a></span>
       <small>Kettle::Dev::LockfileReset</small>
@@ -1887,7 +1942,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/GitAdapter.html#ls_files-instance_method" title="Kettle::Dev::GitAdapter#ls_files (method)">#ls_files</a></span>
       <small>Kettle::Dev::GitAdapter</small>
@@ -1895,7 +1950,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/RubyGemsVersions.html#mark_released-class_method" title="Kettle::Dev::RubyGemsVersions.mark_released (method)">mark_released</a></span>
       <small>Kettle::Dev::RubyGemsVersions</small>
@@ -1903,7 +1958,7 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/RubyGemsVersions.html#marker_path-class_method" title="Kettle::Dev::RubyGemsVersions.marker_path (method)">marker_path</a></span>
       <small>Kettle::Dev::RubyGemsVersions</small>
@@ -1911,7 +1966,7 @@
   </li>
   
 
-  <li class="even ">
+  <li class="odd ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/Rebase/Result.html#message-instance_method" title="Kettle::Dev::Rebase::Result#message (method)">#message</a></span>
       <small>Kettle::Dev::Rebase::Result</small>
@@ -1919,10 +1974,18 @@
   </li>
   
 
-  <li class="odd ">
+  <li class="even ">
     <div class="item">
       <span class='object_link'><a href="Kettle/Dev/MarkdownReferenceValidator/Issue.html#message-instance_method" title="Kettle::Dev::MarkdownReferenceValidator::Issue#message (method)">#message</a></span>
       <small>Kettle::Dev::MarkdownReferenceValidator::Issue</small>
+    </div>
+  </li>
+  
+
+  <li class="odd ">
+    <div class="item">
+      <span class='object_link'><a href="Kettle/Dev/ReleaseTag.html#mismatch_message-class_method" title="Kettle::Dev::ReleaseTag.mismatch_message (method)">mismatch_message</a></span>
+      <small>Kettle::Dev::ReleaseTag</small>
     </div>
   </li>
   
@@ -1993,8 +2056,24 @@
 
   <li class="even ">
     <div class="item">
+      <span class='object_link'><a href="Kettle/Dev/ReleaseTag.html#namespace-class_method" title="Kettle::Dev::ReleaseTag.namespace (method)">namespace</a></span>
+      <small>Kettle::Dev::ReleaseTag</small>
+    </div>
+  </li>
+  
+
+  <li class="odd ">
+    <div class="item">
       <span class='object_link'><a href="Kettle/Dev/Rebase.html#nested%3F-class_method" title="Kettle::Dev::Rebase.nested? (method)">nested?</a></span>
       <small>Kettle::Dev::Rebase</small>
+    </div>
+  </li>
+  
+
+  <li class="even ">
+    <div class="item">
+      <span class='object_link'><a href="Kettle/Dev/ReleaseTag.html#nested_in_repository%3F-class_method" title="Kettle::Dev::ReleaseTag.nested_in_repository? (method)">nested_in_repository?</a></span>
+      <small>Kettle::Dev::ReleaseTag</small>
     </div>
   </li>
   

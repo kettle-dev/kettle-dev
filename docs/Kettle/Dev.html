@@ -1,18 +1,31 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
 <title>
   Module: Kettle::Dev
   
     &mdash; Documentation by YARD 0.9.45
   
 </title>
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("theme");
+      if (t === "light" || t === "dark") {
+        document.documentElement.setAttribute("data-theme", t);
+      }
+    } catch (e) {}
+  })();
+</script>
 
   <link rel="stylesheet" href="../css/style.css" type="text/css">
 
   <link rel="stylesheet" href="../css/common.css" type="text/css">
+
+  <link rel="stylesheet" href="../css/yard_galtzo.css" type="text/css">
 
 <script type="text/javascript">
   pathId = "Kettle::Dev";
@@ -24,19 +37,81 @@
 
   <script type="text/javascript" charset="utf-8" src="../js/app.js"></script>
 
+  <script type="text/javascript" charset="utf-8" src="../js/yard_galtzo.js"></script>
+
 
   </head>
-  <body>
+  <body class="yard-galtzo-page">
     <div id="main_progress" aria-hidden="true"></div>
 
-    <div class="nav_wrap">
-      <iframe id="nav" src="../class_list.html?1"></iframe>
-      <div id="resizer"></div>
-    </div>
+    <header class="yard-galtzo-header" role="banner">
+  <div class="yard-galtzo-header-bar">
+    <a class="yard-galtzo-wordmark" href="https://galtzo.com">
+      <span class="yard-galtzo-wordmark-mark" aria-hidden="true">G</span>
+      <span>Galtzo FLOSS</span>
+    </a>
 
-    <div id="main" tabindex="-1">
-      <div id="header">
-        <div id="menu">
+    <button type="button" class="yard-galtzo-menu-toggle" aria-expanded="false" aria-controls="yard-galtzo-menu" aria-label="Menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="yard-galtzo-icon-open" d="M4 7h16M4 12h16M4 17h16"/><path class="yard-galtzo-icon-close" d="M6 6l12 12M18 6L6 18"/></g></svg>
+    </button>
+
+    <div class="yard-galtzo-menu" id="yard-galtzo-menu">
+      <nav class="yard-galtzo-nav" aria-label="Galtzo navigation">
+        
+          <a
+            href="https://galtzo.com"
+            class=""
+            
+          >Galtzo</a>
+        
+          <a
+            href="../index.html"
+            class="is-active"
+            aria-current="page"
+          >Docs</a>
+        
+          <a
+            href="https://github.com/galtzo-floss"
+            class=""
+            
+          >GitHub</a>
+        
+          <a
+            href="https://rubygems.org/profiles/pboling"
+            class=""
+            
+          >RubyGems</a>
+        
+          <a
+            href="https://discord.gg/3qme4XHNKN"
+            class=""
+            
+          >Discord</a>
+        
+      </nav>
+
+      <div class="yard-galtzo-theme-switch" role="group" aria-label="Color theme">
+        <button type="button" class="yard-galtzo-theme-btn is-active" data-galtzo-theme-choice="system" aria-pressed="true">System</button>
+        <button type="button" class="yard-galtzo-theme-btn" data-galtzo-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" class="yard-galtzo-theme-btn" data-galtzo-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </div>
+
+  
+  
+</header>
+
+
+    <div class="yard-galtzo-workspace">
+      <div class="nav_wrap">
+        <iframe id="nav" title="Documentation navigation" src="../class_list.html?1"></iframe>
+        <div id="resizer"></div>
+      </div>
+
+      <div id="main" tabindex="-1">
+        <div id="header">
+          <div id="menu">
   
     <a href="../_index.html">Index (D)</a> &raquo;
     <span class='title'><span class='object_link'><a href="../Kettle.html" title="Kettle (module)">Kettle</a></span></span>
@@ -45,7 +120,7 @@
   
 </div>
 
-        <div id="search">
+          <div id="search">
   
     <a class="full_list_link" id="class_list_link"
         href="../class_list.html">
@@ -58,10 +133,10 @@
     </a>
   
 </div>
-        <div class="clear"></div>
-      </div>
+          <div class="clear"></div>
+        </div>
 
-      <div id="content"><h1>Module: Kettle::Dev
+        <div id="content"><h1>Module: Kettle::Dev
   
   
   
@@ -81,7 +156,7 @@
   <dl>
     <dt>Defined in:</dt>
     <dd>lib/kettle/dev.rb<span class="defines">,<br>
-  lib/kettle/dev/paths.rb,<br> lib/kettle/dev/rebase.rb,<br> lib/kettle/dev/version.rb,<br> lib/kettle/dev/bump_cli.rb,<br> lib/kettle/dev/dvcs_cli.rb,<br> lib/kettle/dev/reset_cli.rb,<br> lib/kettle/dev/ci_helpers.rb,<br> lib/kettle/dev/ci_monitor.rb,<br> lib/kettle/dev/commit_msg.rb,<br> lib/kettle/dev/kloc_badge.rb,<br> lib/kettle/dev/rebase_cli.rb,<br> lib/kettle/dev/versioning.rb,<br> lib/kettle/dev/git_adapter.rb,<br> lib/kettle/dev/release_cli.rb,<br> lib/kettle/dev/exit_adapter.rb,<br> lib/kettle/dev/version_bump.rb,<br> lib/kettle/dev/changelog_cli.rb,<br> lib/kettle/dev/input_adapter.rb,<br> lib/kettle/dev/tasks/ci_task.rb,<br> lib/kettle/dev/cache_progress.rb,<br> lib/kettle/dev/lockfile_reset.rb,<br> lib/kettle/dev/probe_dispatch.rb,<br> lib/kettle/dev/readme_backers.rb,<br> lib/kettle/dev/bundler_pinning.rb,<br> lib/kettle/dev/gem_spec_reader.rb,<br> lib/kettle/dev/pre_release_cli.rb,<br> lib/kettle/dev/release_secrets.rb,<br> lib/kettle/dev/gem_source_probe.rb,<br> lib/kettle/dev/gha_sha_pins_cli.rb,<br> lib/kettle/dev/release_notifier.rb,<br> lib/kettle/dev/bundler_env_guard.rb,<br> lib/kettle/dev/git_commit_footer.rb,<br> lib/kettle/dev/executable_version.rb,<br> lib/kettle/dev/ruby_gems_versions.rb,<br> lib/kettle/dev/changelog_entry_adder.rb,<br> lib/kettle/dev/registry_availability.rb,<br> lib/kettle/dev/open_collective_config.rb,<br> lib/kettle/dev/release_graph_contract.rb,<br> lib/kettle/dev/release_secrets_doctor.rb,<br> lib/kettle/dev/interactive_release_command.rb,<br> lib/kettle/dev/markdown_reference_validator.rb</span>
+  lib/kettle/dev/paths.rb,<br> lib/kettle/dev/rebase.rb,<br> lib/kettle/dev/version.rb,<br> lib/kettle/dev/bump_cli.rb,<br> lib/kettle/dev/dvcs_cli.rb,<br> lib/kettle/dev/reset_cli.rb,<br> lib/kettle/dev/ci_helpers.rb,<br> lib/kettle/dev/ci_monitor.rb,<br> lib/kettle/dev/commit_msg.rb,<br> lib/kettle/dev/kloc_badge.rb,<br> lib/kettle/dev/rebase_cli.rb,<br> lib/kettle/dev/versioning.rb,<br> lib/kettle/dev/git_adapter.rb,<br> lib/kettle/dev/release_cli.rb,<br> lib/kettle/dev/release_tag.rb,<br> lib/kettle/dev/exit_adapter.rb,<br> lib/kettle/dev/version_bump.rb,<br> lib/kettle/dev/changelog_cli.rb,<br> lib/kettle/dev/input_adapter.rb,<br> lib/kettle/dev/tasks/ci_task.rb,<br> lib/kettle/dev/cache_progress.rb,<br> lib/kettle/dev/lockfile_reset.rb,<br> lib/kettle/dev/probe_dispatch.rb,<br> lib/kettle/dev/readme_backers.rb,<br> lib/kettle/dev/bundler_pinning.rb,<br> lib/kettle/dev/gem_spec_reader.rb,<br> lib/kettle/dev/pre_release_cli.rb,<br> lib/kettle/dev/release_secrets.rb,<br> lib/kettle/dev/gem_source_probe.rb,<br> lib/kettle/dev/gha_sha_pins_cli.rb,<br> lib/kettle/dev/release_notifier.rb,<br> lib/kettle/dev/bundler_env_guard.rb,<br> lib/kettle/dev/git_commit_footer.rb,<br> lib/kettle/dev/executable_version.rb,<br> lib/kettle/dev/ruby_gems_versions.rb,<br> lib/kettle/dev/changelog_entry_adder.rb,<br> lib/kettle/dev/registry_availability.rb,<br> lib/kettle/dev/open_collective_config.rb,<br> lib/kettle/dev/release_graph_contract.rb,<br> lib/kettle/dev/release_secrets_doctor.rb,<br> lib/kettle/dev/interactive_release_command.rb,<br> lib/kettle/dev/markdown_reference_validator.rb</span>
 
 </dd>
   </dl>
@@ -92,7 +167,7 @@
 <p class="children">
   
     
-      <strong class="modules">Modules:</strong> <span class='object_link'><a href="Dev/BundlerEnvGuard.html" title="Kettle::Dev::BundlerEnvGuard (module)">BundlerEnvGuard</a></span>, <span class='object_link'><a href="Dev/BundlerPinning.html" title="Kettle::Dev::BundlerPinning (module)">BundlerPinning</a></span>, <span class='object_link'><a href="Dev/CIHelpers.html" title="Kettle::Dev::CIHelpers (module)">CIHelpers</a></span>, <span class='object_link'><a href="Dev/CIMonitor.html" title="Kettle::Dev::CIMonitor (module)">CIMonitor</a></span>, <span class='object_link'><a href="Dev/CommitMsg.html" title="Kettle::Dev::CommitMsg (module)">CommitMsg</a></span>, <span class='object_link'><a href="Dev/ExecutableVersion.html" title="Kettle::Dev::ExecutableVersion (module)">ExecutableVersion</a></span>, <span class='object_link'><a href="Dev/ExitAdapter.html" title="Kettle::Dev::ExitAdapter (module)">ExitAdapter</a></span>, <span class='object_link'><a href="Dev/InputAdapter.html" title="Kettle::Dev::InputAdapter (module)">InputAdapter</a></span>, <span class='object_link'><a href="Dev/KlocBadge.html" title="Kettle::Dev::KlocBadge (module)">KlocBadge</a></span>, <span class='object_link'><a href="Dev/OpenCollectiveConfig.html" title="Kettle::Dev::OpenCollectiveConfig (module)">OpenCollectiveConfig</a></span>, <span class='object_link'><a href="Dev/Paths.html" title="Kettle::Dev::Paths (module)">Paths</a></span>, <span class='object_link'><a href="Dev/ProbeDispatch.html" title="Kettle::Dev::ProbeDispatch (module)">ProbeDispatch</a></span>, <span class='object_link'><a href="Dev/Rebase.html" title="Kettle::Dev::Rebase (module)">Rebase</a></span>, <span class='object_link'><a href="Dev/RegistryAvailability.html" title="Kettle::Dev::RegistryAvailability (module)">RegistryAvailability</a></span>, <span class='object_link'><a href="Dev/ReleaseNotifier.html" title="Kettle::Dev::ReleaseNotifier (module)">ReleaseNotifier</a></span>, <span class='object_link'><a href="Dev/ReleaseSecrets.html" title="Kettle::Dev::ReleaseSecrets (module)">ReleaseSecrets</a></span>, <span class='object_link'><a href="Dev/RubyGemsVersions.html" title="Kettle::Dev::RubyGemsVersions (module)">RubyGemsVersions</a></span>, <span class='object_link'><a href="Dev/Tasks.html" title="Kettle::Dev::Tasks (module)">Tasks</a></span>, <span class='object_link'><a href="Dev/Version.html" title="Kettle::Dev::Version (module)">Version</a></span>, <span class='object_link'><a href="Dev/Versioning.html" title="Kettle::Dev::Versioning (module)">Versioning</a></span>
+      <strong class="modules">Modules:</strong> <span class='object_link'><a href="Dev/BundlerEnvGuard.html" title="Kettle::Dev::BundlerEnvGuard (module)">BundlerEnvGuard</a></span>, <span class='object_link'><a href="Dev/BundlerPinning.html" title="Kettle::Dev::BundlerPinning (module)">BundlerPinning</a></span>, <span class='object_link'><a href="Dev/CIHelpers.html" title="Kettle::Dev::CIHelpers (module)">CIHelpers</a></span>, <span class='object_link'><a href="Dev/CIMonitor.html" title="Kettle::Dev::CIMonitor (module)">CIMonitor</a></span>, <span class='object_link'><a href="Dev/CommitMsg.html" title="Kettle::Dev::CommitMsg (module)">CommitMsg</a></span>, <span class='object_link'><a href="Dev/ExecutableVersion.html" title="Kettle::Dev::ExecutableVersion (module)">ExecutableVersion</a></span>, <span class='object_link'><a href="Dev/ExitAdapter.html" title="Kettle::Dev::ExitAdapter (module)">ExitAdapter</a></span>, <span class='object_link'><a href="Dev/InputAdapter.html" title="Kettle::Dev::InputAdapter (module)">InputAdapter</a></span>, <span class='object_link'><a href="Dev/KlocBadge.html" title="Kettle::Dev::KlocBadge (module)">KlocBadge</a></span>, <span class='object_link'><a href="Dev/OpenCollectiveConfig.html" title="Kettle::Dev::OpenCollectiveConfig (module)">OpenCollectiveConfig</a></span>, <span class='object_link'><a href="Dev/Paths.html" title="Kettle::Dev::Paths (module)">Paths</a></span>, <span class='object_link'><a href="Dev/ProbeDispatch.html" title="Kettle::Dev::ProbeDispatch (module)">ProbeDispatch</a></span>, <span class='object_link'><a href="Dev/Rebase.html" title="Kettle::Dev::Rebase (module)">Rebase</a></span>, <span class='object_link'><a href="Dev/RegistryAvailability.html" title="Kettle::Dev::RegistryAvailability (module)">RegistryAvailability</a></span>, <span class='object_link'><a href="Dev/ReleaseNotifier.html" title="Kettle::Dev::ReleaseNotifier (module)">ReleaseNotifier</a></span>, <span class='object_link'><a href="Dev/ReleaseSecrets.html" title="Kettle::Dev::ReleaseSecrets (module)">ReleaseSecrets</a></span>, <span class='object_link'><a href="Dev/ReleaseTag.html" title="Kettle::Dev::ReleaseTag (module)">ReleaseTag</a></span>, <span class='object_link'><a href="Dev/RubyGemsVersions.html" title="Kettle::Dev::RubyGemsVersions (module)">RubyGemsVersions</a></span>, <span class='object_link'><a href="Dev/Tasks.html" title="Kettle::Dev::Tasks (module)">Tasks</a></span>, <span class='object_link'><a href="Dev/Version.html" title="Kettle::Dev::Version (module)">Version</a></span>, <span class='object_link'><a href="Dev/Versioning.html" title="Kettle::Dev::Versioning (module)">Versioning</a></span>
     
   
     
@@ -665,12 +740,12 @@ Accepts false, n, no, 0 (any case).</p>
       <pre class="lines">
 
 
-177
 178
-179</pre>
+179
+180</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev.rb', line 177</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev.rb', line 178</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_defaults'>defaults</span>
   <span class='ivar'>@defaults</span>
@@ -762,7 +837,6 @@ Controlled by KETTLE_DEV_DEBUG=true.</p>
       <pre class="lines">
 
 
-141
 142
 143
 144
@@ -770,10 +844,11 @@ Controlled by KETTLE_DEV_DEBUG=true.</p>
 146
 147
 148
-149</pre>
+149
+150</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev.rb', line 141</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev.rb', line 142</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_debug_error'>debug_error</span><span class='lparen'>(</span><span class='id identifier rubyid_error'>error</span><span class='comma'>,</span> <span class='id identifier rubyid_context'>context</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='comma'>,</span> <span class='label'>backtrace:</span> <span class='kw'>true</span><span class='rparen'>)</span>
   <span class='kw'>return</span> <span class='kw'>unless</span> <span class='const'><span class='object_link'><a href="#DEBUGGING-constant" title="Kettle::Dev::DEBUGGING (constant)">DEBUGGING</a></span></span>
@@ -830,17 +905,17 @@ Controlled by KETTLE_DEV_DEBUG=true.</p>
       <pre class="lines">
 
 
-155
 156
 157
 158
 159
 160
 161
-162</pre>
+162
+163</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev.rb', line 155</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev.rb', line 156</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_debug_log'>debug_log</span><span class='lparen'>(</span><span class='id identifier rubyid_msg'>msg</span><span class='comma'>,</span> <span class='id identifier rubyid_context'>context</span> <span class='op'>=</span> <span class='kw'>nil</span><span class='rparen'>)</span>
   <span class='kw'>return</span> <span class='kw'>unless</span> <span class='const'><span class='object_link'><a href="#DEBUGGING-constant" title="Kettle::Dev::DEBUGGING (constant)">DEBUGGING</a></span></span>
@@ -893,12 +968,12 @@ Controlled by KETTLE_DEV_DEBUG=true.</p>
       <pre class="lines">
 
 
-198
 199
-200</pre>
+200
+201</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev.rb', line 198</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev.rb', line 199</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_default_registered?'>default_registered?</span><span class='lparen'>(</span><span class='id identifier rubyid_task_name'>task_name</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_defaults'>defaults</span><span class='period'>.</span><span class='id identifier rubyid_include?'>include?</span><span class='lparen'>(</span><span class='id identifier rubyid_task_name'>task_name</span><span class='period'>.</span><span class='id identifier rubyid_to_s'>to_s</span><span class='rparen'>)</span>
@@ -923,14 +998,14 @@ Controlled by KETTLE_DEV_DEBUG=true.</p>
       <pre class="lines">
 
 
-112
 113
 114
 115
-116</pre>
+116
+117</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev.rb', line 112</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev.rb', line 113</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_display_path'>display_path</span><span class='lparen'>(</span><span class='id identifier rubyid_path'>path</span><span class='rparen'>)</span>
   <span class='kw'>return</span> <span class='id identifier rubyid_path'>path</span> <span class='kw'>if</span> <span class='id identifier rubyid_path'>path</span><span class='period'>.</span><span class='id identifier rubyid_nil?'>nil?</span>
@@ -957,14 +1032,14 @@ Controlled by KETTLE_DEV_DEBUG=true.</p>
       <pre class="lines">
 
 
-118
 119
 120
 121
-122</pre>
+122
+123</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev.rb', line 118</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev.rb', line 119</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_display_text'>display_text</span><span class='lparen'>(</span><span class='id identifier rubyid_text'>text</span><span class='rparen'>)</span>
   <span class='kw'>return</span> <span class='id identifier rubyid_text'>text</span> <span class='kw'>if</span> <span class='id identifier rubyid_text'>text</span><span class='period'>.</span><span class='id identifier rubyid_nil?'>nil?</span>
@@ -1004,14 +1079,14 @@ gem-shipped rakelib directory so host projects get tasks from this gem.</p>
       <pre class="lines">
 
 
-169
 170
 171
 172
-173</pre>
+173
+174</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev.rb', line 169</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev.rb', line 170</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_install_tasks'>install_tasks</span>
   <span class='id identifier rubyid_linting_tasks'>linting_tasks</span>
@@ -1081,7 +1156,6 @@ Also enhances the :default task immediately if it exists.</p>
       <pre class="lines">
 
 
-183
 184
 185
 186
@@ -1094,10 +1168,11 @@ Also enhances the :default task immediately if it exists.</p>
 193
 194
 195
-196</pre>
+196
+197</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev.rb', line 183</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev.rb', line 184</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_register_default'>register_default</span><span class='lparen'>(</span><span class='id identifier rubyid_task_name'>task_name</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_task_name'>task_name</span> <span class='op'>=</span> <span class='id identifier rubyid_task_name'>task_name</span><span class='period'>.</span><span class='id identifier rubyid_to_s'>to_s</span>
@@ -1133,15 +1208,15 @@ Also enhances the :default task immediately if it exists.</p>
       <pre class="lines">
 
 
-124
 125
 126
 127
 128
-129</pre>
+129
+130</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev.rb', line 124</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev.rb', line 125</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_safe_load_yaml'>safe_load_yaml</span><span class='lparen'>(</span><span class='id identifier rubyid_content'>content</span><span class='comma'>,</span> <span class='label'>aliases:</span> <span class='kw'>false</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_supports_keyword_options'>supports_keyword_options</span> <span class='op'>=</span> <span class='const'>Gem</span><span class='op'>::</span><span class='const'>Version</span><span class='period'>.</span><span class='id identifier rubyid_new'>new</span><span class='lparen'>(</span><span class='const'>Psych</span><span class='op'>::</span><span class='const'>VERSION</span><span class='rparen'>)</span> <span class='op'>&gt;=</span> <span class='const'>Gem</span><span class='op'>::</span><span class='const'>Version</span><span class='period'>.</span><span class='id identifier rubyid_new'>new</span><span class='lparen'>(</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>4.0</span><span class='tstring_end'>&quot;</span></span><span class='rparen'>)</span>
@@ -1169,12 +1244,12 @@ Also enhances the :default task immediately if it exists.</p>
       <pre class="lines">
 
 
-131
 132
-133</pre>
+133
+134</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev.rb', line 131</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev.rb', line 132</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_safe_load_yaml_file'>safe_load_yaml_file</span><span class='lparen'>(</span><span class='id identifier rubyid_path'>path</span><span class='rparen'>)</span>
   <span class='id identifier rubyid_safe_load_yaml'>safe_load_yaml</span><span class='lparen'>(</span><span class='const'>File</span><span class='period'>.</span><span class='id identifier rubyid_read'>read</span><span class='lparen'>(</span><span class='id identifier rubyid_path'>path</span><span class='rparen'>)</span><span class='rparen'>)</span>
@@ -1222,12 +1297,12 @@ Also enhances the :default task immediately if it exists.</p>
       <pre class="lines">
 
 
-202
 203
-204</pre>
+204
+205</pre>
     </td>
     <td>
-      <pre class="code"><span class="info file"># File 'lib/kettle/dev.rb', line 202</span>
+      <pre class="code"><span class="info file"># File 'lib/kettle/dev.rb', line 203</span>
 
 <span class='kw'>def</span> <span class='id identifier rubyid_skip_test_tasks?'>skip_test_tasks?</span>
   <span class='const'><span class='object_link'><a href="#ENV_TRUE_RE-constant" title="Kettle::Dev::ENV_TRUE_RE (constant)">ENV_TRUE_RE</a></span></span><span class='period'>.</span><span class='id identifier rubyid_match?'>match?</span><span class='lparen'>(</span><span class='const'>ENV</span><span class='period'>.</span><span class='id identifier rubyid_fetch'>fetch</span><span class='lparen'>(</span><span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_content'>KETTLE_DEV_SKIP_TESTS</span><span class='tstring_end'>&quot;</span></span><span class='comma'>,</span> <span class='tstring'><span class='tstring_beg'>&quot;</span><span class='tstring_end'>&quot;</span></span><span class='rparen'>)</span><span class='rparen'>)</span>
@@ -1241,12 +1316,13 @@ Also enhances the :default task immediately if it exists.</p>
 
 </div>
 
-      <div id="footer">
+        <div id="footer">
   Generated on Thu Jul 16 03:42:59 2026 by
   <a href="https://yardoc.org" title="Yay! A Ruby Documentation Tool" target="_parent">yard</a>
   0.9.45 (ruby-4.0.6).
 </div>
 
+      </div>
     </div>
   </body>
 </html>

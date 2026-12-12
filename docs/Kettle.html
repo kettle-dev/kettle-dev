@@ -1,18 +1,31 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
 <title>
   Module: Kettle
   
     &mdash; Documentation by YARD 0.9.45
   
 </title>
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem("theme");
+      if (t === "light" || t === "dark") {
+        document.documentElement.setAttribute("data-theme", t);
+      }
+    } catch (e) {}
+  })();
+</script>
 
   <link rel="stylesheet" href="css/style.css" type="text/css">
 
   <link rel="stylesheet" href="css/common.css" type="text/css">
+
+  <link rel="stylesheet" href="css/yard_galtzo.css" type="text/css">
 
 <script type="text/javascript">
   pathId = "Kettle";
@@ -24,19 +37,81 @@
 
   <script type="text/javascript" charset="utf-8" src="js/app.js"></script>
 
+  <script type="text/javascript" charset="utf-8" src="js/yard_galtzo.js"></script>
+
 
   </head>
-  <body>
+  <body class="yard-galtzo-page">
     <div id="main_progress" aria-hidden="true"></div>
 
-    <div class="nav_wrap">
-      <iframe id="nav" src="class_list.html?1"></iframe>
-      <div id="resizer"></div>
-    </div>
+    <header class="yard-galtzo-header" role="banner">
+  <div class="yard-galtzo-header-bar">
+    <a class="yard-galtzo-wordmark" href="https://galtzo.com">
+      <span class="yard-galtzo-wordmark-mark" aria-hidden="true">G</span>
+      <span>Galtzo FLOSS</span>
+    </a>
 
-    <div id="main" tabindex="-1">
-      <div id="header">
-        <div id="menu">
+    <button type="button" class="yard-galtzo-menu-toggle" aria-expanded="false" aria-controls="yard-galtzo-menu" aria-label="Menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="yard-galtzo-icon-open" d="M4 7h16M4 12h16M4 17h16"/><path class="yard-galtzo-icon-close" d="M6 6l12 12M18 6L6 18"/></g></svg>
+    </button>
+
+    <div class="yard-galtzo-menu" id="yard-galtzo-menu">
+      <nav class="yard-galtzo-nav" aria-label="Galtzo navigation">
+        
+          <a
+            href="https://galtzo.com"
+            class=""
+            
+          >Galtzo</a>
+        
+          <a
+            href="index.html"
+            class="is-active"
+            aria-current="page"
+          >Docs</a>
+        
+          <a
+            href="https://github.com/galtzo-floss"
+            class=""
+            
+          >GitHub</a>
+        
+          <a
+            href="https://rubygems.org/profiles/pboling"
+            class=""
+            
+          >RubyGems</a>
+        
+          <a
+            href="https://discord.gg/3qme4XHNKN"
+            class=""
+            
+          >Discord</a>
+        
+      </nav>
+
+      <div class="yard-galtzo-theme-switch" role="group" aria-label="Color theme">
+        <button type="button" class="yard-galtzo-theme-btn is-active" data-galtzo-theme-choice="system" aria-pressed="true">System</button>
+        <button type="button" class="yard-galtzo-theme-btn" data-galtzo-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" class="yard-galtzo-theme-btn" data-galtzo-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
+    </div>
+  </div>
+
+  
+  
+</header>
+
+
+    <div class="yard-galtzo-workspace">
+      <div class="nav_wrap">
+        <iframe id="nav" title="Documentation navigation" src="class_list.html?1"></iframe>
+        <div id="resizer"></div>
+      </div>
+
+      <div id="main" tabindex="-1">
+        <div id="header">
+          <div id="menu">
   
     <a href="_index.html">Index (K)</a> &raquo;
     
@@ -45,7 +120,7 @@
   
 </div>
 
-        <div id="search">
+          <div id="search">
   
     <a class="full_list_link" id="class_list_link"
         href="class_list.html">
@@ -58,10 +133,10 @@
     </a>
   
 </div>
-        <div class="clear"></div>
-      </div>
+          <div class="clear"></div>
+        </div>
 
-      <div id="content"><h1>Module: Kettle
+        <div id="content"><h1>Module: Kettle
   
   
   
@@ -81,7 +156,7 @@
   <dl>
     <dt>Defined in:</dt>
     <dd>lib/kettle/dev.rb<span class="defines">,<br>
-  lib/kettle/dev/paths.rb,<br> lib/kettle/dev/rebase.rb,<br> lib/kettle/dev/version.rb,<br> lib/kettle/emoji_regex.rb,<br> lib/kettle/dev/bump_cli.rb,<br> lib/kettle/dev/dvcs_cli.rb,<br> lib/kettle/dev/reset_cli.rb,<br> lib/kettle/dev/ci_helpers.rb,<br> lib/kettle/dev/ci_monitor.rb,<br> lib/kettle/dev/commit_msg.rb,<br> lib/kettle/dev/kloc_badge.rb,<br> lib/kettle/dev/rebase_cli.rb,<br> lib/kettle/dev/versioning.rb,<br> lib/kettle/dev/git_adapter.rb,<br> lib/kettle/dev/release_cli.rb,<br> lib/kettle/dev/exit_adapter.rb,<br> lib/kettle/dev/version_bump.rb,<br> lib/kettle/dev/changelog_cli.rb,<br> lib/kettle/dev/input_adapter.rb,<br> lib/kettle/dev/tasks/ci_task.rb,<br> lib/kettle/dev/cache_progress.rb,<br> lib/kettle/dev/lockfile_reset.rb,<br> lib/kettle/dev/probe_dispatch.rb,<br> lib/kettle/dev/readme_backers.rb,<br> lib/kettle/dev/bundler_pinning.rb,<br> lib/kettle/dev/gem_spec_reader.rb,<br> lib/kettle/dev/pre_release_cli.rb,<br> lib/kettle/dev/release_secrets.rb,<br> lib/kettle/dev/gem_source_probe.rb,<br> lib/kettle/dev/gha_sha_pins_cli.rb,<br> lib/kettle/dev/release_notifier.rb,<br> lib/kettle/dev/bundler_env_guard.rb,<br> lib/kettle/dev/git_commit_footer.rb,<br> lib/kettle/dev/executable_version.rb,<br> lib/kettle/dev/ruby_gems_versions.rb,<br> lib/kettle/dev/changelog_entry_adder.rb,<br> lib/kettle/dev/registry_availability.rb,<br> lib/kettle/dev/open_collective_config.rb,<br> lib/kettle/dev/release_graph_contract.rb,<br> lib/kettle/dev/release_secrets_doctor.rb,<br> lib/kettle/dev/interactive_release_command.rb,<br> lib/kettle/dev/markdown_reference_validator.rb</span>
+  lib/kettle/dev/paths.rb,<br> lib/kettle/dev/rebase.rb,<br> lib/kettle/dev/version.rb,<br> lib/kettle/emoji_regex.rb,<br> lib/kettle/dev/bump_cli.rb,<br> lib/kettle/dev/dvcs_cli.rb,<br> lib/kettle/dev/reset_cli.rb,<br> lib/kettle/dev/ci_helpers.rb,<br> lib/kettle/dev/ci_monitor.rb,<br> lib/kettle/dev/commit_msg.rb,<br> lib/kettle/dev/kloc_badge.rb,<br> lib/kettle/dev/rebase_cli.rb,<br> lib/kettle/dev/versioning.rb,<br> lib/kettle/dev/git_adapter.rb,<br> lib/kettle/dev/release_cli.rb,<br> lib/kettle/dev/release_tag.rb,<br> lib/kettle/dev/exit_adapter.rb,<br> lib/kettle/dev/version_bump.rb,<br> lib/kettle/dev/changelog_cli.rb,<br> lib/kettle/dev/input_adapter.rb,<br> lib/kettle/dev/tasks/ci_task.rb,<br> lib/kettle/dev/cache_progress.rb,<br> lib/kettle/dev/lockfile_reset.rb,<br> lib/kettle/dev/probe_dispatch.rb,<br> lib/kettle/dev/readme_backers.rb,<br> lib/kettle/dev/bundler_pinning.rb,<br> lib/kettle/dev/gem_spec_reader.rb,<br> lib/kettle/dev/pre_release_cli.rb,<br> lib/kettle/dev/release_secrets.rb,<br> lib/kettle/dev/gem_source_probe.rb,<br> lib/kettle/dev/gha_sha_pins_cli.rb,<br> lib/kettle/dev/release_notifier.rb,<br> lib/kettle/dev/bundler_env_guard.rb,<br> lib/kettle/dev/git_commit_footer.rb,<br> lib/kettle/dev/executable_version.rb,<br> lib/kettle/dev/ruby_gems_versions.rb,<br> lib/kettle/dev/changelog_entry_adder.rb,<br> lib/kettle/dev/registry_availability.rb,<br> lib/kettle/dev/open_collective_config.rb,<br> lib/kettle/dev/release_graph_contract.rb,<br> lib/kettle/dev/release_secrets_doctor.rb,<br> lib/kettle/dev/interactive_release_command.rb,<br> lib/kettle/dev/markdown_reference_validator.rb</span>
 
 </dd>
   </dl>
@@ -120,12 +195,13 @@ Provides a lib entrypoint so the exe wrapper can be minimal.</p>
 
 </div>
 
-      <div id="footer">
+        <div id="footer">
   Generated on Thu Jul 16 03:42:59 2026 by
   <a href="https://yardoc.org" title="Yay! A Ruby Documentation Tool" target="_parent">yard</a>
   0.9.45 (ruby-4.0.6).
 </div>
 
+      </div>
     </div>
   </body>
 </html>
