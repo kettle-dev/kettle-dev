@@ -10,7 +10,7 @@ GIT
 PATH
   remote: .
   specs:
-    kettle-dev (3.1.47)
+    kettle-dev (3.1.48)
       emoji_regex (>= 15.0)
       kettle-gha-pins (~> 0.3, >= 0.3.25)
       kettle-ndjson (~> 0.1, >= 0.1.29)
@@ -196,7 +196,7 @@ GEM
       tty-screen (~> 0.8)
       unicode-display_width (~> 2.6)
       version_gem (~> 1.1, >= 1.1.17)
-    kettle-gha-pins (0.3.25)
+    kettle-gha-pins (0.3.26)
       kettle-ndjson (~> 0.1, >= 0.1.23)
       ruby-progressbar (~> 1.13)
       tty-progressbar (~> 0.18)
@@ -231,10 +231,10 @@ GEM
       tree_haver (~> 8.0)
       version_gem (~> 1.1, >= 1.1.17)
       yaml-merge (~> 8.0)
-    kettle-ndjson (0.1.29)
+    kettle-ndjson (0.1.30)
       version_gem (~> 1.1, >= 1.1.17)
-    kettle-rb (0.1.26)
-    kettle-soup-cover (3.0.21)
+    kettle-rb (0.1.27)
+    kettle-soup-cover (3.0.22)
       kettle-wash (~> 0.1, >= 0.1.17)
       simplecov (>= 1.0)
       simplecov-cobertura (>= 4.0)
@@ -242,14 +242,14 @@ GEM
       simplecov-rcov (~> 0.3, >= 0.3.7)
       simplecov_lcov_formatter (~> 0.9, >= 0.9.0)
       version_gem (~> 1.1, >= 1.1.17)
-    kettle-test (2.0.34)
+    kettle-test (2.0.35)
       appraisal2 (~> 3.0, >= 3.0.6)
       backports (~> 3.0)
-      kettle-ndjson (~> 0.1, >= 0.1.27)
+      kettle-ndjson (~> 0.1, >= 0.1.30)
       rspec (~> 3.0)
       rspec-block_is_expected (~> 1.0, >= 1.0.6)
       rspec-pending_for (~> 0.1, >= 0.1.20)
-      rspec-stubbed_env (~> 1.0, >= 1.0.20)
+      rspec-stubbed_env (~> 1.0, >= 1.0.21)
       rspec_junit_formatter (~> 0.6)
       silent_stream (~> 1.0, >= 1.0.12)
       timecop-rspec (~> 1.0, >= 1.0.3)
@@ -298,7 +298,7 @@ GEM
       racc (~> 1.4)
     nokogiri (1.19.7-x86_64-linux-musl)
       racc (~> 1.4)
-    nomono (1.1.24)
+    nomono (1.1.25)
       version_gem (~> 1.1, >= 1.1.17)
     openssl (4.0.2)
     ostruct (0.6.3)
@@ -635,7 +635,6 @@ PLATFORMS
   arm-linux-gnu
   arm-linux-musl
   arm64-darwin
-  ruby
   x86_64-darwin
   x86_64-linux
   x86_64-linux-gnu
@@ -662,7 +661,7 @@ DEPENDENCIES
   kramdown (~> 2.6, >= 2.6.1)
   kramdown-parser-gfm (~> 1.1)
   mutex_m (~> 0.2)
-  nomono (~> 1.1, >= 1.1.24)
+  nomono (~> 1.1, >= 1.1.25)
   ostruct (~> 0.6, >= 0.6.1)
   rake (~> 13.0)
   rbs (>= 4.3.0)
@@ -751,14 +750,14 @@ CHECKSUMS
   json-merge (8.0.2) sha256=4828ed5d54c1a85efa99def34f08e402701a157cd5456d08b43f396bf2bde474
   kettle-changelog (1.0.28) sha256=d3eb20e2d64e5f0e3686cdfee2275623ef54d57a4ef50d53de0f38790fc1daeb
   kettle-deps-floor (0.1.8) sha256=69583745399bbbb6be4676842f9eea682e33da79f2ab5775aa42b73711efe308
-  kettle-dev (3.1.47)
+  kettle-dev (3.1.48)
   kettle-family (1.3.79) sha256=4330ee48a0124f8e1a86a4735b6fe3500e9f90cbf05109ef2b430de09d0bf77c
-  kettle-gha-pins (0.3.25) sha256=1f4651c2c4554273902d92aa23b87b1f5c3f4ef05093b76188a50ae2e90234ae
+  kettle-gha-pins (0.3.26) sha256=a4e41f9674580f83519960ed5cbb0064c6eb1b15db5f18741ea1cf2c928f96e9
   kettle-jem (8.0.3) sha256=4c6704bb7779b3e494f254672b982fc46c2cbd889b48021e96be173c39a56371
-  kettle-ndjson (0.1.29) sha256=48203226c3f97d0ecb34c72bb46b968bd69866f43a4cf8845e3a76d24248724e
-  kettle-rb (0.1.26) sha256=e1b7696be644be878ac83dd8ceb6d9465b3eefec6803fbb07ff56ddf48d28df6
-  kettle-soup-cover (3.0.21) sha256=85705efbef40eda2042bebde5aa5f220dd65265b76b3e62ddd0bfd6990c62bad
-  kettle-test (2.0.34) sha256=be234cb5832ea8ad1b3ad86481cd5851ae0e2a9e400e9faae20fd873c1e0735e
+  kettle-ndjson (0.1.30) sha256=b8506bb953f78241e94024c2d9bf0619825bafcee0df9327e3ec2a00f8cc13ec
+  kettle-rb (0.1.27) sha256=ece769d60820b417d6ad1b6c502cfdd076030ca6eca1d4a80c5b51a60c74d745
+  kettle-soup-cover (3.0.22) sha256=7d61a85948de27c6abacbfcb3249da5d7df85d0651119555361dcdf6ee5a0887
+  kettle-test (2.0.35) sha256=a24067f8b388a7e9a2b4d21850654f8127c5549a53d2ab38ae3f1659ced0303f
   kettle-wash (0.1.19) sha256=d6ff6a1263e43456dbacfe93b05825ac593d5f79527b0b1fdbd27bf2f348e736
   kramdown (2.6.1) sha256=fbef3479b69c875aacb118dde77a40d6cc3a91e2c1d505a4c3f3f9e92d142641
   kramdown-parser-gfm (1.1.0) sha256=fb39745516427d2988543bf01fc4cf0ab1149476382393e0e9c48592f6581729
@@ -780,7 +779,7 @@ CHECKSUMS
   nokogiri (1.19.7-x86_64-darwin) sha256=508e81e8c5f84aaa240dce981bf1c43faae60808726f0ce7024ee92effc5cafe
   nokogiri (1.19.7-x86_64-linux-gnu) sha256=25865ccb462f714e712fdf8906fde07849cb6704a808e3d629d75baa5af5dd3b
   nokogiri (1.19.7-x86_64-linux-musl) sha256=464d1f3dfb0d53cf54c0c6a7e23e8e91cf68ec3cafc2b27dc4a7682f2d9bf546
-  nomono (1.1.24) sha256=f6b0da7c91c7f39476c3ea618cb0faa2ba4d601c6ff474524a5905f9acada16b
+  nomono (1.1.25) sha256=5376cdc9d04ea9a22333bca402db027b6fcbfa8a4db80c753fdc887d2a3483ab
   openssl (4.0.2) sha256=1037ad2868ae58df9ad917891c0c0f9815a1172f6846d4bcdd508e4c2ee747c2
   ostruct (0.6.3) sha256=95a2ed4a4bd1d190784e666b47b2d3f078e4a9efda2fccf18f84ddc6538ed912
   parallel (1.28.0) sha256=33e6de1484baf2524792d178b0913fc8eb94c628d6cfe45599ad4458c638c970
