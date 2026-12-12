@@ -91,4 +91,97 @@ RSpec.describe Kettle::Dev::ReleaseCLI do
       body: a_string_including("## [1.2.3]\n\n- Release notes.\n\n[1.2.3]: compare\n[1.2.3t]: tag\n")
     ))
   end
+
+  describe "maintenance-branch backfills" do
+    def http_returning(response)
+      http = instance_double(Net::HTTP)
+      allow(http).to receive(:request).and_return(response)
+      allow(Net::HTTP).to receive(:start).and_yield(http)
+      allow(Kettle::Dev::CIHelpers).to receive(:github_rate_limit_wait!)
+      http
+    end
+
+    def latest_response(tag)
+      response = Net::HTTPOK.new("1.1", "200", "OK")
+      allow(response).to receive(:body).and_return(JSON.dump("tag_name" => tag))
+      response
+    end
+
+    it "does not mark an older version Latest" do
+      http_returning(latest_response("v2.1.0"))
+
+      expect(cli.send(:github_make_latest, owner: "o", repo: "r", token: "t", version: "1.4.11")).to eq("false")
+    end
+
+    it "marks the highest version Latest" do
+      http_returning(latest_response("v2.1.0"))
+
+      expect(cli.send(:github_make_latest, owner: "o", repo: "r", token: "t", version: "2.2.0")).to eq("true")
+    end
+
+    it "marks the first release Latest" do
+      http_returning(Net::HTTPNotFound.new("1.1", "404", "Not Found"))
+
+      expect(cli.send(:github_make_latest, owner: "o", repo: "r", token: "t", version: "1.0.0")).to eq("true")
+    end
+
+    it "sends target_commitish and make_latest when given" do
+      http = http_returning(Net::HTTPCreated.new("1.1", "201", "Created"))
+
+      ok, = cli.send(:github_create_release, owner: "o", repo: "r", token: "t", tag: "v1.4.11", title: "v1.4.11", body: "b", target: "1-4-stable", make_latest: "false")
+
+      expect(ok).to be(true)
+      expect(http).to have_received(:request).with(satisfy { |request|
+        JSON.parse(request.body).values_at("target_commitish", "make_latest") == ["1-4-stable", "false"]
+      })
+    end
+
+    it "omits target_commitish and make_latest when unknown" do
+      http = http_returning(Net::HTTPCreated.new("1.1", "201", "Created"))
+
+      cli.send(:github_create_release, owner: "o", repo: "r", token: "t", tag: "v1.0.0", title: "v1.0.0", body: "b")
+
+      expect(http).to have_received(:request).with(satisfy { |request|
+        !JSON.parse(request.body).key?("target_commitish") && !JSON.parse(request.body).key?("make_latest")
+      })
+    end
+
+    it "reads release notes from CHANGELOG.md at the tag, not the checked-out branch" do
+      Dir.mktmpdir("kettle-release-tag-changelog") do |root|
+        git = ->(*args) { system("git", *args, chdir: root, out: File::NULL, err: File::NULL) || raise("git #{args.join(" ")} failed") }
+        git.call("init", "-q")
+        git.call("config", "user.email", "test@example.com")
+        git.call("config", "user.name", "Test")
+        git.call("config", "commit.gpgsign", "false")
+        git.call("config", "tag.gpgSign", "false")
+        File.write(File.join(root, "CHANGELOG.md"), "## [1.4.11]\n\n- Maintenance notes.\n")
+        git.call("add", "CHANGELOG.md")
+        git.call("commit", "-q", "-m", "release")
+        git.call("tag", "v1.4.11")
+        File.write(File.join(root, "CHANGELOG.md"), "## [2.0.0]\n\n- Main branch notes.\n")
+
+        allow(Kettle::Dev::CIHelpers).to receive(:project_root).and_return(root)
+        tag_cli = described_class.new
+        allow(tag_cli).to receive(:extract_changelog_for_version).and_call_original
+        stub_env("K_CHANGELOG_PATH" => nil)
+
+        section, = tag_cli.send(:extract_changelog_for_version, "1.4.11")
+
+        expect(section).to include("Maintenance notes.")
+      end
+    end
+
+    it "passes the target branch through to the create request" do
+      allow(cli).to receive_messages(
+        remote_url: "git@github.com:acme/example-gem.git",
+        github_make_latest: "false"
+      )
+      allow(cli).to receive(:extract_changelog_for_version).with("1.4.11").and_return(["## [1.4.11]\n", nil, nil])
+      allow(cli).to receive(:github_create_release).and_return([true, "created"])
+
+      cli.send(:maybe_create_github_release!, "1.4.11", target: "1-4-stable")
+
+      expect(cli).to have_received(:github_create_release).with(hash_including(target: "1-4-stable", make_latest: "false"))
+    end
+  end
 end

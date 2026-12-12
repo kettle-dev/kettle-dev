@@ -3692,7 +3692,7 @@ module Kettle
       # If GITHUB_TOKEN is present, create a GitHub release for the given version tag.
       # Title: v<version>
       # Body: the CHANGELOG section for this version, followed by the two link references for this version.
-      def maybe_create_github_release!(version, assets: [])
+      def maybe_create_github_release!(version, assets: [], target: nil)
         if truthy_value?(ENV["KETTLE_RELEASE_SKIP_GITHUB_RELEASE"])
           message = "GitHub release creation disabled for this release context"
           puts "Skipping GitHub release creation: #{message}."
@@ -3733,7 +3733,8 @@ module Kettle
         tag = "v#{version}"
         puts "Creating GitHub release #{owner}/#{repo} #{tag}..."
         emit_github_release_event(action: "create", status: "started", tag: tag, assets: Array(assets).length)
-        ok, msg = github_create_release(owner: owner, repo: repo, token: token, tag: tag, title: tag, body: body, assets: assets)
+        make_latest = github_make_latest(owner: owner, repo: repo, token: token, version: version)
+        ok, msg = github_create_release(owner: owner, repo: repo, token: token, tag: tag, title: tag, body: body, assets: assets, target: target, make_latest: make_latest)
         emit_github_release_event(action: "create", status: ok ? "ok" : "failed", tag: tag, assets: Array(assets).length, reason: msg)
         if ok
           puts "GitHub release created for #{tag}."
@@ -3836,9 +3837,12 @@ module Kettle
       # Returns [section_text, compare_ref_line, tag_ref_line]
       def extract_changelog_for_version(version)
         path = resolved_changelog_path
-        return [nil, nil, nil] unless File.file?(path)
+        content = changelog_content_at_tag("v#{version.to_s.delete_prefix("v")}", path)
+        if content.nil?
+          return [nil, nil, nil] unless File.file?(path)
 
-        content = File.read(path)
+          content = File.read(path)
+        end
         lines = content.lines
 
         # Find section start
@@ -3862,6 +3866,54 @@ module Kettle
       rescue => e
         warn("Failed to parse CHANGELOG.md: #{e.class}: #{e.message}")
         [nil, nil, nil]
+      end
+
+      # Release notes belong to the tagged commit, not whatever branch happens
+      # to be checked out (e.g. backfilling a maintenance-branch release from a
+      # checkout of main). Returns nil when the tag or file is unavailable.
+      def changelog_content_at_tag(tag, path)
+        root = File.expand_path(@root.to_s)
+        relative = Pathname.new(File.expand_path(path)).relative_path_from(Pathname.new(root)).to_s
+        return if relative.start_with?("..")
+
+        ensure_local_tag(tag)
+        stdout, _stderr, status = Open3.capture3("git", "show", "refs/tags/#{tag}:#{relative}", chdir: root)
+        status.success? ? stdout : nil
+      rescue SystemCallError, ArgumentError
+        nil
+      end
+
+      def ensure_local_tag(tag)
+        _out, _err, status = Open3.capture3("git", "rev-parse", "-q", "--verify", "refs/tags/#{tag}^{commit}", chdir: @root)
+        return if status.success?
+
+        remote = preferred_github_remote
+        return unless remote
+
+        Open3.capture3("git", "fetch", "-q", "--no-tags", remote, "refs/tags/#{tag}:refs/tags/#{tag}", chdir: @root)
+      rescue SystemCallError
+        nil
+      end
+
+      # GitHub marks every new release Latest by default. A backfill of an
+      # older version (e.g. a maintenance branch) must not displace a newer one.
+      # Returns "true"/"false", or nil when the current Latest is unknown.
+      def github_make_latest(owner:, repo:, token:, version:)
+        uri = URI("https://api.github.com/repos/#{owner}/#{repo}/releases/latest")
+        request = Net::HTTP::Get.new(uri)
+        request["Accept"] = "application/vnd.github+json"
+        request["Authorization"] = "token #{token}"
+        request["User-Agent"] = "kettle-dev-release-cli"
+        Kettle::Dev::CIHelpers.github_rate_limit_wait!
+        response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) { |http| http.request(request) }
+        return "true" if response.is_a?(Net::HTTPNotFound)
+        return unless response.is_a?(Net::HTTPSuccess)
+
+        latest = JSON.parse(response.body).fetch("tag_name", "").to_s.delete_prefix("v")
+        (Gem::Version.new(latest) > Gem::Version.new(version.to_s.delete_prefix("v"))) ? "false" : "true"
+      rescue => e
+        warn("Could not determine the current Latest GitHub release: #{e.class}: #{e.message}")
+        nil
       end
 
       def resolved_changelog_path
@@ -3893,19 +3945,22 @@ module Kettle
 
       # POST to GitHub Releases API
       # Returns [ok(Boolean), message(String)]
-      def github_create_release(owner:, repo:, token:, tag:, title:, body:, assets: [])
+      def github_create_release(owner:, repo:, token:, tag:, title:, body:, assets: [], target: nil, make_latest: nil)
         uri = URI("https://api.github.com/repos/#{owner}/#{repo}/releases")
         req = Net::HTTP::Post.new(uri)
         req["Accept"] = "application/vnd.github+json"
         req["Authorization"] = "token #{token}"
         req["User-Agent"] = "kettle-dev-release-cli"
-        req.body = JSON.dump({
+        payload = {
           tag_name: tag,
           name: title,
           body: body,
           draft: false,
           prerelease: false
-        })
+        }
+        payload[:target_commitish] = target if target && !target.to_s.empty?
+        payload[:make_latest] = make_latest if make_latest
+        req.body = JSON.dump(payload)
 
         Kettle::Dev::CIHelpers.github_rate_limit_wait!
         res = Net::HTTP.start(uri.host, uri.port, use_ssl: true) do |http|

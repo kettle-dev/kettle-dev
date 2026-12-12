@@ -40,7 +40,7 @@ end
 # Do not guard with __FILE__ == $PROGRAM_NAME because binstubs use Kernel.load.
 if ARGV.include?("-h") || ARGV.include?("--help")
   puts <<~USAGE
-    Usage: #{script_basename} [--release-version VERSION|version=<VERSION>] [--asset PATH ...] [--check|--update] [--events] [--allow-unpublished]
+    Usage: #{script_basename} [--release-version VERSION|version=<VERSION>] [--asset PATH ...] [--target BRANCH] [--check|--update] [--events] [--allow-unpublished]
 
     Creates a GitHub release for a gem version.
 
@@ -56,6 +56,10 @@ if ARGV.include?("-h") || ARGV.include?("--help")
       --events                    # Emit GitHub Release lifecycle and asset NDJSON events
       --allow-unpublished         # Skip the RubyGems publication requirement (for intentionally non-RubyGems projects)
       --asset PATH                # Attach an artifact to the GitHub release (repeatable)
+      --target BRANCH             # Branch recorded as the release target (e.g., a maintenance branch)
+
+    Release notes are read from CHANGELOG.md at the release tag when available.
+    A release for a version older than the current Latest release is not marked Latest.
 
     Environment:
       GITHUB_TOKEN / GH_TOKEN     # Required; needs repo:public_repo (classic) or contents:write scope
@@ -87,6 +91,16 @@ while (index = ARGV.index("--asset"))
   assets << asset
   ARGV.slice!(index, 2)
 end
+target_branch = nil
+if (index = ARGV.index("--target"))
+  target_branch = ARGV.fetch(index + 1, nil).to_s.strip
+  ARGV.slice!(index, 2)
+  if target_branch.empty?
+    warn("#{script_basename}: --target requires a branch")
+    exit 1
+  end
+end
+
 version_arg = ARGV.find { |arg| arg.start_with?("version=") }
 ARGV.delete(version_arg) if version_arg
 explicit_version = version_arg&.split("=", 2)&.last&.strip
@@ -140,7 +154,7 @@ begin
   created, _message = if update_only
     cli.send(:maybe_update_github_release!, version)
   else
-    cli.send(:maybe_create_github_release!, version, assets: assets)
+    cli.send(:maybe_create_github_release!, version, assets: assets, target: target_branch)
   end
   exit(created ? 0 : 1)
 rescue LoadError => e
