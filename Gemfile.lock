@@ -504,7 +504,7 @@ GEM
       simplecov (>= 0.4.1)
     simplecov_lcov_formatter (0.9.0)
       simplecov (>= 0.18)
-    sorbet-runtime (0.6.13749)
+    sorbet-runtime (0.6.13755)
     stackprof (0.2.28)
     standard (1.57.0)
       language_server-protocol (~> 3.17.0.2)
@@ -852,7 +852,7 @@ CHECKSUMS
   simplecov-console (0.9.5) sha256=b1108bcfff5f210143e2b8301698c367b01586f20d25a73e95475a5df6fc6ff6
   simplecov-rcov (0.3.7) sha256=372f50bf6df6b6350b7d0c840f2f8bdabe021861a43c26877b747c9ac96139fc
   simplecov_lcov_formatter (0.9.0) sha256=4c1839bb31dcf7a8f7a6474c94ed228aa03b994e9dd5e1965e58b4121b049bed
-  sorbet-runtime (0.6.13749) sha256=0a40b6ea1532e1407a5b1c8ac831819f1aee3450db5e7b2e796fe2745a1ce8ee
+  sorbet-runtime (0.6.13755) sha256=efd6b47b12495b5112e60a0c9a68914eed3cb8493443935f0a86ee72d35dc10c
   stackprof (0.2.28) sha256=4ec2ace02f386012b40ca20ef80c030ad711831f59511da12e83b34efb0f9a04
   standard (1.57.0) sha256=4a65ea92421fbaf77fb54da91e16093cf79b335b8f62c35aaa3dd714c8592858
   standard-custom (1.0.2) sha256=424adc84179a074f1a2a309bb9cf7cd6bfdb2b6541f20c6bf9436c0ba22a652b
