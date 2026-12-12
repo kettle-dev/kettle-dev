@@ -117,6 +117,63 @@ RSpec.describe "release tag contract" do # rubocop:disable RSpec/DescribeClass
     end
   end
 
+  it "treats git launch failures as no repository, no tag, and no HEAD" do
+    allow(Open3).to receive(:capture2).and_raise(Errno::ENOENT)
+    expect(tag_module.nested_in_repository?("/nowhere")).to be(false)
+    expect(tag_module.commit_for("v1", root: "/nowhere")).to be_nil
+    expect(tag_module.head_commit(root: "/nowhere")).to be_nil
+  end
+
+  describe "kettle:release:tag_contract rake task" do
+    around do |example|
+      require "rake"
+      require "bundler/gem_helper"
+      previous_app = Rake.application
+      previous_helper = Bundler::GemHelper.instance
+      begin
+        Rake.application = Rake::Application.new
+        example.run
+      ensure
+        Rake.application = previous_app
+        Bundler::GemHelper.instance = previous_helper
+      end
+    end
+
+    def load_release_tasks(member)
+      Bundler::GemHelper.install_tasks(dir: member, name: "kettle-jem")
+      load File.expand_path("../../../lib/kettle/dev/rakelib/release_tag.rake", __dir__)
+    end
+
+    it "runs before Bundler tags, so rake release creates the namespaced tag" do
+      with_monorepo do |_repo, member|
+        load_release_tasks(member)
+        expect(Rake::Task["release:source_control_push"].prerequisites).to include("kettle:release:tag_contract")
+
+        Rake::Task["kettle:release:tag_contract"].invoke
+        expect(Bundler::GemHelper.instance.send(:version_tag)).to eq("kettle-jem-v8.0.3")
+      end
+    end
+
+    it "aborts when the contract tag already points at another commit" do
+      with_monorepo do |repo, member|
+        load_release_tasks(member)
+        git(repo, "tag", "kettle-jem-v8.0.3")
+        File.write(File.join(member, "x.txt"), "x")
+        commit_all(repo, "next")
+
+        expect { Rake::Task["kettle:release:tag_contract"].invoke }.to raise_error(SystemExit)
+      end
+    end
+
+    it "does nothing when Bundler's gem tasks are not installed" do
+      with_monorepo do |_repo, member|
+        load_release_tasks(member)
+        Bundler::GemHelper.instance = nil
+        expect { Rake::Task["kettle:release:tag_contract"].invoke }.not_to raise_error
+      end
+    end
+  end
+
   describe "a nested member release" do
     def release_cli_for(member)
       allow(Kettle::Dev::CIHelpers).to receive(:project_root).and_return(member)
