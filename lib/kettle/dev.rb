@@ -54,6 +54,7 @@ module Kettle
     autoload :Paths, "kettle/dev/paths"
     autoload :ReleaseNotifier, "kettle/dev/release_notifier"
     autoload :ReleaseCLI, "kettle/dev/release_cli"
+    autoload :ReleaseTag, "kettle/dev/release_tag"
     autoload :ReleaseGraphContract, "kettle/dev/release_graph_contract"
     autoload :ReleaseSecrets, "kettle/dev/release_secrets"
     autoload :ReleaseSecretsDoctor, "kettle/dev/release_secrets_doctor"

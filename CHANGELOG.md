@@ -20,6 +20,8 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Added
 
+- Release tag contract (`Kettle::Dev::ReleaseTag`, #89): independently versioned monorepo members nested below the git toplevel publish `<gem>-v<version>` tags (override with `KETTLE_RELEASE_TAG_NAMESPACE`); standalone gems keep `v<version>`. Applies to local tagging, Bundler `rake release` (via `kettle:release:tag_contract`), GitHub release creation/backfill, and changelog TAG links. Existing tags pointing at another commit are rejected.
+
 ### Changed
 
 ### Deprecated
