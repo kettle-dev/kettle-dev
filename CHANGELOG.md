@@ -22,6 +22,23 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Changed
 
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [3.1.49] - 2026-12-14
+
+- TAG: [v3.1.49][3.1.49t]
+- COVERAGE: 91.44% -- 6886/7531 lines in 55 files
+- BRANCH COVERAGE: 75.59% -- 2666/3527 branches in 55 files
+- 57.76% documented
+
+### Changed
+
 - [kc] kettle-jem/template: updated 14 project files since the last release:
   - code and tests (1)
   - dependencies (8)
@@ -30,10 +47,6 @@ Please file a bug if you notice a violation of semantic versioning.
 
 - kettle-jem-template-20261212-003 - Update the generated Discord notifier workflow to pin sarisia/actions-status-discord v1.17.0.
 
-### Deprecated
-
-### Removed
-
 ### Fixed
 
 - kettle-jem-template-20261212-004 - Refresh the appraisal-root lockfile after templating changes direct sibling wiring so release tooling can find the locked nomono bootstrap gem.
@@ -41,8 +54,6 @@ Please file a bug if you notice a violation of semantic versioning.
 - kettle-jem-template-20261212-005 - Generated `Appraisal.root.gemfile` now declares `gem "nomono"` outside the env-gated direct-sibling block (guarded by `!respond_to?(:generator_only)` and skipped below Ruby 3.2, nomono's own floor), so Bundler keeps nomono registry-locked in `Appraisal.root.gemfile.lock` across rewrites in every env while old-Ruby compatibility lanes can still bundle; previously the first plain-env `bundle` run dropped it and release bootstrap isolation failed with `Cannot isolate Gemfile bootstrap "nomono"`.
 
 - kettle-jem-template-20261212-006 - Generated `Appraisal.root.gemfile` loads `gemfiles/modular/templating.gemfile` under plain Bundler (`bundle check`/`install`/`update`) when `K_JEM_TEMPLATING=true` or `STRUCTUREDMERGE_DEV` is set, not only inside `generator_only`, so unreleased StructuredMerge siblings resolve outside Appraisal generation.
-
-### Security
 
 ## [3.1.48] - 2026-12-12
 
@@ -4754,7 +4765,9 @@ Please file a bug if you notice a violation of semantic versioning.
   - Selecting will run the selected workflow via `act`
   - This may move to its own gem in the future.
 
-[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.48...HEAD
+[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.49...HEAD
+[3.1.49]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.48...v3.1.49
+[3.1.49t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.49
 [3.1.48]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.47...v3.1.48
 [3.1.48t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.48
 [3.1.47]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.46...v3.1.47
