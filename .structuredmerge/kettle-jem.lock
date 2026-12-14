@@ -11,7 +11,10 @@ template_state:
     - ".github/COPILOT_INSTRUCTIONS.md"
     - ".github/copilot_instructions.md"
     - Appraisal.root.gemfile
+    - CONTRIBUTING.md
+    - FUNDING.md
     - Gemfile
+    - README.md
     - Rakefile
     - gemfiles/modular/coverage_local.gemfile
     - gemfiles/modular/templating.gemfile
