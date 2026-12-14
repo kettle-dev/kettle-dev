@@ -8,8 +8,11 @@ template_state:
     last_entry_date: '2026-12-13'
   maintenance_changelog:
     kettle-jem/template:
+    - ".github/COPILOT_INSTRUCTIONS.md"
     - ".github/copilot_instructions.md"
+    - Appraisal.root.gemfile
     - Gemfile
+    - Rakefile
     - gemfiles/modular/coverage_local.gemfile
     - gemfiles/modular/templating.gemfile
     - gemfiles/modular/templating_local.gemfile
