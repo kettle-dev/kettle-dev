@@ -359,6 +359,14 @@ module Kettle
       # budget is unspent). Never sleeps itself. Lock hold time is bounded by
       # the file IO only.
       def claim_ci_rate_slot
+        ci_rate_claim_with_slot.first
+      end
+
+      # The claim workhorse: returns [wait, slot] — the wait the caller must
+      # observe and the absolute slot reserved in the ledger — both captured
+      # INSIDE the flock, so callers (specs) can assert on exact reservations
+      # without a post-claim clock read that scheduler stalls skew.
+      def ci_rate_claim_with_slot
         @ci_rate_lock.synchronize do
           path = ci_rate_state_path
           dir = File.dirname(path)
@@ -366,7 +374,7 @@ module Kettle
             FileUtils.mkdir_p(dir)
           rescue SystemCallError
             # No writable state dir: degrade to in-process throttling only.
-            return ci_rate_claim_in_process
+            return ci_rate_claim_in_process_with_slot
           end
 
           begin
@@ -383,28 +391,36 @@ module Kettle
               f.write(JSON.generate({"next_slot" => slot}))
               f.flush
               wait = slot - now
-              return wait.positive? ? wait : 0.0
+              return [wait.positive? ? wait : 0.0, slot]
             end
           rescue SystemCallError, JSON::ParserError
             # Ledger unusable (read-only FS, broken JSON, no flock support):
             # degrade to in-process throttling rather than failing releases.
-            return ci_rate_claim_in_process
+            return ci_rate_claim_in_process_with_slot
           end
         end
       end
+      private_class_method :ci_rate_claim_with_slot
 
       # Fallback when no shared ledger is available. In-process ticket claims,
       # sized to the same budget; the caller sleeps outside this method.
-      # rubocop:disable ThreadSafety/ClassInstanceVariable -- callers hold @ci_rate_lock, so this state has no concurrent writers; the degradation path is intentionally module-scoped.
       def ci_rate_claim_in_process
+        ci_rate_claim_in_process_with_slot.first
+      end
+
+      # [wait, slot] pair for the in-process fallback, mirroring
+      # ci_rate_claim_with_slot.
+      # rubocop:disable ThreadSafety/ClassInstanceVariable -- callers hold @ci_rate_lock, so this state has no concurrent writers; the degradation path is intentionally module-scoped.
+      def ci_rate_claim_in_process_with_slot
         @ci_rate_inproc_last = 0.0 unless defined?(@ci_rate_inproc_last)
         now = ci_rate_now
         slot = [@ci_rate_inproc_last + CI_RATE_MIN_INTERVAL, now].max
         @ci_rate_inproc_last = slot
         wait = slot - now
-        wait.positive? ? wait : 0.0
+        [wait.positive? ? wait : 0.0, slot]
       end
       # rubocop:enable ThreadSafety/ClassInstanceVariable
+      private_class_method :ci_rate_claim_in_process_with_slot
 
       MAX_GITHUB_REDIRECTS = 5
       PERMANENT_REDIRECT_CODES = [301, 308].freeze

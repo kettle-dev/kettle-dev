@@ -874,15 +874,16 @@ RSpec.describe Kettle::Dev::CIHelpers do
     end
 
     it "spaces every slot at least one interval apart under thread hammering" do
-      slots = []
+      slots = Queue.new
       threads = 8.times.map do
         Thread.new do # rubocop:disable ThreadSafety/NewThread -- the hammering scenario is the point: concurrent claimers must serialize through the flock without wedging
           10.times do
-            wait = described_class.claim_ci_rate_slot
-            # Waits shrink as wall time passes, so compare absolute slots. Read
-            # the clock after the claim returns: contention for the lock must
-            # not skew the slot estimate on slow runtimes (TruffleRuby).
-            slots << (described_class.ci_rate_now + wait)
+            # The private seam returns the slot captured INSIDE the flock, so
+            # the reservations are exact. Estimating slots from a post-claim
+            # clock read lets scheduler stalls compress measured gaps on
+            # loaded CI runners (observed: 0.24s gap for 0.67s-spaced slots).
+            _wait, slot = described_class.send(:ci_rate_claim_with_slot)
+            slots << slot
           end
         end
       end
@@ -891,8 +892,10 @@ RSpec.describe Kettle::Dev::CIHelpers do
       # 80 claims against one ledger: the reserved slots must be distinct and
       # one interval apart, which is only possible if every claim serialized
       # through the flock correctly.
-      slots.sort.each_cons(2) do |a, b|
-        expect(b - a).to be > interval * 0.5
+      expect(slots.size).to eq(80)
+      claimed = 80.times.map { slots.pop }.sort
+      claimed.each_cons(2) do |a, b|
+        expect(b - a).to be >= interval * 0.999
       end
     end
 
