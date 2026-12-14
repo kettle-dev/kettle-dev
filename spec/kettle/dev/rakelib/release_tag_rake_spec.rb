@@ -34,9 +34,8 @@ RSpec.describe "release_tag rake tasks" do # rubocop:disable RSpec/DescribeClass
     context "when the tag exists on another commit" do
       it "aborts with the mismatch message" do
         stub_const("Bundler::GemHelper", gem_helper_class)
-        allow(Kettle::Dev::ReleaseTag).to receive(:bundler_prefix).and_return("kettle-dev-")
+        allow(Kettle::Dev::ReleaseTag).to receive_messages(bundler_prefix: "kettle-dev-", mismatch_message: "tag exists on another commit")
         allow(helper).to receive(:tag_prefix=)
-        allow(Kettle::Dev::ReleaseTag).to receive(:mismatch_message).and_return("tag exists on another commit")
 
         expect { invoke }.to raise_error(SystemExit)
       end
