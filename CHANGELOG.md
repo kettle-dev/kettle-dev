@@ -22,23 +22,34 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Changed
 
-- [kc] kettle-jem/template: updated 12 project files since the last release:
-  - code and tests (1)
-  - dependencies (6)
-  - documentation (2)
-  - other (3)
-
 ### Deprecated
 
 ### Removed
 
 ### Fixed
 
+### Security
+
+## [3.1.50] - 2026-12-15
+
+- TAG: [v3.1.50][3.1.50t]
+- COVERAGE: 91.59% -- 6903/7537 lines in 55 files
+- BRANCH COVERAGE: 75.67% -- 2669/3527 branches in 55 files
+- 57.60% documented
+
+### Changed
+
+- [kc] kettle-jem/template: updated 12 project files since the last release:
+  - code and tests (1)
+  - dependencies (6)
+  - documentation (2)
+  - other (3)
+
+### Fixed
+
 - kettle-jem-template-20261213-001 - `.gitignore` no longer ignores the main `Gemfile.lock`: templating removes legacy `Gemfile.lock`, `/Gemfile.lock`, and `**/Gemfile.lock` rules, because the lockfile must be committed.
 
 - kettle-jem-template-20261213-002 - Direct-sibling Gemfile wiring now covers sibling gems checked out in a directory with a different name (for example the `ruby-openid` gem in `ruby-openid2/`), passing nomono a `subdirs:` map, so the family `*_DEV` variable resolves them locally.
-
-### Security
 
 ## [3.1.49] - 2026-12-14
 
@@ -4775,7 +4786,9 @@ Please file a bug if you notice a violation of semantic versioning.
   - Selecting will run the selected workflow via `act`
   - This may move to its own gem in the future.
 
-[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.49...HEAD
+[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.50...HEAD
+[3.1.50]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.49...v3.1.50
+[3.1.50t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.50
 [3.1.49]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.48...v3.1.49
 [3.1.49t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.49
 [3.1.48]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.47...v3.1.48
