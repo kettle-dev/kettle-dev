@@ -178,7 +178,7 @@ GEM
       kettle-ndjson (~> 0.1, >= 0.1.32)
       prism (>= 1.3)
       version_gem (~> 1.1, >= 1.1.17)
-    kettle-family (1.3.83)
+    kettle-family (1.3.84)
       ast-crispr (>= 7.1.11, < 9)
       ast-crispr-ruby-prism (>= 7.1.10, < 9)
       ast-crispr-toml (>= 7.1.11, < 9)
@@ -711,7 +711,7 @@ CHECKSUMS
   bash-merge (8.0.6) sha256=fb22d0ccd2586f58b9f7a281adfa621f67d9aa9e72d4ceab62af93dedb1ac7ca
   benchmark (0.5.0) sha256=465df122341aedcb81a2a24b4d3bd19b6c67c1530713fd533f3ff034e419236c
   bigdecimal (4.1.4) sha256=786b23cdc1f7d300c68400d618781cf8c812a5eceb657e7792774569a8cae593
-  bundler (4.1.3) sha256=5807d141e3a53501cc341457331d90a2ee26f94774fda0e270e8291ae09d26bb
+  bundler (4.1.4) sha256=06422046a19bb67b046795d744a662f01d03a7c5e8ef44afbc3431f31c8dee2f
   bundler-audit (0.9.3) sha256=81c8766c71e47d0d28a0f98c7eed028539f21a6ea3cd8f685eb6f42333c9b4e9
   cgi (0.5.2) sha256=61ca30298171190fd4fa0d8018e57ada456eae9b7a2b78526debf7f0a0e6f8bb
   citrus (3.0.2) sha256=4ec2412fc389ad186735f4baee1460f7900a8e130ffe3f216b30d4f9c684f650
@@ -753,7 +753,7 @@ CHECKSUMS
   kettle-changelog (1.0.30) sha256=4a93112384fe925960e1ae7848d8934cc772169b5f9f43e0bb2a6923e24beb25
   kettle-deps-floor (0.1.10) sha256=8a00b5b5f8718abe11b20a5c7b2c35be7d662eb7209bae01ef70c987e30ea414
   kettle-dev (3.1.50)
-  kettle-family (1.3.83) sha256=3bf35b07720a826ae83d6c1c19e25d2c03747fd0e6c348fdafd8092b5b28bb74
+  kettle-family (1.3.84) sha256=0388f786239493a6290ff7f0a79545cb07a2d45019af5a23621987368e56b65f
   kettle-gha-pins (0.3.28) sha256=818ae35b02acb0dec62f495c7e29a88723a62c4717461a4a874e87fa4a71aaae
   kettle-jem (8.0.8) sha256=6553c648045b555557c52477a1069bca3681b51e4dca04d064bdc7089ea8307a
   kettle-ndjson (0.1.32) sha256=98c5804b90d4e95ee9b138d1d863a1fcdaa6a7c601432ddf458b1688802b9d63
@@ -904,4 +904,4 @@ CHECKSUMS
   zeitwerk (2.8.3) sha256=2c85125a8467ce069e20123d1e709a08955c9d29c118c25b46b7b7fafdbb92e5
 
 BUNDLED WITH
-  4.1.3
+  4.1.4
