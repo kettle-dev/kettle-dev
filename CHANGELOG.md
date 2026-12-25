@@ -28,9 +28,18 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Fixed
 
-- GitHub release creation (and release backfill) read the changelog at a hardcoded `v<version>` tag; for nested monorepo members, whose real tag is `<gem>-v<version>`, a family's shared `v<version>` tag could predate the member's changelog section and fail with "CHANGELOG.md does not contain a section". The lookup now uses the same `release_tag_for` tag the release itself gets
-
 ### Security
+
+## [3.1.52] - 2026-12-24
+
+- TAG: [v3.1.52][3.1.52t]
+- COVERAGE: 91.43% -- 6891/7537 lines in 55 files
+- BRANCH COVERAGE: 75.59% -- 2666/3527 branches in 55 files
+- 57.60% documented
+
+### Fixed
+
+- GitHub release creation (and release backfill) read the changelog at a hardcoded `v<version>` tag; for nested monorepo members, whose real tag is `<gem>-v<version>`, a family's shared `v<version>` tag could predate the member's changelog section and fail with "CHANGELOG.md does not contain a section". The lookup now uses the same `release_tag_for` tag the release itself gets
 
 ## [3.1.51] - 2026-12-24
 
@@ -4818,7 +4827,9 @@ Please file a bug if you notice a violation of semantic versioning.
   - Selecting will run the selected workflow via `act`
   - This may move to its own gem in the future.
 
-[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.51...HEAD
+[Unreleased]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.52...HEAD
+[3.1.52]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.51...v3.1.52
+[3.1.52t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.52
 [3.1.51]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.50...v3.1.51
 [3.1.51t]: https://github.com/kettle-dev/kettle-dev/releases/tag/v3.1.51
 [3.1.50]: https://github.com/kettle-dev/kettle-dev/compare/v3.1.49...v3.1.50
