@@ -28,6 +28,8 @@ Please file a bug if you notice a violation of semantic versioning.
 
 ### Fixed
 
+- GitHub release creation (and release backfill) read the changelog at a hardcoded `v<version>` tag; for nested monorepo members, whose real tag is `<gem>-v<version>`, a family's shared `v<version>` tag could predate the member's changelog section and fail with "CHANGELOG.md does not contain a section". The lookup now uses the same `release_tag_for` tag the release itself gets
+
 ### Security
 
 ## [3.1.51] - 2026-12-24
