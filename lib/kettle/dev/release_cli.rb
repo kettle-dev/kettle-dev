@@ -3864,7 +3864,10 @@ module Kettle
       # Returns [section_text, compare_ref_line, tag_ref_line]
       def extract_changelog_for_version(version)
         path = resolved_changelog_path
-        content = changelog_content_at_tag("v#{version.to_s.delete_prefix("v")}", path)
+        # Read at the same tag the release itself gets (release_tag_for):
+        # nested monorepo members tag as <gem>-v<version>, and a family's
+        # shared v<version> tag can predate the member's changelog section.
+        content = changelog_content_at_tag(release_tag_for(version), path)
         if content.nil?
           return [nil, nil, nil] unless File.file?(path)
 

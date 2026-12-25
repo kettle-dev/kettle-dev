@@ -197,6 +197,40 @@ RSpec.describe Kettle::Dev::ReleaseCLI do
       end
     end
 
+    it "reads release notes from the member's own tag when a same-version shared tag predates the section" do
+      # The structuredmerge-ruby 8.1.0 failure: the family's shared v<version>
+      # tag is created at run start (before any member section exists), while
+      # the member's real tag is <gem>-v<version>. The lookup must use the
+      # same tag the release itself gets (release_tag_for), not "v<version>".
+      Dir.mktmpdir("kettle-release-member-prefixed-tag") do |root|
+        git = ->(*args) { system("git", *args, chdir: root, out: File::NULL, err: File::NULL) || raise("git #{args.join(" ")} failed") }
+        git.call("init", "-q")
+        git.call("config", "user.email", "test@example.com")
+        git.call("config", "user.name", "Test")
+        git.call("config", "commit.gpgsign", "false")
+        git.call("config", "tag.gpgSign", "false")
+        member_root = File.join(root, "gems", "example")
+        FileUtils.mkdir_p(member_root)
+        File.write(File.join(member_root, "example.gemspec"), "Gem::Specification.new { |spec| spec.name = \"example\" }\n")
+        File.write(File.join(member_root, "CHANGELOG.md"), "## [1.2.2]\n\n- Older notes.\n")
+        git.call("add", ".")
+        git.call("commit", "-q", "-m", "family changelog commit")
+        git.call("tag", "v1.2.3") # shared family tag, created before any member section
+        File.write(File.join(member_root, "CHANGELOG.md"), "## [1.2.3]\n\n- Member notes.\n")
+        git.call("add", ".")
+        git.call("commit", "-q", "-m", "prepare member release")
+        git.call("tag", "example-v1.2.3") # the member's own release tag
+        File.write(File.join(member_root, "CHANGELOG.md"), "## [1.2.3]\n\n- Changed after tag.\n")
+
+        allow(Kettle::Dev::CIHelpers).to receive(:project_root).and_return(member_root)
+        stub_env("K_CHANGELOG_PATH" => File.join(member_root, "CHANGELOG.md"))
+        section, = described_class.new.send(:extract_changelog_for_version, "1.2.3")
+
+        expect(section).to include("Member notes.")
+        expect(section).not_to include("Changed after tag.")
+      end
+    end
+
     it "passes the target branch through to the create request" do
       allow(cli).to receive_messages(
         remote_url: "git@github.com:acme/example-gem.git",
